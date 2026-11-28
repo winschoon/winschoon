@@ -13,6 +13,11 @@ export function logoPack(value: unknown): LogoPack | null {
   const parsed = logoPackSchema.safeParse(value);
   return parsed.success ? parsed.data : null;
 }
+// Generated typography sometimes adds letter-spacing; normalize it to the app's zero-spacing rule.
+// This does not expand the passive SVG allowlist or permit scripts/styles/links.
+export function cleanGeneratedLogoSvg(input: string) {
+  return safeLogoSvg(input.replace(/\s+letter-spacing\s*=\s*("[^"]*"|'[^']*')/g, ''));
+}
 // Deliberately accept only passive geometry, never scripts, links, images or CSS.
 export function safeLogoSvg(input: string): string {
   if (input.length > 40000 || /<!|<\?|url\s*\(|@|javascript:|data:/i.test(input)) throw new Error('Ongeldig SVG-logo');

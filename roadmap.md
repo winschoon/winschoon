@@ -125,11 +125,13 @@
 - [ ] Publish and verify actual Android/iPhone installation, cold offline shop/product startup and real push opt-in/delivery — requires published app and supported devices; no production dist/client/sw.js artifact is exposed in this development environment, so live offline support and delivery are not yet verified
 
 ## Rounds 13–14 – one-email autopilot and ready-made shops
-- [ ] Email-only/Google start with 1–3 niches; owner may change niches and weekly digital count (default 3)
-- [ ] Durable per-owner onboarding queue, unique identity/address/pages/logo/app, safe service defaults and visible progress
-- [ ] Shared bounded AI queue and weekly digital products; CJ/doctor/social scheduling without false activation claims
+- [x] /start email-only/Google request, 1–3 niches and free text; /nieuw uses the same single-screen flow; owner niches and weekly count editable, default 3
+- [x] Locked per-owner requests, unique identity/address reservation, passive logo variants and server-rendered 512px PNG, transactional pages and shop creation, private progress
+- [x] Shared lease/pause queue, unique weekly digital slots, saved-output retries, private PDFs and actual cover previews; hourly queue (max 10 jobs), ten hourly doctor shards and safe social draft queue; existing CJ rotation follows all chosen keywords
 - [ ] Two owner follow-up tasks: verified email and provider-hosted payouts; user has no Connect platform account yet, so payout activation is held
-- [ ] Ready-made-shop sales page, real listed prices/stats and protected existing buyer transfer
+- [x] /koop-webshop with benefits/visible FAQ schema and actual prices/stats, plus admin per-shop asking price/list control; existing verified-buyer/platform-approved transfer retained
 - [x] User confirmed manual batches: do not generate ninety shops; preserve exactly ten shops per manual click after seven green days
 - [ ] Live subdomains require wildcard domain/DNS setup; real CJ import needs confirmed currency settings, supplier availability and live product approvals; social publication requires channel OAuth
-- [ ] End-to-end onboarding/permissions/weekly quotas and mobile verification
+- [x] Separate verified test owner: two-niche identity and real digital PDF/cover created/read back, app icon, default weekly 3, settings change to 5 and niche/CJ keyword readback, anonymous job/file denial and other-shop settings denial. Admin queue/prices/manual button and independent single-shop bypass denial verified; 52 tests passed; test shop/jobs removed.
+- [ ] Publish new callback code and real-device/email link/Google consent verification — provider config verified, actual inbox/consent not exercised; no subdomains activated, physical CJ imports or social posts published, payouts connected, or shops listed/transferred.
+- [ ] Automatic sale listing of future manual batches remains held until products are genuinely ready and the owner sets prices; no profitable niche or ready-made stock claim is fabricated.

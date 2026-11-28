@@ -54,6 +54,11 @@ export const createShopWithAI = createServerFn({ method: "POST" })
     }).parse(d),
   )
   .handler(async ({ context, data }) => {
+    const { data: { user } } = await context.supabase.auth.getUser();
+    const { count: platformShops } = await context.supabase.from('shops').select('id', { count: 'exact', head: true }).eq('owner_id', context.userId);
+    if (user?.email?.toLowerCase() === 'shop@winschoon.com' && (platformShops ?? 0) >= 10) {
+      return { ok: false as const, error: 'Gebruik “Volgende 10 winkels maken” na zeven gezonde dagen; geen losse platformwinkels.' };
+    }
     const slug = slugify(data.slug || data.name);
     if (slug.length < 2) return { ok: false as const, error: "Ongeldige winkelnaam" };
     const { data: taken } = await context.supabase.from("shops").select("id").eq("slug", slug).maybeSingle();

@@ -1,5 +1,5 @@
 import { generateResponse } from '@lovable.dev/ai-gateway';
-import { safeLogoSvg, vectorPackSchema } from './logo';
+import { cleanGeneratedLogoSvg, vectorPackSchema } from './logo';
 export async function generateLogo(input: { name: string; niche: string | null; primary_color: string; accent_color: string; instruction: string; current: unknown }) {
   const result = await generateResponse({
     model: 'openai/gpt-6-astra',
@@ -9,5 +9,5 @@ export async function generateLogo(input: { name: string; niche: string | null; 
   });
   const text = result.output.flatMap(o => o.type === 'message' ? o.content : []).map(c => c.type === 'output_text' ? c.text : '').join('');
   const pack = vectorPackSchema.parse(JSON.parse(text));
-  return { markLight: safeLogoSvg(pack.markLight), markDark: safeLogoSvg(pack.markDark), lockupLight: safeLogoSvg(pack.lockupLight), lockupDark: safeLogoSvg(pack.lockupDark) };
+  return { markLight: cleanGeneratedLogoSvg(pack.markLight), markDark: cleanGeneratedLogoSvg(pack.markDark), lockupLight: cleanGeneratedLogoSvg(pack.lockupLight), lockupDark: cleanGeneratedLogoSvg(pack.lockupDark) };
 }

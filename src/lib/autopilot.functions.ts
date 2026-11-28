@@ -26,15 +26,14 @@ export const startOneEmailShop = createServerFn({ method: 'POST' }).middleware([
     const { data: existing } = await sb.from('shop_autopilot_jobs').select('id,user_id,shop_id,status').eq('id', data.requestId).maybeSingle();
     if (existing && existing.user_id !== context.userId) throw new Error('Aanvraag niet beschikbaar.');
     if (existing) return { id: existing.id, status: existing.status };
-    const { data: pending } = await sb.from('shop_autopilot_jobs').select('id,status').eq('user_id', context.userId).eq('kind', 'onboarding').in('status', ['queued', 'generating', 'assembling', 'paused']).limit(1).maybeSingle();
-    if (pending) return pending;
-    const { error } = await sb.from('shop_autopilot_jobs').insert({ id: data.requestId, user_id: context.userId, niches: data.niches, language: data.language, contact_email: user.email, kind: 'onboarding' });
-    if (error) throw new Error('Aanvraag opslaan mislukt.');
+    const queued = await sb.rpc('enqueue_owner_autopilot', { _id: data.requestId, _user: context.userId, _email: user.email, _niches: data.niches, _language: data.language });
+    if (queued.error || !queued.data) throw new Error('Aanvraag opslaan mislukt.');
+    const requestId = queued.data;
     const { runAutopilotQueue } = await import('./autopilot.server');
     const request = getRequest();
-    if ('waitUntil' in request && typeof request.waitUntil === 'function') request.waitUntil(runAutopilotQueue({ jobId: data.requestId, limit: 1, scheduled: false }));
-    else await runAutopilotQueue({ jobId: data.requestId, limit: 1, scheduled: false });
-    return { id: data.requestId, status: 'queued' };
+    if ('waitUntil' in request && typeof request.waitUntil === 'function') request.waitUntil(runAutopilotQueue({ jobId: requestId, limit: 1, scheduled: false }));
+    else await runAutopilotQueue({ jobId: requestId, limit: 1, scheduled: false });
+    return { id: requestId, status: 'queued' };
   });
 
 export const saveAutopilotSettings = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
@@ -51,6 +50,20 @@ export const saveAutopilotSettings = createServerFn({ method: 'POST' }).middlewa
     await sb.from('cj_settings').update({ keywords: data.niches }).eq('shop_id', data.shopId);
     await sb.from('shop_apps').upsert({ shop_id: data.shopId, app_key: 'social', enabled: data.enabled && data.social_enabled, settings: { mode: 'auto' } }, { onConflict: 'shop_id,app_key' });
     return { ok: true };
+  });
+
+// This is a continuation of an explicit onboarding request, not a page-load AI worker.
+export const continueOneEmailSetup = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator(d => z.object({ requestId: z.string().uuid() }).parse(d)).handler(async ({ context, data }) => {
+    const { data: job } = await context.supabase.from('shop_autopilot_jobs').select('id,user_id,shop_id,kind,status,content').eq('id', data.requestId).single();
+    if (!job || job.user_id !== context.userId || job.kind !== 'onboarding') throw new Error('Aanvraag niet beschikbaar.');
+    if (job.shop_id) await shopAccess(context.supabase, job.shop_id, 'owner');
+    if (job.status !== 'completed' && !job.content) return { waiting: true };
+    const { continueOwnerSetup } = await import('./autopilot.server');
+    const work = continueOwnerSetup(job.id, context.userId);
+    const request = getRequest();
+    if ('waitUntil' in request && typeof request.waitUntil === 'function') { request.waitUntil(work); return { accepted: true }; }
+    return work;
   });
 
 export const getAutopilotAdmin = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {

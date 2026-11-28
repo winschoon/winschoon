@@ -1912,9 +1912,28 @@ export type Database = {
         Returns: string
       }
       claim_shop_push: { Args: { _shop: string }; Returns: boolean }
+      complete_autopilot_digital: {
+        Args: {
+          _cover: string
+          _download?: string
+          _job: string
+          _product: Json
+        }
+        Returns: boolean
+      }
       complete_autopilot_shop: { Args: { _job: string }; Returns: string }
       contact_shop_seller: {
         Args: { _listing: string; _message: string }
+        Returns: string
+      }
+      enqueue_owner_autopilot: {
+        Args: {
+          _email: string
+          _id: string
+          _language: string
+          _niches: string[]
+          _user: string
+        }
         Returns: string
       }
       has_role: {

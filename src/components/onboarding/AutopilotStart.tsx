@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { myAutopilotQuery } from '@/lib/autopilot-queries';
-import { startOneEmailShop } from '@/lib/autopilot.functions';
+import { continueOneEmailSetup, startOneEmailShop } from '@/lib/autopilot.functions';
 import { startAutopilotSchema } from '@/lib/autopilot';
 import { useLang } from '@/lib/i18n';
 import { NichePicker } from './NichePicker';
@@ -24,8 +24,9 @@ export function AutopilotStart() {
   const user = useSessionUser(), qc = useQueryClient();
   const [niches, setNiches] = useState<string[]>([]), [email, setEmail] = useState(''), [info, setInfo] = useState(''), [busy, setBusy] = useState(false);
   const resumed = useRef(false);
+  const finish = useServerFn(continueOneEmailSetup);
   const query = useQuery({ ...myAutopilotQuery, enabled: !!user, refetchInterval: q => q.state.data?.jobs.some(j => ['queued', 'generating', 'assembling'].includes(j.status)) ? 4000 : false });
-  const make = useMutation({ mutationFn: useServerFn(startOneEmailShop), onSuccess: () => { localStorage.removeItem(DRAFT_KEY); void supabase.auth.updateUser({ data: { autopilot_pending: null } }); qc.invalidateQueries({ queryKey: ['my-autopilot'] }); qc.invalidateQueries({ queryKey: ['my-shops'] }); setInfo(''); }, onError: error => toast.error(error.message) });
+  const make = useMutation({ mutationFn: useServerFn(startOneEmailShop), onSuccess: async (result: { id: string; status: string }) => { localStorage.removeItem(DRAFT_KEY); void supabase.auth.updateUser({ data: { autopilot_pending: null } }); qc.invalidateQueries({ queryKey: ['my-autopilot'] }); qc.invalidateQueries({ queryKey: ['my-shops'] }); setInfo(''); try { await finish({ data: { requestId: result.id } }); } catch (error) { toast.error(error instanceof Error ? error.message : 'Verwerking wacht op de volgende controle.'); } qc.invalidateQueries({ queryKey: ['my-autopilot'] }); }, onError: error => toast.error(error.message) });
   useEffect(() => {
     if (!user || resumed.current) return;
     let pending: unknown;

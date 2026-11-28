@@ -1,8 +1,8 @@
 import { GatewayError } from '@lovable.dev/ai-gateway';
 import { z } from 'zod';
-import { AUTOPILOT_BATCH_LIMIT, autopilotWeek, doctorShard } from './autopilot';
+import { AUTOPILOT_BATCH_LIMIT, DEFAULT_DIGITAL_PER_WEEK, autopilotWeek, doctorShard, amsterdamMorning } from './autopilot';
 import { preparedIdentity } from './scaling';
-import { svgDataUri } from './format';
+import { svgDataUri, slugify } from './format';
 import { amsterdamDay } from './cj';
 import { LEGAL_TEMPLATES, SETUP_PAGES } from './legal-templates';
 import { renderAutopilotLogo, renderDigitalCover } from './autopilot-logo.server';
@@ -43,12 +43,20 @@ async function populateRecurringJobs() {
 async function processJob(job: Job) {
   const { supabaseAdmin: sb } = await import('@/integrations/supabase/client.server');
   const { data: { user } } = await sb.auth.admin.getUserById(job.user_id);
-  if (!user?.email_confirmed_at || !user.email) throw new Error('OWNER_UNVERIFIED');
+  if (!user?.email_confirmed_at || !user.email) {
+    await sb.from('shop_autopilot_jobs').update({ status: 'cancelled', reason: 'Eigenaar ontbreekt of e-mail is niet bevestigd.' }).eq('id', job.id);
+    if (!user && job.shop_id) await sb.from('shop_autopilot_settings').update({ enabled: false }).eq('shop_id', job.shop_id);
+    return;
+  }
   if (job.kind === 'onboarding') {
     if (!job.content) {
       const { prepareBatchIdentity } = await import('./scaling.server');
       const { data: names } = await sb.from('shops').select('name').order('id').limit(5000);
       const identity = await prepareBatchIdentity({ niche: job.niches.join(' · '), language: job.language, existingNames: names?.map(s => s.name) ?? [], suffix: job.planned_id.slice(0, 8) });
+      const naturalSlug = slugify(identity.name).slice(0, 60);
+      const reserved = ['admin', 'api', 'auth', 'dashboard', 'media', 'nieuw', 'start', 'markt', 'hulp', 's', 'k', 'www'];
+      const { data: taken } = await sb.from('shops').select('id').or(`slug.eq.${naturalSlug},requested_domain.eq.${naturalSlug}.winschoon.com,verified_domain.eq.${naturalSlug}.winschoon.com`).limit(1);
+      if (naturalSlug.length >= 2 && !reserved.includes(naturalSlug) && !taken?.length) identity.slug = naturalSlug;
       const themes = ['modern', 'warm', 'minimal', 'bold'];
       const content = { ...identity, theme: themes[parseInt(job.planned_id.slice(0, 2), 16) % themes.length] ?? 'modern', pages: [
         { slug: 'over-ons', title: 'Over ons', body: identity.about },
@@ -66,10 +74,14 @@ async function processJob(job: Job) {
     if (uploaded.error) throw new Error('Logo opslaan mislukt');
     const vectors = content.vectors;
     const pack = { markLight: svgDataUri(vectors.markLight), markDark: svgDataUri(vectors.markDark), lockupLight: svgDataUri(vectors.lockupLight), lockupDark: svgDataUri(vectors.lockupDark), png: `/media/${path}` };
-    const saved = await sb.from('shop_autopilot_jobs').update({ content: { ...content, logo_variants: pack } }).eq('id', job.id).eq('status', 'assembling');
+    const pages = [{ slug: 'over-ons', title: 'Over ons', body: content.about },
+      ...LEGAL_TEMPLATES.map(p => ({ slug: p.slug, title: p.title, body: p.body(content.name, user.email ?? job.contact_email) })),
+      ...SETUP_PAGES.map(p => ({ slug: p.slug, title: p.title, body: p.body(content.name, user.email ?? job.contact_email) }))];
+    const saved = await sb.from('shop_autopilot_jobs').update({ content: { ...content, pages, logo_variants: pack } }).eq('id', job.id).eq('status', 'assembling');
     if (saved.error) throw saved.error;
     const done = await sb.rpc('complete_autopilot_shop', { _job: job.id });
     if (done.error) throw done.error;
+    await sb.from('shop_autopilot_settings').update({ digital_per_week: DEFAULT_DIGITAL_PER_WEEK }).eq('shop_id', job.planned_id);
     await sb.from('shop_apps').upsert({ shop_id: job.planned_id, app_key: 'ai_maker', enabled: true, settings: {} }, { onConflict: 'shop_id,app_key' });
     return;
   }
@@ -103,14 +115,9 @@ async function processJob(job: Job) {
       if (uploaded.error) throw new Error('PDF opslaan mislukt');
       download = `/media/${path}`;
     }
-    const current = await sb.from('shop_autopilot_settings').select('revision').eq('shop_id', shop.id).single();
-    if (current.data?.revision !== job.revision) { await sb.from('shop_autopilot_jobs').update({ status: 'cancelled', reason: 'Richtingen gewijzigd tijdens generatie.' }).eq('id', job.id); return; }
-    const saved = await sb.from('products').upsert({ id: job.planned_id, shop_id: shop.id, slug: `digitaal-${job.id.slice(0, 12)}`, name: product.title, description: product.description, price_cents: settings.digital_price_cents, category: job.niches[(job.slot - 1) % job.niches.length] ?? 'Digitale producten', is_digital: true, active: true, digital_format: product.format, reading_content: product.content, image_url: `/media/${coverPath}`, image_alt: product.title, seo_title: product.title, seo_description: product.description.slice(0, 160) }, { onConflict: 'id' });
+    const saved = await sb.rpc('complete_autopilot_digital', { _job: job.id, _product: product, _cover: `/media/${coverPath}`, ...(download ? { _download: download } : {}) });
     if (saved.error) throw saved.error;
-    if (download) {
-      const file = await sb.from('product_files').upsert({ product_id: job.planned_id, shop_id: shop.id, url: download }, { onConflict: 'product_id' });
-      if (file.error) throw file.error;
-    }
+    return;
   } else if (job.kind === 'social') {
     if (!job.content) {
       const [{ data: products }, { data: posts }] = await Promise.all([sb.from('products').select('id,name,description,price_cents').eq('shop_id', shop.id).eq('active', true).order('created_at').limit(200), sb.from('social_posts').select('product_id').eq('shop_id', shop.id).limit(1000)]);
@@ -125,7 +132,7 @@ async function processJob(job: Job) {
       job.content = content;
     }
     const content = socialContent.parse(job.content);
-    const saved = await sb.from('social_posts').upsert({ id: job.planned_id, shop_id: shop.id, product_id: content.productId, caption: content.caption, hashtags: content.hashtags, status: 'goedgekeurd', post_date: job.period, scheduled_at: `${job.period}T09:00:00Z`, media_kinds: ['photo', 'video'] }, { onConflict: 'id' });
+    const saved = await sb.from('social_posts').upsert({ id: job.planned_id, shop_id: shop.id, product_id: content.productId, caption: content.caption, hashtags: content.hashtags, status: 'goedgekeurd', post_date: job.period, scheduled_at: amsterdamMorning(job.period), media_kinds: ['photo', 'video'] }, { onConflict: 'id' });
     if (saved.error) throw saved.error;
   }
   const completed = await sb.from('shop_autopilot_jobs').update({ status: 'completed', finished_at: new Date().toISOString() }).eq('id', job.id);
@@ -147,6 +154,7 @@ export async function runAutopilotQueue(input: { jobId?: string; limit?: number;
       if (!job) throw new Error('Aanvraag ontbreekt');
       try { await processJob(job); completed++; }
       catch (error) {
+        console.error('Autopilot job stopped', { job: job.id, error: error instanceof Error ? error.name : 'UnknownError', message: error instanceof Error ? error.message.slice(0, 500) : 'No diagnostic details' });
         const gateway = error instanceof GatewayError;
         const rate = gateway && error.httpStatus === 429;
         const stored = await sb.from('shop_autopilot_jobs').select('content').eq('id', job.id).single();
@@ -174,11 +182,38 @@ export async function runAutopilotDoctor(shard: number) {
     const candidates = settings?.filter(s => doctorShard(s.shop_id) === shard).slice(0, 50) ?? [];
     const { runMaintenance } = await import('./maintenance.server');
     const { runQualityCheck } = await import('./quality.server');
+    let checked = 0;
     for (const item of candidates) {
-      await runMaintenance('doctor', item.shop_id);
+      const result = await runMaintenance('doctor', item.shop_id);
+      if ('busy' in result || 'paused' in result) break;
       if (!item.last_doctor_at || amsterdamDay(new Date(item.last_doctor_at)) !== amsterdamDay()) await runQualityCheck(item.shop_id);
       await sb.from('shop_autopilot_settings').update({ last_doctor_at: new Date().toISOString() }).eq('shop_id', item.shop_id);
+      checked++;
     }
-    return { checked: candidates.length };
+    return { checked };
   } finally { await sb.from('shop_autopilot_runtime').update({ lease_owner: null, lease_until: null }).eq('key', key).eq('lease_owner', lease); }
+}
+
+export async function continueOwnerSetup(requestId: string, ownerId: string) {
+  const { supabaseAdmin: sb } = await import('@/integrations/supabase/client.server');
+  const first = await sb.from('shop_autopilot_jobs').select('*').eq('id', requestId).eq('user_id', ownerId).eq('kind', 'onboarding').single();
+  if (!first.data) throw new Error('Aanvraag niet beschikbaar.');
+  if (first.data.status !== 'completed') {
+    if (!first.data.content) return { waiting: true };
+    await sb.from('shop_autopilot_jobs').update({ status: 'assembling', next_attempt_at: new Date().toISOString() }).eq('id', requestId).eq('user_id', ownerId);
+    await runAutopilotQueue({ jobId: requestId, limit: 1, scheduled: false });
+  }
+  const done = await sb.from('shop_autopilot_jobs').select('shop_id,status').eq('id', requestId).eq('user_id', ownerId).single();
+  if (!done.data?.shop_id || done.data.status !== 'completed') return { waiting: true };
+  const [shop, prefs] = await Promise.all([sb.from('shops').select('id,owner_id,language,contact_email').eq('id', done.data.shop_id).single(), sb.from('shop_autopilot_settings').select('*').eq('shop_id', done.data.shop_id).single()]);
+  if (!shop.data || shop.data.owner_id !== ownerId || !prefs.data?.enabled) return { waiting: true };
+  const period = autopilotWeek();
+  for (let slot = 1; slot <= prefs.data.digital_per_week; slot++) {
+    const saved = await sb.from('shop_autopilot_jobs').insert({ user_id: ownerId, shop_id: shop.data.id, kind: 'digital', niches: prefs.data.niches, language: shop.data.language, contact_email: shop.data.contact_email ?? first.data.contact_email, period, slot, revision: prefs.data.revision });
+    if (saved.error && saved.error.code !== '23505') throw saved.error;
+  }
+  const pending = await sb.from('shop_autopilot_jobs').select('id').eq('shop_id', shop.data.id).eq('user_id', ownerId).eq('kind', 'digital').eq('period', period).in('status', ['queued', 'assembling']).order('slot').limit(1).maybeSingle();
+  // At most two work items per continuation: one saved identity and one digital product.
+  if (pending.data) await runAutopilotQueue({ jobId: pending.data.id, limit: 1, scheduled: false });
+  return { accepted: true };
 }

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 export const DEFAULT_DIGITAL_PER_WEEK = 3;
-export const AUTOPILOT_BATCH_LIMIT = 3;
+export const AUTOPILOT_BATCH_LIMIT = 10;
 export const FX_WAIT = 'Wacht op de platformkoers USD/EUR';
 export const nichesSchema = z.array(z.string().trim().min(2).max(80)).min(1).max(3)
   .refine(values => new Set(values.map(value => value.toLowerCase())).size === values.length, 'Kies verschillende richtingen.');
@@ -25,3 +25,8 @@ export function remainingDigitalSlots(target: number, alreadyQueued: number) {
 }
 export function canStartPersonalShop(platformOwner: boolean, ownedShops: number) { return !platformOwner || ownedShops < 10; }
 export function doctorShard(id: string) { return parseInt(id.replaceAll('-', '').slice(0, 8), 16) % 10; }
+export function amsterdamMorning(day: string) {
+  const probe = new Date(`${day}T10:00:00Z`);
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', hour: '2-digit', hourCycle: 'h23' }).format(probe));
+  return new Date(probe.getTime() - (hour - 10) * 3600000).toISOString();
+}
