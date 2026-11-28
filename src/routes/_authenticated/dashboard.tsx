@@ -31,7 +31,7 @@ function Dashboard() {
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {data.shops.map((s) => (
             <div key={s.id} className="rounded-[var(--radius)] border border-border bg-card p-5">
-              <ShopLogo name={s.name} logoUrl={s.logo_url} logoSvg={s.logo_svg} color={s.primary_color} />
+              <ShopLogo name={s.name} logoUrl={s.logo_url} logoSvg={s.logo_svg} variants={s.logo_variants} color={s.primary_color} />
               <h2 className="mt-3 text-xl font-bold">{s.name}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{s.slogan}</p>
               <div className="mt-4 flex items-center justify-between">

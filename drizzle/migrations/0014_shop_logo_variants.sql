@@ -1,0 +1,2 @@
+ALTER TABLE public.shops ADD COLUMN logo_variants jsonb;
+COMMENT ON COLUMN public.shops.logo_variants IS 'Coordinated logo pack: markLight, markDark, lockupLight, lockupDark and png; edited through authenticated owner logo studio.';

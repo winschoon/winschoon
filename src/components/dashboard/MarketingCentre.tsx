@@ -14,6 +14,7 @@ import { svgDataUri } from '@/lib/format';
 import { PostStudio } from './PostStudio';
 import {savePostMedia} from '@/lib/social-media.functions';
 import type { ShopRow } from '@/lib/owner-types';
+import { logoPack } from '@/lib/logo';
 export function MarketingCentre({ shop }: { shop: ShopRow }) {
   const { data } = useSuspenseQuery(growthQuery(shop.id)); const qc = useQueryClient(); const refresh = () => qc.invalidateQueries({ queryKey: ['growth', shop.id] });
   const err = (e: unknown) => toast.error(e instanceof Error ? e.message : 'Er ging iets mis');
@@ -26,7 +27,7 @@ export function MarketingCentre({ shop }: { shop: ShopRow }) {
   const autoPost=data.posts.find(p=>p.source_import_day&&!p.video_path&&p.product)?.id;
   const [edits, setEdits] = useState<Record<string, string>>({});
   const base = typeof window === 'undefined' ? '' : `${window.location.origin}/s/${shop.slug}`;
-  const logo = shop.logo_url ?? (shop.logo_svg ? svgDataUri(shop.logo_svg) : null);
+  const logo = logoPack(shop.logo_variants)?.lockupLight ?? shop.logo_url ?? (shop.logo_svg ? svgDataUri(shop.logo_svg) : null);
   return <section className="space-y-8"><div><h2 className="flex items-center gap-2 text-2xl font-bold"><Megaphone />Marketingcentrum</h2><p className="mt-1 text-muted-foreground">Elke dag een kant-en-klare post met AI-tekst, foto en korte video.</p></div>
     <div><h3 className="font-bold">Accounts</h3><div className="mt-3 grid gap-3 sm:grid-cols-3">{[['Facebook-pagina', Facebook], ['Instagram Business', Instagram], ['YouTube', Youtube]].map(([name, Icon]) => { const I = Icon as typeof Facebook; return <div key={String(name)} className="app-item"><I className="h-6 w-6" /><p className="mt-2 font-semibold">{String(name)}</p><p className="text-sm text-muted-foreground">Niet gekoppeld</p><Button className="mt-2" size="sm" variant="outline" disabled>Koppelen</Button><p className="mt-1 text-xs text-muted-foreground">Binnenkort beschikbaar. Download je posts tot die tijd en plaats ze zelf.</p></div>; })}</div></div>
     <div className="app-item grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"><div className="min-w-0"><p className="font-semibold">Dagelijkse posts aan</p><p className="text-sm text-muted-foreground">Elke ochtend maakt de AI een nieuwe post voor je klaar.</p></div><Switch aria-label="Dagelijkse posts" checked={social?.enabled === true} onCheckedChange={v => setApp.mutate({ data: { shopId: shop.id, key: 'social', enabled: v, settings: { mode: auto ? 'auto' : 'approve' } } })} />

@@ -14,7 +14,7 @@ export const myShops = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
-      .from("shops").select("id, slug, name, slogan, primary_color, logo_svg, logo_url, theme, published")
+      .from("shops").select("id, slug, name, slogan, primary_color, logo_svg, logo_url, logo_variants, theme, published")
       .eq("owner_id", context.userId).order("created_at", { ascending: false });
     if (error) throw new Error("Kon winkels niet laden");
     const { data: roles } = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId);
@@ -321,7 +321,7 @@ export const aiImage = createServerFn({ method: "POST" })
     if (up.error) return { ok: false as const, error: "Uploaden mislukt" };
     const url = `/media/${path}`;
     if (product) await sb.from("products").update({ image_url: url }).eq("id", product.id);
-    else await sb.from("shops").update(data.target === "banner" ? { banner_url: url } : { logo_url: url }).eq("id", shop.id);
+    else await sb.from("shops").update(data.target === "banner" ? { banner_url: url } : { logo_url: url, logo_variants: null }).eq("id", shop.id);
     return { ok: true as const, url };
   });
 
@@ -392,7 +392,7 @@ export const uploadShopImage = createServerFn({ method: 'POST' })
     const url = `/media/${path}`;
     const result = data.target === 'product'
       ? await sb.from('products').update({ image_url: url }).eq('id', data.productId ?? '').eq('shop_id', shop.id)
-      : await sb.from('shops').update(data.target === 'banner' ? { banner_url: url } : { logo_url: url }).eq('id', shop.id);
+      : await sb.from('shops').update(data.target === 'banner' ? { banner_url: url } : { logo_url: url, logo_variants: null }).eq('id', shop.id);
     if (result.error) throw new Error('Save failed');
     return { ok: true };
   });

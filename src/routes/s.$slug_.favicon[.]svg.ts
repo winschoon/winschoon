@@ -1,8 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { publicClient } from '@/lib/public.server';
+import { logoPack } from '@/lib/logo';
 export const Route=createFileRoute('/s/$slug_/favicon.svg')({server:{handlers:{GET:async({params})=>{
- const {data:s}=await publicClient().from('shops').select('name,logo_svg,logo_url,primary_color').eq('slug',params.slug).maybeSingle();
+ const {data:s}=await publicClient().from('shops').select('name,logo_svg,logo_url,logo_variants,primary_color').eq('slug',params.slug).maybeSingle();
  if(!s)return new Response('Not found',{status:404});
+ const pack=logoPack(s.logo_variants);
+ if(pack){
+   if(pack.markLight.startsWith('data:image/svg+xml;charset=utf-8,'))return new Response(decodeURIComponent(pack.markLight.split(',').slice(1).join(',')),{headers:{'content-type':'image/svg+xml','cache-control':'public,max-age=300','content-security-policy':"default-src 'none'; sandbox"}});
+   return Response.redirect(new URL(pack.markLight,'https://winschoon.lovable.app'),302);
+ }
  if(s.logo_url)return Response.redirect(new URL(s.logo_url,'https://winschoon.lovable.app'),302);
  const name=s.name.slice(0,1).replace(/[<>&"']/g,'');
  const color=/^#[a-f0-9]{6}$/i.test(s.primary_color)?s.primary_color:'#334444';

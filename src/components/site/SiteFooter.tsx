@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useLang } from "@/lib/i18n";
+import { BrandLogo } from './BrandLogo';
 
 export function SiteFooter() {
   const { t } = useLang();
@@ -7,7 +8,7 @@ export function SiteFooter() {
     <footer className="mt-20 border-t border-border bg-secondary/50">
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm sm:grid-cols-3">
         <div>
-          <p className="font-display text-lg font-bold">WINSCHOON</p>
+          <BrandLogo />
           <p className="mt-2 text-muted-foreground">{t.footerNote}</p>
         </div>
         <div className="flex flex-col gap-1">

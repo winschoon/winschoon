@@ -15,7 +15,7 @@ export function NetworkResults({ hits, shops, title, library = [], librarySlug =
         <div className="mt-4 flex flex-wrap gap-2">
           {shops.map((s) => (
             <Link key={s.id} to="/s/$slug" params={{ slug: s.slug }} className="inline-flex items-center gap-2 rounded-full border border-border bg-card py-1 pe-3 ps-1 text-sm">
-              <ShopLogo name={s.name} logoUrl={s.logo_url} logoSvg={s.logo_svg} color={s.primary_color} className="h-7 w-7" />
+              <ShopLogo name={s.name} logoUrl={s.logo_url} logoSvg={s.logo_svg} variants={s.logo_variants} color={s.primary_color} className="h-7 w-7" />
               {s.name}
             </Link>
           ))}

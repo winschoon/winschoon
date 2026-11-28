@@ -4,11 +4,11 @@ export function shopBase(s: Pick<ShopIdentity,'slug'|'verified_domain'>) { retur
 export function shopTitle(s: Pick<ShopIdentity,'name'|'title_template'>, page: string) { return (s.title_template || '{page} | {shop}').replaceAll('{shop}',s.name).replaceAll('{page}',page); }
 export function shopHead(s: ShopIdentity, page: string, suffix = '', description?: string) {
   const url = shopBase(s) + suffix;
-  const logo = `${shopBase(s)}/favicon.svg`;
+  const logo = `${shopBase(s)}/logo.png`;
   const desc = description || s.about || s.slogan || s.name;
   return {
     meta: [{ title: shopTitle(s,page) }, { name: 'description', content: desc }, { property: 'og:title', content: shopTitle(s,page) }, { property: 'og:description', content: desc }, { property: 'og:type', content: 'website' }, { property: 'og:url', content: url }, { name: 'twitter:card', content: 'summary' }, ...(s.google_verification ? [{ name: 'google-site-verification', content: s.google_verification }] : [])],
-    links: [{ rel: 'canonical', href: url }, { rel: 'icon', type: 'image/svg+xml', href: logo }],
+    links: [{ rel: 'canonical', href: url }, { rel: 'icon', type: 'image/svg+xml', href: `${shopBase(s)}/favicon.svg` }],
     scripts: [{ type: 'application/ld+json', children: JSON.stringify([{ '@context': 'https://schema.org', '@type': 'Organization', '@id': `${shopBase(s)}#organization`, name: s.name, logo, url: shopBase(s), contactPoint: { '@type': 'ContactPoint', url: shopBase(s), ...(s.contact_email ? {email:s.contact_email} : {}), contactType: 'customer service' } }, { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${shopBase(s)}#website`, name: s.name, url: shopBase(s), publisher: { '@id': `${shopBase(s)}#organization` } }]) }],
   };
 }

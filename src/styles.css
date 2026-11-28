@@ -292,3 +292,7 @@
 }
 [dir='rtl'] .shop-signature :is(h1,h2,h3) { font-family:'Vazirmatn',sans-serif; }
 .dark .shop-signature:not([data-shop='sportsprong']) { --background:oklch(.2 .015 180); --foreground:oklch(.98 .005 90); --card:oklch(.25 .015 180); --card-foreground:var(--foreground); --secondary:oklch(.3 .02 180); --secondary-foreground:var(--foreground); --muted-foreground:oklch(.78 .01 180); --border:oklch(.4 .015 180); --input:var(--border); }
+.brand-logo-dark { visibility:hidden; }
+.dark .brand-logo-light,.shop-signature[data-shop='sportsprong'] .brand-logo-light,.logo-dark-preview .brand-logo-light { visibility:hidden; }
+.dark .brand-logo-dark,.shop-signature[data-shop='sportsprong'] .brand-logo-dark,.logo-dark-preview .brand-logo-dark { visibility:visible; }
+.logo-dark-preview { background:oklch(.22 .025 165); }

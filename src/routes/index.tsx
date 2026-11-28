@@ -86,7 +86,7 @@ function Index() {
                 className="group overflow-hidden rounded-lg border border-border bg-card transition-shadow hover:shadow-soft"
               >
                 {collectionAssets[shop.slug] && <img src={collectionAssets[shop.slug]} alt={shop.niche ?? shop.name} className="h-40 w-full object-cover" loading="lazy" width={400} height={240}/>}
-                <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-4"><ShopLogo name={shop.name} logoUrl={shop.logo_url} logoSvg={shop.logo_svg} color={shop.primary_color} className="h-14 w-14" />
+                <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-4"><ShopLogo name={shop.name} logoUrl={shop.logo_url} logoSvg={shop.logo_svg} variants={shop.logo_variants} color={shop.primary_color} className="h-14 w-14" />
                 <div className="min-w-0">
                   <p className="truncate font-display text-lg font-bold group-hover:underline">{shop.name}</p>
                   <p className="truncate text-sm text-muted-foreground">{shop.slogan}</p>

@@ -31,6 +31,7 @@ import { Route as SSlugIndexRouteImport } from './routes/s.$slug.index'
 import { Route as SSlugZoekenRouteImport } from './routes/s.$slug.zoeken'
 import { Route as SSlugFaviconDotsvgRouteImport } from './routes/s.$slug_.favicon[.]svg'
 import { Route as SSlugFeedDotxmlRouteImport } from './routes/s.$slug_.feed[.]xml'
+import { Route as SSlugLogoDotpngRouteImport } from './routes/s.$slug_.logo[.]png'
 import { Route as SSlugMerchantDotxmlRouteImport } from './routes/s.$slug_.merchant[.]xml'
 import { Route as SSlugMetaDotxmlRouteImport } from './routes/s.$slug_.meta[.]xml'
 import { Route as SSlugRobotsDottxtRouteImport } from './routes/s.$slug_.robots[.]txt'
@@ -155,6 +156,11 @@ const SSlugFeedDotxmlRoute = SSlugFeedDotxmlRouteImport.update({
   path: '/s/$slug/feed.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SSlugLogoDotpngRoute = SSlugLogoDotpngRouteImport.update({
+  id: '/s/$slug_/logo.png',
+  path: '/s/$slug/logo.png',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SSlugMerchantDotxmlRoute = SSlugMerchantDotxmlRouteImport.update({
   id: '/s/$slug_/merchant.xml',
   path: '/s/$slug/merchant.xml',
@@ -246,6 +252,7 @@ export interface FileRoutesByFullPath {
   '/s/$slug/zoeken': typeof SSlugZoekenRoute
   '/s/$slug/favicon.svg': typeof SSlugFaviconDotsvgRoute
   '/s/$slug/feed.xml': typeof SSlugFeedDotxmlRoute
+  '/s/$slug/logo.png': typeof SSlugLogoDotpngRoute
   '/s/$slug/merchant.xml': typeof SSlugMerchantDotxmlRoute
   '/s/$slug/meta.xml': typeof SSlugMetaDotxmlRoute
   '/s/$slug/robots.txt': typeof SSlugRobotsDottxtRoute
@@ -281,6 +288,7 @@ export interface FileRoutesByTo {
   '/s/$slug/zoeken': typeof SSlugZoekenRoute
   '/s/$slug/favicon.svg': typeof SSlugFaviconDotsvgRoute
   '/s/$slug/feed.xml': typeof SSlugFeedDotxmlRoute
+  '/s/$slug/logo.png': typeof SSlugLogoDotpngRoute
   '/s/$slug/merchant.xml': typeof SSlugMerchantDotxmlRoute
   '/s/$slug/meta.xml': typeof SSlugMetaDotxmlRoute
   '/s/$slug/robots.txt': typeof SSlugRobotsDottxtRoute
@@ -318,6 +326,7 @@ export interface FileRoutesById {
   '/s/$slug/zoeken': typeof SSlugZoekenRoute
   '/s/$slug_/favicon.svg': typeof SSlugFaviconDotsvgRoute
   '/s/$slug_/feed.xml': typeof SSlugFeedDotxmlRoute
+  '/s/$slug_/logo.png': typeof SSlugLogoDotpngRoute
   '/s/$slug_/merchant.xml': typeof SSlugMerchantDotxmlRoute
   '/s/$slug_/meta.xml': typeof SSlugMetaDotxmlRoute
   '/s/$slug_/robots.txt': typeof SSlugRobotsDottxtRoute
@@ -356,6 +365,7 @@ export interface FileRouteTypes {
     | '/s/$slug/zoeken'
     | '/s/$slug/favicon.svg'
     | '/s/$slug/feed.xml'
+    | '/s/$slug/logo.png'
     | '/s/$slug/merchant.xml'
     | '/s/$slug/meta.xml'
     | '/s/$slug/robots.txt'
@@ -391,6 +401,7 @@ export interface FileRouteTypes {
     | '/s/$slug/zoeken'
     | '/s/$slug/favicon.svg'
     | '/s/$slug/feed.xml'
+    | '/s/$slug/logo.png'
     | '/s/$slug/merchant.xml'
     | '/s/$slug/meta.xml'
     | '/s/$slug/robots.txt'
@@ -427,6 +438,7 @@ export interface FileRouteTypes {
     | '/s/$slug/zoeken'
     | '/s/$slug_/favicon.svg'
     | '/s/$slug_/feed.xml'
+    | '/s/$slug_/logo.png'
     | '/s/$slug_/merchant.xml'
     | '/s/$slug_/meta.xml'
     | '/s/$slug_/robots.txt'
@@ -459,6 +471,7 @@ export interface RootRouteChildren {
   SSlugRoute: typeof SSlugRouteWithChildren
   SSlugFaviconDotsvgRoute: typeof SSlugFaviconDotsvgRoute
   SSlugFeedDotxmlRoute: typeof SSlugFeedDotxmlRoute
+  SSlugLogoDotpngRoute: typeof SSlugLogoDotpngRoute
   SSlugMerchantDotxmlRoute: typeof SSlugMerchantDotxmlRoute
   SSlugMetaDotxmlRoute: typeof SSlugMetaDotxmlRoute
   SSlugRobotsDottxtRoute: typeof SSlugRobotsDottxtRoute
@@ -625,6 +638,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SSlugFeedDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/s/$slug_/logo.png': {
+      id: '/s/$slug_/logo.png'
+      path: '/s/$slug/logo.png'
+      fullPath: '/s/$slug/logo.png'
+      preLoaderRoute: typeof SSlugLogoDotpngRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/s/$slug_/merchant.xml': {
       id: '/s/$slug_/merchant.xml'
       path: '/s/$slug/merchant.xml'
@@ -788,6 +808,7 @@ const rootRouteChildren: RootRouteChildren = {
   SSlugRoute: SSlugRouteWithChildren,
   SSlugFaviconDotsvgRoute: SSlugFaviconDotsvgRoute,
   SSlugFeedDotxmlRoute: SSlugFeedDotxmlRoute,
+  SSlugLogoDotpngRoute: SSlugLogoDotpngRoute,
   SSlugMerchantDotxmlRoute: SSlugMerchantDotxmlRoute,
   SSlugMetaDotxmlRoute: SSlugMetaDotxmlRoute,
   SSlugRobotsDottxtRoute: SSlugRobotsDottxtRoute,

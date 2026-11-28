@@ -62,3 +62,11 @@
 - [ ] PageSpeed performance/SEO/accessibility scores and Lighthouse 90+ — Google’s unauthenticated API quota is exhausted; no scores fabricated
 - [ ] Published daily callbacks and SEO updates — next publish required
 - [ ] Listening playback across languages — WordPress speech controls depend on installed browser voices; headless browser has no voices, so audio playback is not verified
+
+## Round 8 – professional logos
+- [x] Ten distinct SVG symbols and name logos, light/dark versions and 512px Google PNGs
+- [x] Premium WINSCHOON logo, platform favicon and shop footer endorsement
+- [x] Consistent favicon/header/social/Google usage and in-place AI logo preview and approval
+- [x] Verify desktop/mobile, logo assets and authenticated editing
+
+- Verified ten shop headers/badges and 512px Google PNGs on desktop/mobile; authenticated AI preview, approval, save/reload and favicon updates passed; original chosen logo restored after testing. Social rendering uses the full-name logo without stretching.

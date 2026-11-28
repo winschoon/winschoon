@@ -99,6 +99,13 @@
       "when": 1795855531674,
       "tag": "0013_shop_quality_and_private_period_metrics",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795856501311,
+      "tag": "0014_shop_logo_variants",
+      "breakpoints": true
     }
   ]
 }

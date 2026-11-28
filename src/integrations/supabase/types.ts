@@ -984,6 +984,7 @@ export type Database = {
           language: string
           logo_svg: string | null
           logo_url: string | null
+          logo_variants: Json | null
           menu: Json
           name: string
           niche: string | null
@@ -1010,6 +1011,7 @@ export type Database = {
           language?: string
           logo_svg?: string | null
           logo_url?: string | null
+          logo_variants?: Json | null
           menu?: Json
           name: string
           niche?: string | null
@@ -1036,6 +1038,7 @@ export type Database = {
           language?: string
           logo_svg?: string | null
           logo_url?: string | null
+          logo_variants?: Json | null
           menu?: Json
           name?: string
           niche?: string | null

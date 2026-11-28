@@ -51,3 +51,5 @@ use the editor.
 - Cookie-free page_views are copied from validated view activity; owner/platform metrics use authenticated SQL aggregates and Amsterdam calendar windows, never public raw analytics.
 - Daily quality callbacks are authenticated per-shop managed jobs with durable day claims and bounded four-way health checks (home, search, sitemap, robots, up to ten products and ten pages); PageSpeed quota/errors never count as shop failures or fabricated scores.
 - Reading discovery uses published schoonwin.nl sitemap URLs and a unique match against the actual page title; it fills empty language links only, preserving manual edits and refusing ambiguous book matches.
+
+- Logo packs store coordinated symbol/name SVG variants and a 512px PNG; authenticated preview-and-approval saves passive SVG only and checks ownership again, keeping header/favicon/social/Google identity in sync.

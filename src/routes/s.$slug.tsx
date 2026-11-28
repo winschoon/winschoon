@@ -8,6 +8,8 @@ import { ShopTracker } from "@/components/shop/ShopTracker";
 import { ShopAnalytics } from "@/components/shop/ShopAnalytics";
 import { useLang } from "@/lib/i18n";
 import { ShopEditorProvider, Editable } from "@/components/shop/ShopEditor";
+import { BrandLogo } from '@/components/site/BrandLogo';
+import { logoPack } from '@/lib/logo';
 
 export const Route = createFileRoute("/s/$slug")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(shopQuery(params.slug)),
@@ -59,8 +61,8 @@ function ShopLayout() {
       <header className="border-b border-border bg-background/90">
         <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:flex sm:justify-between">
           <Link to="/s/$slug" params={{ slug }} className="flex min-w-0 items-center gap-3">
-            <Editable target={{ kind: "logo" }} label="Logo aanpassen"><ShopLogo name={shop.name} logoUrl={shop.logo_url} logoSvg={shop.logo_svg} color={shop.primary_color} className="h-10 w-10" /></Editable>
-            <span className="truncate font-display text-xl font-bold">{shop.name}</span>
+            <Editable target={{ kind: "logo" }} label="Logo aanpassen"><ShopLogo name={shop.name} logoUrl={shop.logo_url} logoSvg={shop.logo_svg} variants={shop.logo_variants} wordmark color={shop.primary_color} className="h-14 w-52 max-w-full sm:w-64" /></Editable>
+            {!logoPack(shop.logo_variants) && <span className="truncate font-display text-xl font-bold">{shop.name}</span>}
           </Link>
           <div className="hidden max-w-md flex-1 sm:block"><SearchBar shop={slug} size="sm" /></div>
           <LangSwitcher />
@@ -88,7 +90,7 @@ function ShopLayout() {
             ))}
             {shop.contact_email && <a href={`mailto:${shop.contact_email}`} className="hover:underline">{shop.contact_email}</a>}
           </div>
-          <Link to="/" className="font-semibold hover:underline">Gemaakt met WINSCHOON</Link>
+          <Link to="/" className="flex items-center gap-2 text-xs hover:underline"><span>Onderdeel van Winschoon</span><BrandLogo symbol className="h-7 w-7" /></Link>
         </div>
       </footer>
     </div></ShopEditorProvider>

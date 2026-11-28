@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { WinschoonMark } from "./Logo";
+import { BrandLogo } from "./BrandLogo";
 import { LangSwitcher } from "./LangSwitcher";
 import { useLang } from "@/lib/i18n";
 import { useSessionUser } from "@/hooks/use-session";
@@ -11,8 +11,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur">
       <div className="site-header-inner mx-auto max-w-6xl px-4 py-3">
         <Link to="/" className="flex shrink-0 items-center gap-2">
-          <WinschoonMark />
-          <span className="font-display text-lg font-bold">WINSCHOON</span>
+          <BrandLogo className="h-10 w-48" />
         </Link>
         <nav className="flex min-w-0 items-center gap-2 text-sm">
           <Link to="/hulp" className="hidden rounded-full px-3 py-1.5 hover:bg-secondary sm:inline">{t.help}</Link>
