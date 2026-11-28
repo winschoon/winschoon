@@ -1,7 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { cjPrice, remainingCjQuota, qualityReasons, forbiddenClaims, verifiedForCj } from '@/lib/cj';
+import { cjPrice, remainingCjQuota, qualityReasons, forbiddenClaims, verifiedForCj,physicalPublishable,exactCjLines,cjSettingsSchema } from '@/lib/cj';
+import {nextSocialSlot,socialProductScore} from '@/lib/cj-social';
 describe('CJ business rules', () => {
-  it('imports at most five per shop per day', () => { expect(remainingCjQuota(0)).toBe(5); expect(remainingCjQuota(4)).toBe(1); expect(remainingCjQuota(5)).toBe(0); expect(remainingCjQuota(6)).toBe(0); });
+  it('defaults to ten new products per shop per day', () => { expect(remainingCjQuota(0)).toBe(10); expect(remainingCjQuota(9)).toBe(1);expect(remainingCjQuota(10)).toBe(0); });
+  it('supports a configurable target of twenty',()=>{expect(remainingCjQuota(19,20)).toBe(1);expect(remainingCjQuota(20,20)).toBe(0);expect(remainingCjQuota(0,100)).toBe(20);});
+  it('accepts only daily targets between 10 and 20',()=>{const input={shopId:'a5ee8bb5-61ab-4d21-aaa4-9f9082304ddc',enabled:false,keywords:[],category_ids:[],usd_to_eur:0,min_rating:4,max_delivery_days:14,min_stock:5,prefer_eu:true,auto_publish:true,destination_country:'NL'};expect(cjSettingsSchema.safeParse({...input,daily_target:9}).success).toBe(false);expect(cjSettingsSchema.safeParse({...input,daily_target:21}).success).toBe(false);expect(cjSettingsSchema.parse({...input,daily_target:20}).daily_target).toBe(20);});
+  it('requires verified exact supplier IDs before physical publication',()=>{const p={is_digital:false,cj_product_id:'CJ-product',cj_variant_id:'CJ-blue-small',cj_verified_at:'2026-11-28',quality_checked_at:'2026-11-28',quality_reason:null};expect(physicalPublishable(p)).toBe(true);expect(physicalPublishable({...p,cj_variant_id:null})).toBe(false);expect(physicalPublishable({...p,quality_checked_at:null})).toBe(false);expect(physicalPublishable({...p,quality_reason:'Rejected'})).toBe(false);});
+  it('orders the same CJ variant rather than substituting another one',()=>{const p={id:'local',is_digital:false,cj_product_id:'CJ-product',cj_variant_id:'CJ-blue-small'};expect(exactCjLines([{product_id:'local',qty:2}],[p])).toEqual([{vid:'CJ-blue-small',quantity:2,storeLineItemId:'local'}]);expect(()=>exactCjLines([{product_id:'local',qty:1}],[{...p,cj_variant_id:null}])).toThrow();});
   it('defaults to x2.5 on cost plus shipping with an upward .95 ending', () => { expect(cjPrice(10,2,1)).toBe(3095); expect(cjPrice(10,2,1,3)).toBe(3695); expect(cjPrice(10,2,0.9)).toBe(2795); });
   const good = { title: 'Opbergmand', rating: 4.8, stock: 20, days: 5, material: 'Katoen', size: '30 cm', image: 'photo', googleCategory: '636', forbidden: false };
   const settings = { min_rating: 4, min_stock: 5, max_delivery_days: 14 };
@@ -11,4 +16,6 @@ describe('CJ business rules', () => {
   it('rejects stock below five', () => expect(qualityReasons({ ...good, stock: 4 },settings)).toContain('Onvoldoende voorraad'));
   it('rejects delivery beyond configured fourteen days', () => expect(qualityReasons({ ...good, days: 15 },settings)).toContain('Levertijd ontbreekt of is te lang'));
   it('requires a verified payment, not owner-entered paid status', () => { expect(verifiedForCj({ status: 'betaald', payment_verified_at: null })).toBe(false); expect(verifiedForCj({ status: 'betaald', payment_verified_at: '2026-11-28' })).toBe(true); expect(verifiedForCj({ status: 'geannuleerd', payment_verified_at: '2026-11-28' })).toBe(false); });
+  it('plans the photo/video pair after the import day in Amsterdam',()=>{expect(nextSocialSlot('2026-11-28')).toEqual({day:'2026-11-29',scheduledAt:'2026-11-29T17:00:00.000Z'});expect(nextSocialSlot('2026-07-28').scheduledAt).toBe('2026-07-29T16:00:00.000Z');});
+  it('prefers margin, stock and faster delivery when selecting the best new product',()=>{const p={price_cents:2995,cj_cost_cents:1000,cj_shipping_cents:300,cj_stock:20,delivery_days:5};expect(socialProductScore(p)).toBeGreaterThan(socialProductScore({...p,cj_stock:1,delivery_days:20}));});
 });

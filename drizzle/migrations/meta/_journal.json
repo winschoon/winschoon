@@ -71,6 +71,27 @@
       "when": 1795853733497,
       "tag": "0009_cj_deferred_rate_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795853921293,
+      "tag": "0010_sourceable_niches_targets_social",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795854061296,
+      "tag": "0011_cj_daily_batch_completion",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795854253283,
+      "tag": "0012_cj_publication_guard_final_validation",
+      "breakpoints": true
     }
   ]
 }

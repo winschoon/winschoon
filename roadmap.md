@@ -33,7 +33,7 @@
 
 ## Round 5 – CJ autopilot
 - [x] Secure CJ connection and encrypted refreshable token cache; real authentication verified
-- [x] Bounded scheduled worker, max five candidates per shop/Amsterdam day, draft-first quality pipeline, official Google category validation
+- [x] Bounded scheduled worker, configurable 10–20 new products per shop/Amsterdam day, draft-first quality pipeline, official Google category validation
 - [x] Per-shop CJ settings and administrator run logs; settings save/readback and rate-limit log verified
 - [x] Merchant RSS feed endpoint with stock, category, shipping and identifiers; demo products without photos are omitted
 - [x] Verified-payment fulfillment queue and CJ order/tracking code; no live purchase attempted
@@ -42,3 +42,12 @@
 - [ ] Activate scheduled published callback — code needs publishing; individual shop imports remain off pending niche and USD/EUR settings
 - [ ] Tracking emails — blocked until a sender domain is verified
 - [ ] Automatic payment trigger — blocked until a real payment provider is connected
+
+## Round 7 – sourceable niches
+- [x] Leeshoek, Koffiekraal accessories, Badnest and Groenhoek artificial plants; revised logos/collection photos and eight sourcing drafts each; old assortment hidden, addresses preserved
+- [x] Exact cj_product_id/cj_variant_id plus server supplier/quality approval required for physical publication; legacy IDs backfilled/deprecated
+- [x] Configurable 10–20 new-product targets; imported products count separately from bounded rejection attempts; completed shops are skipped fairly
+- [x] Completed daily batches queue a photo/video pair for the best approved new product; social app enabled in approval mode for revised shops
+- [x] Verified all four library sections, settings save/readback at 20, publication switch disabled for unverified physical drafts, automatic photo/video rendering, private saving and playable 720×1280 video after reload; 39 tests passed; temporary verification data removed
+- [ ] Actual buyable replacement assortment and AI-generated import/social-caption flow — CJ rate-limit pause, unknown supplier ratings and missing USD/EUR settings still block live imports; no IDs fabricated
+- [ ] Offline video rendering and social account publication — browser rendering needs the owner's marketing page open; Facebook/Instagram/YouTube OAuth remains unavailable

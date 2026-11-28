@@ -227,6 +227,7 @@ export type Database = {
         Row: {
           auto_publish: boolean
           category_ids: string[]
+          daily_target: number
           destination_country: string
           enabled: boolean
           keywords: string[]
@@ -243,6 +244,7 @@ export type Database = {
         Insert: {
           auto_publish?: boolean
           category_ids?: string[]
+          daily_target?: number
           destination_country?: string
           enabled?: boolean
           keywords?: string[]
@@ -259,6 +261,7 @@ export type Database = {
         Update: {
           auto_publish?: boolean
           category_ids?: string[]
+          daily_target?: number
           destination_country?: string
           enabled?: boolean
           keywords?: string[]
@@ -277,6 +280,54 @@ export type Database = {
             foreignKeyName: "cj_settings_shop_id_fkey"
             columns: ["shop_id"]
             isOneToOne: true
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cj_social_jobs: {
+        Row: {
+          created_at: string
+          id: string
+          import_day: string
+          post_id: string | null
+          reason: string | null
+          shop_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          import_day: string
+          post_id?: string | null
+          reason?: string | null
+          shop_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          import_day?: string
+          post_id?: string | null
+          reason?: string | null
+          shop_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cj_social_jobs_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "social_posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cj_social_jobs_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
             referencedRelation: "shops"
             referencedColumns: ["id"]
           },
@@ -547,8 +598,11 @@ export type Database = {
           cj_logistic: string | null
           cj_origin: string | null
           cj_pid: string | null
+          cj_product_id: string | null
           cj_shipping_cents: number | null
           cj_stock: number | null
+          cj_variant_id: string | null
+          cj_verified_at: string | null
           cj_vid: string | null
           created_at: string
           delivery_days: number | null
@@ -563,6 +617,7 @@ export type Database = {
           is_digital: boolean
           name: string
           price_cents: number
+          quality_checked_at: string | null
           quality_reason: string | null
           reading_content: string
           shop_id: string
@@ -579,8 +634,11 @@ export type Database = {
           cj_logistic?: string | null
           cj_origin?: string | null
           cj_pid?: string | null
+          cj_product_id?: string | null
           cj_shipping_cents?: number | null
           cj_stock?: number | null
+          cj_variant_id?: string | null
+          cj_verified_at?: string | null
           cj_vid?: string | null
           created_at?: string
           delivery_days?: number | null
@@ -595,6 +653,7 @@ export type Database = {
           is_digital?: boolean
           name: string
           price_cents?: number
+          quality_checked_at?: string | null
           quality_reason?: string | null
           reading_content?: string
           shop_id: string
@@ -611,8 +670,11 @@ export type Database = {
           cj_logistic?: string | null
           cj_origin?: string | null
           cj_pid?: string | null
+          cj_product_id?: string | null
           cj_shipping_cents?: number | null
           cj_stock?: number | null
+          cj_variant_id?: string | null
+          cj_verified_at?: string | null
           cj_vid?: string | null
           created_at?: string
           delivery_days?: number | null
@@ -627,6 +689,7 @@ export type Database = {
           is_digital?: boolean
           name?: string
           price_cents?: number
+          quality_checked_at?: string | null
           quality_reason?: string | null
           reading_content?: string
           shop_id?: string
@@ -948,33 +1011,48 @@ export type Database = {
           created_at: string
           hashtags: string
           id: string
+          media_kinds: Json
+          photo_path: string | null
           post_date: string
           product_id: string | null
+          scheduled_at: string | null
           shop_id: string
+          source_import_day: string | null
           status: string
           track_code: string
+          video_path: string | null
         }
         Insert: {
           caption?: string
           created_at?: string
           hashtags?: string
           id?: string
+          media_kinds?: Json
+          photo_path?: string | null
           post_date?: string
           product_id?: string | null
+          scheduled_at?: string | null
           shop_id: string
+          source_import_day?: string | null
           status?: string
           track_code?: string
+          video_path?: string | null
         }
         Update: {
           caption?: string
           created_at?: string
           hashtags?: string
           id?: string
+          media_kinds?: Json
+          photo_path?: string | null
           post_date?: string
           product_id?: string | null
+          scheduled_at?: string | null
           shop_id?: string
+          source_import_day?: string | null
           status?: string
           track_code?: string
+          video_path?: string | null
         }
         Relationships: [
           {
@@ -1064,6 +1142,33 @@ export type Database = {
       cj_acquire_lease: {
         Args: { p_key: string; p_owner: string; p_seconds: number }
         Returns: boolean
+      }
+      cj_finalize_batches: { Args: never; Returns: number }
+      cj_next_import_shop: {
+        Args: never
+        Returns: {
+          auto_publish: boolean
+          category_ids: string[]
+          daily_target: number
+          destination_country: string
+          enabled: boolean
+          keywords: string[]
+          margin_multiplier: number
+          max_delivery_days: number
+          min_rating: number
+          min_stock: number
+          paused_reason: string | null
+          prefer_eu: boolean
+          shop_id: string
+          updated_at: string
+          usd_to_eur: number
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "cj_settings"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       has_role: {
         Args: {

@@ -95,7 +95,7 @@ export const getOwnerShop = createServerFn({ method: "GET" })
     const { data: admin } = await sb.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
     if (!shop || (shop.owner_id !== context.userId && !admin)) throw new Error("Geen toegang");
     const [products, orders, pages, links, files] = await Promise.all([
-      sb.from("products").select("*").eq("shop_id", shop.id).order("created_at"),
+      sb.from("products").select("*").eq("shop_id", shop.id).or('supplier.is.null,supplier.neq.Vervangen demo').order("created_at"),
       sb.from("orders").select("*").eq("shop_id", shop.id).order("created_at", { ascending: false }).limit(200),
       sb.from("pages").select("*").eq("shop_id", shop.id).order("created_at"),
       sb.from("short_links").select("*").eq("shop_id", shop.id).order("created_at", { ascending: false }),

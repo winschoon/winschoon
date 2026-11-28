@@ -21,7 +21,10 @@ export const getGrowth = createServerFn({ method: 'GET' }).middleware([requireSu
     sb.from('reviews').select('id,name,rating,body,approved,created_at,product:products(name)').eq('shop_id', data.shopId).order('created_at', { ascending: false }).limit(200),
     sb.from('social_posts').select('*, product:products(name,slug,image_url,price_cents)').eq('shop_id', data.shopId).order('post_date', { ascending: false }).limit(30),
   ]);
-  return { apps: apps.data ?? [], shopApps: mine.data ?? [], codes: codes.data ?? [], subscribers: subs.data ?? [], reviews: reviews.data ?? [], posts: posts.data ?? [] };
+  const media:Record<string,{photo?:string;video?:string}>={};
+  const paths=(posts.data??[]).flatMap(p=>[p.photo_path,p.video_path].filter((path):path is string=>!!path&&path.startsWith(`${data.shopId}/social/${p.id}/`)&&/\/(photo\.png|video\.(webm|mp4))$/.test(path)));
+  if(paths.length){const {supabaseAdmin}=await import('@/integrations/supabase/client.server');const signed=await supabaseAdmin.storage.from('shop-media').createSignedUrls(paths,3600);for(const p of posts.data??[]){const photo=signed.data?.find(s=>s.path===p.photo_path)?.signedUrl;const video=signed.data?.find(s=>s.path===p.video_path)?.signedUrl;media[p.id]={...(photo?{photo}:{}),...(video?{video}:{})};}}
+  return { apps: apps.data ?? [], shopApps: mine.data ?? [], codes: codes.data ?? [], subscribers: subs.data ?? [], reviews: reviews.data ?? [], posts: posts.data ?? [],media };
 });
 const settings = z.record(z.string().max(40), z.union([z.string().max(200), z.boolean()]));
 export const setShopApp = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(d => z.object({ shopId, key: z.string().max(40), enabled: z.boolean(), settings: settings.optional() }).parse(d)).handler(async ({ context, data }) => {

@@ -14,6 +14,7 @@ import { saveProduct, deleteProduct } from '@/lib/owner.functions';
 import { formatPrice } from '@/lib/format';
 import { useLang } from '@/lib/i18n';
 import type { ProductRow, ShopRow } from '@/lib/owner-types';
+import {physicalPublishable} from '@/lib/cj';
 
 type Props = { shop: ShopRow; products: ProductRow[]; files: { product_id: string; url: string }[]; refresh: () => void };
 export function ProductManager({ shop, products, files, refresh }: Props) {
@@ -34,6 +35,7 @@ export function ProductManager({ shop, products, files, refresh }: Props) {
           <ProductVisual name={p.name} imageUrl={p.image_url} color={shop.primary_color} digital={p.is_digital} />
           <div className="mt-2 flex items-start justify-between gap-1"><div className="min-w-0"><p className="line-clamp-2 text-sm font-semibold">{p.name}</p><p className="text-sm text-muted-foreground">{formatPrice(p.price_cents)}</p></div><Button size="icon" variant="ghost" title={t.edit} aria-label={`${t.edit}: ${p.name}`} onClick={() => setEditing(p)}><Pencil /></Button></div>
           <div className="flex items-center justify-between"><span className="text-xs text-muted-foreground">{p.active ? txt('Actief','Active','فعال') : txt('Concept','Draft','مسوده')}{p.is_digital && <Download className="ms-1 inline h-3 w-3" />}</span><Button size="icon" variant="ghost" title={t.delete} aria-label={`${t.delete}: ${p.name}`} onClick={() => setDeleting(p.id)}><Trash2 className="text-muted-foreground" /></Button></div>
+          {p.quality_reason&&<p className="mt-1 text-xs text-muted-foreground">{p.quality_reason}</p>}
         </article>)}
       </div>}
     <Dialog open={!!editing} onOpenChange={(o) => { if (!o) setEditing(null); }}><DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl"><DialogTitle>{editing === 'new' ? t.add : t.edit}</DialogTitle>{editing && <ProductForm key={typeof editing === 'string' ? editing : editing.id} product={editing === 'new' ? null : editing} fileUrl={typeof editing !== 'string' ? files.find((f) => f.product_id === editing.id)?.url ?? '' : ''} shopId={shop.id} onDone={() => { setEditing(null); refresh(); }} />}</DialogContent></Dialog>
@@ -47,7 +49,7 @@ function ProductForm({ product, fileUrl, shopId, onDone }: { product: ProductRow
   const save = useServerFn(saveProduct);
   const [digital, setDigital] = useState(product?.is_digital ?? false);
   const [affiliate, setAffiliate] = useState(product?.is_affiliate ?? false);
-  const [active, setActive] = useState(product?.active ?? true);
+  const [active, setActive] = useState(product?.active ?? false);
   const mut = useMutation({ mutationFn: save, onSuccess: () => { toast.success(txt('Opgeslagen','Saved','خوندي شو')); onDone(); }, onError: () => toast.error(txt('Opslaan mislukt','Save failed','خوندي کول ناکام شول')) });
   return <form className="space-y-4" onSubmit={(e) => {
     e.preventDefault(); const f = new FormData(e.currentTarget);
@@ -57,7 +59,8 @@ function ProductForm({ product, fileUrl, shopId, onDone }: { product: ProductRow
     <div><Label htmlFor="p-desc">{txt('Beschrijving','Description','تفصیل')}</Label><Textarea id="p-desc" name="description" defaultValue={product?.description ?? ''} rows={3} /></div>
     <div className="grid grid-cols-2 gap-3"><div><Label htmlFor="p-price">{txt('Prijs (€)','Price (€)','بیه (€)')}</Label><Input id="p-price" name="price" type="number" min="0" step="0.01" defaultValue={(product?.price_cents ?? 0) / 100} required /></div><div><Label htmlFor="p-cat">{txt('Categorie','Category','کټګوري')}</Label><Input id="p-cat" name="category" defaultValue={product?.category ?? ''} /></div></div>
     <div><Label htmlFor="p-image">{txt('Afbeelding URL','Image URL','د انځور URL')}</Label><Input id="p-image" name="image" defaultValue={product?.image_url ?? ''} placeholder="https://…" /></div>
-    <div className="setting-row"><Label htmlFor="p-active">{txt('Zichtbaar in winkel','Visible in shop','په دوکان کې ښکاره')}</Label><Switch id="p-active" checked={active} onCheckedChange={setActive} /></div>
+    <div className="setting-row"><Label htmlFor="p-active">{txt('Zichtbaar in winkel','Visible in shop','په دوکان کې ښکاره')}</Label><Switch id="p-active" checked={active} disabled={!digital&&(!product||!physicalPublishable(product))} onCheckedChange={setActive} /></div>
+    {!digital&&product?.quality_reason&&<p className="text-sm text-muted-foreground">{product.quality_reason}</p>}
     <div className="setting-row"><Label htmlFor="p-digital">{t.digital}</Label><Switch id="p-digital" checked={digital} onCheckedChange={setDigital} /></div>
     {digital && <div><Label htmlFor="p-file">{txt('Privé download-URL','Private download URL','شخصي ډاونلوډ URL')}</Label><Input id="p-file" name="download" defaultValue={fileUrl} placeholder="https://…" /><p className="mt-1 text-xs text-muted-foreground">{txt('Alleen zichtbaar voor jou. Deel na betaling met je klant.','Visible only to you. Share with your customer after payment.','یوازې تاسو یې وینئ. له پیسو وروسته یې پیرودونکي ته ورکړئ.')}</p></div>}
     <div className="setting-row"><Label htmlFor="p-affiliate">{txt('Affiliate-product','Affiliate product','شریک محصول')}</Label><Switch id="p-affiliate" checked={affiliate} onCheckedChange={setAffiliate} /></div>

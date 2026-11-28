@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { cjAddressSchema, verifiedForCj } from './cj';
+import { cjAddressSchema, verifiedForCj, exactCjLines } from './cj';
 import { cjRequest, getCjToken, withCjLease } from './cj-api.server';
 const itemsSchema = z.array(z.object({ product_id:z.string().uuid(),qty:z.number().int().min(1).max(100) })).max(100);
 export async function processCjOrders() {
@@ -19,9 +19,9 @@ export async function processCjOrders() {
       }
       const address=cjAddressSchema.safeParse(order.delivery_details); if (!address.success) {reason='Volledig afleveradres ontbreekt';await sb.from('cj_fulfillments').update({status:'blocked',reason,updated_at:new Date().toISOString()}).eq('order_id',job.order_id);return {blocked:true};}
       const items=itemsSchema.parse(order.items);
-      const {data:products}=await sb.from('products').select('id,cj_vid,cj_origin,cj_shipping_cents').eq('shop_id',order.shop_id).in('id',items.map(i=>i.product_id));
-      const lines=items.flatMap(i=>{const p=products?.find(p=>p.id===i.product_id);return p?.cj_vid?[{vid:p.cj_vid,quantity:i.qty,storeLineItemId:p.id}]:[];});if(!lines.length)throw new Error('No CJ items');
-      const origins=new Set((products??[]).filter(p=>p.cj_vid).map(p=>p.cj_origin)); const origin=[...origins][0]; if(origins.size!==1||!origin)throw new Error('Split warehouses need manual review');
+      const {data:products}=await sb.from('products').select('id,is_digital,cj_product_id,cj_variant_id,cj_origin,cj_shipping_cents').eq('shop_id',order.shop_id).in('id',items.map(i=>i.product_id));
+      const lines=exactCjLines(items,products??[]);if(!lines.length)throw new Error('No CJ items');
+      const origins=new Set((products??[]).filter(p=>p.cj_variant_id).map(p=>p.cj_origin)); const origin=[...origins][0]; if(origins.size!==1||!origin)throw new Error('Split warehouses need manual review');
       const quotes=z.array(z.object({logisticName:z.string(),logisticPrice:z.number()})).parse(await cjRequest('logistic/freightCalculate',token,{startCountryCode:origin,endCountryCode:address.data.countryCode,zip:address.data.zip,products:lines.map(l=>({vid:l.vid,quantity:l.quantity}))}));const quote=quotes.sort((a,b)=>a.logisticPrice-b.logisticPrice)[0];if(!quote)throw new Error('No shipping quote');
       // Durable attempt is marked before sending. An ambiguous response is NEVER automatically replayed.
       const claimed=await sb.from('cj_fulfillments').update({status:'submitting',attempted_at:new Date().toISOString()}).eq('order_id',job.order_id).eq('status','queued').select('order_id').maybeSingle();if(!claimed.data)throw new Error('Already attempted');
