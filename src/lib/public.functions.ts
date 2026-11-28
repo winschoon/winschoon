@@ -1,0 +1,125 @@
+import { createServerFn } from "@tanstack/react-start";
+import { notFound } from "@tanstack/react-router";
+import { z } from "zod";
+import { publicClient } from "./public.server";
+import { cleanSearch } from "./format";
+
+const SHOP_COLS =
+  "id, slug, name, slogan, niche, about, language, theme, primary_color, accent_color, logo_svg, logo_url, menu, features, contact_email, is_demo";
+const PRODUCT_COLS =
+  "id, shop_id, name, slug, description, price_cents, image_url, category, is_digital, is_affiliate, affiliate_url";
+
+export type PublicShop = {
+  id: string; slug: string; name: string; slogan: string | null; niche: string | null; about: string | null;
+  language: string; theme: string; primary_color: string; accent_color: string; logo_svg: string | null;
+  logo_url: string | null; menu: string[]; features: Record<string, unknown>; contact_email: string | null; is_demo: boolean;
+};
+export type PublicProduct = {
+  id: string; shop_id: string; name: string; slug: string; description: string | null; price_cents: number;
+  image_url: string | null; category: string | null; is_digital: boolean; is_affiliate: boolean; affiliate_url: string | null;
+};
+export type NetworkHit = PublicProduct & { shop: { slug: string; name: string; primary_color: string } };
+
+function toShop(r: Record<string, unknown>): PublicShop {
+  const menu = Array.isArray(r["menu"]) ? (r["menu"] as unknown[]).filter((x): x is string => typeof x === "string") : [];
+  const features = r["features"] && typeof r["features"] === "object" ? (r["features"] as Record<string, unknown>) : {};
+  return { ...(r as unknown as PublicShop), menu, features };
+}
+
+export const getHome = createServerFn({ method: "GET" }).handler(async () => {
+  const sb = publicClient();
+  const { data, error } = await sb.from("shops").select(SHOP_COLS).order("is_demo", { ascending: false }).order("created_at").limit(24);
+  if (error) throw new Error("Kon winkels niet laden");
+  return { shops: (data ?? []).map((r) => toShop(r as Record<string, unknown>)) };
+});
+
+export const getShop = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ slug: z.string().min(1).max(60) }).parse(d))
+  .handler(async ({ data }) => {
+    const sb = publicClient();
+    const { data: shop } = await sb.from("shops").select(SHOP_COLS).eq("slug", data.slug).maybeSingle();
+    if (!shop) throw notFound();
+    const [{ data: products }, { data: pages }] = await Promise.all([
+      sb.from("products").select(PRODUCT_COLS).eq("shop_id", shop.id).order("created_at").limit(200),
+      sb.from("pages").select("slug, title").eq("shop_id", shop.id).order("created_at"),
+    ]);
+    return {
+      shop: toShop(shop as Record<string, unknown>),
+      products: (products ?? []) as PublicProduct[],
+      pages: pages ?? [],
+    };
+  });
+
+export const getPage = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ shopId: z.string().uuid(), slug: z.string().max(80) }).parse(d))
+  .handler(async ({ data }) => {
+    const { data: page } = await publicClient().from("pages").select("slug, title, body").eq("shop_id", data.shopId).eq("slug", data.slug).maybeSingle();
+    if (!page) throw notFound();
+    return page;
+  });
+
+export const searchNetwork = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ q: z.string().max(120) }).parse(d))
+  .handler(async ({ data }): Promise<{ hits: NetworkHit[]; shops: PublicShop[] }> => {
+    const q = cleanSearch(data.q);
+    if (q.length < 2) return { hits: [], shops: [] };
+    const sb = publicClient();
+    const like = `%${q}%`;
+    const [{ data: hits }, { data: shops }] = await Promise.all([
+      sb.from("products")
+        .select(`${PRODUCT_COLS}, shop:shops!inner(slug, name, primary_color)`)
+        .eq("active", true)
+        .or(`name.ilike.${like},description.ilike.${like},category.ilike.${like}`)
+        .limit(48),
+      sb.from("shops").select(SHOP_COLS).or(`name.ilike.${like},niche.ilike.${like},slogan.ilike.${like}`).limit(12),
+    ]);
+    return {
+      hits: (hits ?? []) as unknown as NetworkHit[],
+      shops: (shops ?? []).map((r) => toShop(r as Record<string, unknown>)),
+    };
+  });
+
+export const resolveShortLink = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ code: z.string().max(40) }).parse(d))
+  .handler(async ({ data }) => {
+    const { data: rows } = await publicClient().rpc("resolve_short_link", { _code: data.code });
+    const row = rows?.[0];
+    if (!row) return null;
+    return { shopSlug: row.shop_slug, productSlug: row.product_slug };
+  });
+
+export const placeOrder = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z.object({
+      shopId: z.string().uuid(),
+      productId: z.string().uuid(),
+      qty: z.number().int().min(1).max(99),
+      name: z.string().trim().min(1).max(120),
+      email: z.string().trim().email().max(200),
+      address: z.string().trim().max(500),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { error } = await publicClient().from("orders").insert({
+      shop_id: data.shopId,
+      customer_name: data.name,
+      customer_email: data.email,
+      address: data.address,
+      items: [{ product_id: data.productId, qty: data.qty }],
+    });
+    if (error) return { ok: false as const };
+    return { ok: true as const };
+  });
+
+export const sendSupport = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z.object({
+      name: z.string().trim().min(1).max(120),
+      email: z.string().trim().email().max(200),
+      message: z.string().trim().min(1).max(5000),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { error } = await publicClient().from("support_messages").insert(data);
+    return { ok: !error };
+  });

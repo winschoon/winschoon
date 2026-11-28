@@ -10,33 +10,239 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as HulpRouteImport } from './routes/hulp'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as ZoekenRouteImport } from './routes/zoeken'
+import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as HulpSjablonenRouteImport } from './routes/hulp_.sjablonen'
+import { Route as KCodeRouteImport } from './routes/k.$code'
+import { Route as MediaSplatRouteImport } from './routes/media.$'
+import { Route as SSlugRouteImport } from './routes/s.$slug'
+import { Route as SSlugIndexRouteImport } from './routes/s.$slug.index'
+import { Route as SSlugZoekenRouteImport } from './routes/s.$slug.zoeken'
+import { Route as SSlugSitemapDotxmlRouteImport } from './routes/s.$slug_.sitemap[.]xml'
+import { Route as SSlugPProductRouteImport } from './routes/s.$slug.p.$product'
+import { Route as SSlugPaginaPageRouteImport } from './routes/s.$slug.pagina.$page'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HulpRoute = HulpRouteImport.update({
+  id: '/hulp',
+  path: '/hulp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZoekenRoute = ZoekenRouteImport.update({
+  id: '/zoeken',
+  path: '/zoeken',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HulpSjablonenRoute = HulpSjablonenRouteImport.update({
+  id: '/hulp_/sjablonen',
+  path: '/hulp/sjablonen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KCodeRoute = KCodeRouteImport.update({
+  id: '/k/$code',
+  path: '/k/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MediaSplatRoute = MediaSplatRouteImport.update({
+  id: '/media/$',
+  path: '/media/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SSlugRoute = SSlugRouteImport.update({
+  id: '/s/$slug',
+  path: '/s/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SSlugIndexRoute = SSlugIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SSlugRoute,
+} as any)
+const SSlugZoekenRoute = SSlugZoekenRouteImport.update({
+  id: '/zoeken',
+  path: '/zoeken',
+  getParentRoute: () => SSlugRoute,
+} as any)
+const SSlugSitemapDotxmlRoute = SSlugSitemapDotxmlRouteImport.update({
+  id: '/s/$slug_/sitemap.xml',
+  path: '/s/$slug/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SSlugPProductRoute = SSlugPProductRouteImport.update({
+  id: '/p/$product',
+  path: '/p/$product',
+  getParentRoute: () => SSlugRoute,
+} as any)
+const SSlugPaginaPageRoute = SSlugPaginaPageRouteImport.update({
+  id: '/pagina/$page',
+  path: '/pagina/$page',
+  getParentRoute: () => SSlugRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/hulp': typeof HulpRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/zoeken': typeof ZoekenRoute
+  '/api/health': typeof ApiHealthRoute
+  '/hulp/sjablonen': typeof HulpSjablonenRoute
+  '/k/$code': typeof KCodeRoute
+  '/media/$': typeof MediaSplatRoute
+  '/s/$slug': typeof SSlugRouteWithChildren
+  '/s/$slug/zoeken': typeof SSlugZoekenRoute
+  '/s/$slug/sitemap.xml': typeof SSlugSitemapDotxmlRoute
+  '/s/$slug/': typeof SSlugIndexRoute
+  '/s/$slug/p/$product': typeof SSlugPProductRoute
+  '/s/$slug/pagina/$page': typeof SSlugPaginaPageRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/hulp': typeof HulpRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/zoeken': typeof ZoekenRoute
+  '/api/health': typeof ApiHealthRoute
+  '/hulp/sjablonen': typeof HulpSjablonenRoute
+  '/k/$code': typeof KCodeRoute
+  '/media/$': typeof MediaSplatRoute
+  '/s/$slug/zoeken': typeof SSlugZoekenRoute
+  '/s/$slug/sitemap.xml': typeof SSlugSitemapDotxmlRoute
+  '/s/$slug': typeof SSlugIndexRoute
+  '/s/$slug/p/$product': typeof SSlugPProductRoute
+  '/s/$slug/pagina/$page': typeof SSlugPaginaPageRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/hulp': typeof HulpRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/zoeken': typeof ZoekenRoute
+  '/api/health': typeof ApiHealthRoute
+  '/hulp_/sjablonen': typeof HulpSjablonenRoute
+  '/k/$code': typeof KCodeRoute
+  '/media/$': typeof MediaSplatRoute
+  '/s/$slug': typeof SSlugRouteWithChildren
+  '/s/$slug/zoeken': typeof SSlugZoekenRoute
+  '/s/$slug_/sitemap.xml': typeof SSlugSitemapDotxmlRoute
+  '/s/$slug/': typeof SSlugIndexRoute
+  '/s/$slug/p/$product': typeof SSlugPProductRoute
+  '/s/$slug/pagina/$page': typeof SSlugPaginaPageRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/hulp'
+    | '/reset-password'
+    | '/robots.txt'
+    | '/sitemap.xml'
+    | '/zoeken'
+    | '/api/health'
+    | '/hulp/sjablonen'
+    | '/k/$code'
+    | '/media/$'
+    | '/s/$slug'
+    | '/s/$slug/zoeken'
+    | '/s/$slug/sitemap.xml'
+    | '/s/$slug/'
+    | '/s/$slug/p/$product'
+    | '/s/$slug/pagina/$page'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/hulp'
+    | '/reset-password'
+    | '/robots.txt'
+    | '/sitemap.xml'
+    | '/zoeken'
+    | '/api/health'
+    | '/hulp/sjablonen'
+    | '/k/$code'
+    | '/media/$'
+    | '/s/$slug/zoeken'
+    | '/s/$slug/sitemap.xml'
+    | '/s/$slug'
+    | '/s/$slug/p/$product'
+    | '/s/$slug/pagina/$page'
+  id:
+    | '__root__'
+    | '/'
+    | '/auth'
+    | '/hulp'
+    | '/reset-password'
+    | '/robots.txt'
+    | '/sitemap.xml'
+    | '/zoeken'
+    | '/api/health'
+    | '/hulp_/sjablonen'
+    | '/k/$code'
+    | '/media/$'
+    | '/s/$slug'
+    | '/s/$slug/zoeken'
+    | '/s/$slug_/sitemap.xml'
+    | '/s/$slug/'
+    | '/s/$slug/p/$product'
+    | '/s/$slug/pagina/$page'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
+  HulpRoute: typeof HulpRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ZoekenRoute: typeof ZoekenRoute
+  ApiHealthRoute: typeof ApiHealthRoute
+  HulpSjablonenRoute: typeof HulpSjablonenRoute
+  KCodeRoute: typeof KCodeRoute
+  MediaSplatRoute: typeof MediaSplatRoute
+  SSlugRoute: typeof SSlugRouteWithChildren
+  SSlugSitemapDotxmlRoute: typeof SSlugSitemapDotxmlRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +254,151 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hulp': {
+      id: '/hulp'
+      path: '/hulp'
+      fullPath: '/hulp'
+      preLoaderRoute: typeof HulpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zoeken': {
+      id: '/zoeken'
+      path: '/zoeken'
+      fullPath: '/zoeken'
+      preLoaderRoute: typeof ZoekenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hulp_/sjablonen': {
+      id: '/hulp_/sjablonen'
+      path: '/hulp/sjablonen'
+      fullPath: '/hulp/sjablonen'
+      preLoaderRoute: typeof HulpSjablonenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/k/$code': {
+      id: '/k/$code'
+      path: '/k/$code'
+      fullPath: '/k/$code'
+      preLoaderRoute: typeof KCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/media/$': {
+      id: '/media/$'
+      path: '/media/$'
+      fullPath: '/media/$'
+      preLoaderRoute: typeof MediaSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/s/$slug': {
+      id: '/s/$slug'
+      path: '/s/$slug'
+      fullPath: '/s/$slug'
+      preLoaderRoute: typeof SSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/s/$slug/': {
+      id: '/s/$slug/'
+      path: '/'
+      fullPath: '/s/$slug/'
+      preLoaderRoute: typeof SSlugIndexRouteImport
+      parentRoute: typeof SSlugRoute
+    }
+    '/s/$slug/zoeken': {
+      id: '/s/$slug/zoeken'
+      path: '/zoeken'
+      fullPath: '/s/$slug/zoeken'
+      preLoaderRoute: typeof SSlugZoekenRouteImport
+      parentRoute: typeof SSlugRoute
+    }
+    '/s/$slug_/sitemap.xml': {
+      id: '/s/$slug_/sitemap.xml'
+      path: '/s/$slug/sitemap.xml'
+      fullPath: '/s/$slug/sitemap.xml'
+      preLoaderRoute: typeof SSlugSitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/s/$slug/p/$product': {
+      id: '/s/$slug/p/$product'
+      path: '/p/$product'
+      fullPath: '/s/$slug/p/$product'
+      preLoaderRoute: typeof SSlugPProductRouteImport
+      parentRoute: typeof SSlugRoute
+    }
+    '/s/$slug/pagina/$page': {
+      id: '/s/$slug/pagina/$page'
+      path: '/pagina/$page'
+      fullPath: '/s/$slug/pagina/$page'
+      preLoaderRoute: typeof SSlugPaginaPageRouteImport
+      parentRoute: typeof SSlugRoute
+    }
   }
 }
 
+interface SSlugRouteChildren {
+  SSlugZoekenRoute: typeof SSlugZoekenRoute
+  SSlugIndexRoute: typeof SSlugIndexRoute
+  SSlugPProductRoute: typeof SSlugPProductRoute
+  SSlugPaginaPageRoute: typeof SSlugPaginaPageRoute
+}
+
+const SSlugRouteChildren: SSlugRouteChildren = {
+  SSlugZoekenRoute: SSlugZoekenRoute,
+  SSlugIndexRoute: SSlugIndexRoute,
+  SSlugPProductRoute: SSlugPProductRoute,
+  SSlugPaginaPageRoute: SSlugPaginaPageRoute,
+}
+
+const SSlugRouteWithChildren = SSlugRoute._addFileChildren(SSlugRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
+  HulpRoute: HulpRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ZoekenRoute: ZoekenRoute,
+  ApiHealthRoute: ApiHealthRoute,
+  HulpSjablonenRoute: HulpSjablonenRoute,
+  KCodeRoute: KCodeRoute,
+  MediaSplatRoute: MediaSplatRoute,
+  SSlugRoute: SSlugRouteWithChildren,
+  SSlugSitemapDotxmlRoute: SSlugSitemapDotxmlRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

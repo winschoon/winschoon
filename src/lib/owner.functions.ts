@@ -1,0 +1,337 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { slugify } from "./format";
+
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+const theme = z.enum(["modern", "warm", "minimal", "bold"]);
+const lang = z.enum(["nl", "en", "ps"]);
+const httpsUrl = z.string().trim().max(1000).refine((v) => v === "" || /^https:\/\//.test(v) || v.startsWith("/media/"), "https only");
+
+export const myShops = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("shops").select("id, slug, name, slogan, primary_color, logo_svg, logo_url, theme, published")
+      .eq("owner_id", context.userId).order("created_at", { ascending: false });
+    if (error) throw new Error("Kon winkels niet laden");
+    const { data: roles } = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId);
+    return { shops: data ?? [], isAdmin: (roles ?? []).some((r) => r.role === "admin") };
+  });
+
+export const checkSlug = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ slug: z.string().max(60) }).parse(d))
+  .handler(async ({ context, data }) => {
+    const slug = slugify(data.slug);
+    if (slug.length < 2) return { slug, available: false };
+    const { data: row } = await context.supabase.from("shops").select("id").eq("slug", slug).maybeSingle();
+    const reserved = ["admin", "api", "hulp", "zoeken", "dashboard", "auth", "media", "k", "s"].includes(slug);
+    return { slug, available: !row && !reserved };
+  });
+
+export const createShopWithAI = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({
+      name: z.string().trim().min(2).max(60),
+      slug: z.string().max(60),
+      niche: z.string().trim().min(2).max(120),
+      language: lang,
+      theme,
+      primary: hex,
+      accent: hex,
+    }).parse(d),
+  )
+  .handler(async ({ context, data }) => {
+    const slug = slugify(data.slug || data.name);
+    if (slug.length < 2) return { ok: false as const, error: "Ongeldige winkelnaam" };
+    const { data: taken } = await context.supabase.from("shops").select("id").eq("slug", slug).maybeSingle();
+    if (taken) return { ok: false as const, error: "Deze webadres is al in gebruik" };
+
+    const { generateShopContent } = await import("./ai.server");
+    let gen;
+    try {
+      gen = await generateShopContent({ name: data.name, niche: data.niche, language: data.language, primary: data.primary, accent: data.accent });
+    } catch (e) {
+      console.error("AI generation failed", e);
+      return { ok: false as const, error: "De AI kon nu niets maken. Probeer het zo opnieuw." };
+    }
+    const { data: shop, error } = await context.supabase.from("shops").insert({
+      owner_id: context.userId, slug, name: data.name, niche: data.niche, language: data.language, theme: data.theme,
+      primary_color: data.primary, accent_color: data.accent, slogan: gen.slogan, about: gen.about,
+      menu: gen.menu.slice(0, 8), logo_svg: gen.logo_svg || null,
+    }).select("id").single();
+    if (error || !shop) return { ok: false as const, error: "Winkel opslaan mislukt" };
+    const used = new Set<string>();
+    const rows = gen.products.map((p) => {
+      let s = slugify(p.name) || "product";
+      while (used.has(s)) s = `${s}-x`;
+      used.add(s);
+      return { shop_id: shop.id, name: p.name.slice(0, 200), slug: s, description: p.description.slice(0, 2000), price_cents: Math.max(0, Math.round(p.price_cents)), category: p.category.slice(0, 60) };
+    });
+    await context.supabase.from("products").insert(rows);
+    await context.supabase.from("pages").insert({ shop_id: shop.id, slug: "over-ons", title: "Over ons", body: gen.about });
+    return { ok: true as const, shopId: shop.id, slug };
+  });
+
+export const getOwnerShop = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ shopId: z.string().uuid() }).parse(d))
+  .handler(async ({ context, data }) => {
+    const sb = context.supabase;
+    const { data: shop } = await sb.from("shops").select("*").eq("id", data.shopId).maybeSingle();
+    if (!shop) throw new Error("Winkel niet gevonden");
+    const [products, orders, pages, links, files] = await Promise.all([
+      sb.from("products").select("*").eq("shop_id", shop.id).order("created_at"),
+      sb.from("orders").select("*").eq("shop_id", shop.id).order("created_at", { ascending: false }).limit(200),
+      sb.from("pages").select("*").eq("shop_id", shop.id).order("created_at"),
+      sb.from("short_links").select("*").eq("shop_id", shop.id).order("created_at", { ascending: false }),
+      sb.from("product_files").select("product_id, url").eq("shop_id", shop.id),
+    ]);
+    return {
+      shop,
+      products: products.data ?? [],
+      orders: orders.data ?? [],
+      pages: pages.data ?? [],
+      links: links.data ?? [],
+      files: files.data ?? [],
+    };
+  });
+
+export const updateShop = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({
+      shopId: z.string().uuid(),
+      name: z.string().trim().min(2).max(60).optional(),
+      slogan: z.string().max(200).optional(),
+      about: z.string().max(4000).optional(),
+      language: lang.optional(),
+      theme: theme.optional(),
+      primary_color: hex.optional(),
+      accent_color: hex.optional(),
+      contact_email: z.string().max(200).optional(),
+      published: z.boolean().optional(),
+      menu: z.array(z.string().max(40)).max(12).optional(),
+      features: z.record(z.string(), z.union([z.boolean(), z.array(z.string().max(40)).max(10)])).optional(),
+    }).parse(d),
+  )
+  .handler(async ({ context, data }) => {
+    const { shopId, ...patch } = data;
+    const { error } = await context.supabase.from("shops").update(patch).eq("id", shopId);
+    if (error) throw new Error("Opslaan mislukt");
+    return { ok: true };
+  });
+
+const productInput = z.object({
+  shopId: z.string().uuid(),
+  id: z.string().uuid().optional(),
+  name: z.string().trim().min(1).max(200),
+  description: z.string().max(2000),
+  price_cents: z.number().int().min(0).max(10_000_000),
+  category: z.string().max(60),
+  image_url: httpsUrl,
+  is_digital: z.boolean(),
+  is_affiliate: z.boolean(),
+  affiliate_url: httpsUrl,
+  supplier: z.string().max(40),
+  active: z.boolean(),
+  download_url: httpsUrl,
+});
+
+export const saveProduct = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => productInput.parse(d))
+  .handler(async ({ context, data }) => {
+    const sb = context.supabase;
+    const { shopId, id, download_url, ...fields } = data;
+    const row = {
+      ...fields,
+      image_url: fields.image_url || null,
+      affiliate_url: fields.is_affiliate ? fields.affiliate_url || null : null,
+      supplier: fields.supplier || null,
+    };
+    let productId = id;
+    if (id) {
+      const { error } = await sb.from("products").update(row).eq("id", id).eq("shop_id", shopId);
+      if (error) throw new Error("Opslaan mislukt");
+    } else {
+      let slug = slugify(fields.name) || "product";
+      const { data: clash } = await sb.from("products").select("id").eq("shop_id", shopId).eq("slug", slug).maybeSingle();
+      if (clash) slug = `${slug}-${Date.now().toString(36)}`;
+      const { data: created, error } = await sb.from("products").insert({ ...row, shop_id: shopId, slug }).select("id").single();
+      if (error || !created) throw new Error("Opslaan mislukt");
+      productId = created.id;
+    }
+    if (productId) {
+      if (fields.is_digital && download_url) {
+        await sb.from("product_files").upsert({ product_id: productId, shop_id: shopId, url: download_url });
+      } else {
+        await sb.from("product_files").delete().eq("product_id", productId);
+      }
+    }
+    return { ok: true };
+  });
+
+export const deleteProduct = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ context, data }) => {
+    await context.supabase.from("products").delete().eq("id", data.id);
+    return { ok: true };
+  });
+
+export const importProducts = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({
+      shopId: z.string().uuid(),
+      rows: z.array(z.object({ name: z.string().min(1).max(200), description: z.string().max(2000), price_cents: z.number().int().min(0), category: z.string().max(60), image_url: z.string().max(1000) })).max(500),
+    }).parse(d),
+  )
+  .handler(async ({ context, data }) => {
+    const { data: existing } = await context.supabase.from("products").select("slug").eq("shop_id", data.shopId);
+    const used = new Set((existing ?? []).map((r) => r.slug));
+    const rows = data.rows.map((r) => {
+      const base = slugify(r.name) || "product";
+      let s = base; let n = 2;
+      while (used.has(s)) s = `${base}-${n++}`;
+      used.add(s);
+      return { shop_id: data.shopId, slug: s, name: r.name, description: r.description, price_cents: r.price_cents, category: r.category || null, image_url: /^https:\/\//.test(r.image_url) ? r.image_url : null };
+    });
+    const { error } = await context.supabase.from("products").insert(rows);
+    if (error) throw new Error("Import mislukt");
+    return { count: rows.length };
+  });
+
+export const savePage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ shopId: z.string().uuid(), id: z.string().uuid().optional(), title: z.string().trim().min(1).max(120), slug: z.string().max(80), body: z.string().max(20000) }).parse(d))
+  .handler(async ({ context, data }) => {
+    const slug = slugify(data.slug || data.title) || "pagina";
+    const sb = context.supabase;
+    const res = data.id
+      ? await sb.from("pages").update({ title: data.title, slug, body: data.body }).eq("id", data.id)
+      : await sb.from("pages").upsert({ shop_id: data.shopId, title: data.title, slug, body: data.body }, { onConflict: "shop_id,slug" });
+    if (res.error) throw new Error("Opslaan mislukt");
+    return { ok: true };
+  });
+
+export const deletePage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ context, data }) => {
+    await context.supabase.from("pages").delete().eq("id", data.id);
+    return { ok: true };
+  });
+
+export const setOrderStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid(), status: z.enum(["nieuw", "betaald", "verzonden", "geannuleerd"]) }).parse(d))
+  .handler(async ({ context, data }) => {
+    await context.supabase.from("orders").update({ status: data.status }).eq("id", data.id);
+    return { ok: true };
+  });
+
+export const createShortLink = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ shopId: z.string().uuid(), productId: z.string().uuid(), code: z.string().regex(/^[a-zA-Z0-9_-]{3,32}$/).optional() }).parse(d))
+  .handler(async ({ context, data }) => {
+    const code = data.code ?? Math.random().toString(36).slice(2, 8);
+    const { error } = await context.supabase.from("short_links").insert({ code, shop_id: data.shopId, product_id: data.productId });
+    if (error) return { ok: false as const, error: "Deze code bestaat al" };
+    return { ok: true as const, code };
+  });
+
+export const deleteShortLink = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ code: z.string().max(40) }).parse(d))
+  .handler(async ({ context, data }) => {
+    await context.supabase.from("short_links").delete().eq("code", data.code);
+    return { ok: true };
+  });
+
+/** Photo/logo studio: generate a new image with AI and attach it to a product or the shop logo. */
+export const aiImage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({
+      shopId: z.string().uuid(),
+      target: z.enum(["logo", "product"]),
+      productId: z.string().uuid().optional(),
+      instruction: z.string().max(500),
+    }).parse(d),
+  )
+  .handler(async ({ context, data }) => {
+    const sb = context.supabase;
+    const { data: shop } = await sb.from("shops").select("id, name, niche, primary_color, accent_color, owner_id").eq("id", data.shopId).maybeSingle();
+    const { data: isAdmin } = await sb.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (!shop || (shop.owner_id !== context.userId && !isAdmin)) return { ok: false as const, error: "Geen toegang" };
+    let prompt: string;
+    let product: { id: string; name: string; description: string | null } | null = null;
+    if (data.target === "product") {
+      if (!data.productId) return { ok: false as const, error: "Product ontbreekt" };
+      const { data: p } = await sb.from("products").select("id, name, description").eq("id", data.productId).eq("shop_id", shop.id).maybeSingle();
+      if (!p) return { ok: false as const, error: "Product niet gevonden" };
+      product = p;
+      prompt = `Clean e-commerce product photo of "${p.name}" (${p.description ?? ""}) for a shop about ${shop.niche ?? "general goods"}. Soft natural light, simple background in a tint of ${shop.primary_color}. No text, no logos, no watermarks. ${data.instruction}`;
+    } else {
+      prompt = `Simple, modern flat vector logo for a webshop called "${shop.name}" about ${shop.niche ?? ""}. Colours ${shop.primary_color} and ${shop.accent_color}, plain white background, centered symbol, include the shop name in clean sans-serif. No other brand names. ${data.instruction}`;
+    }
+    const { generateImageJpeg } = await import("./ai.server");
+    let bytes: Uint8Array;
+    try {
+      bytes = await generateImageJpeg(prompt);
+    } catch (e) {
+      console.error("Image generation failed", e);
+      return { ok: false as const, error: "De AI kon nu geen afbeelding maken. Probeer het later opnieuw." };
+    }
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const path = `${shop.id}/${crypto.randomUUID()}.jpg`;
+    const up = await supabaseAdmin.storage.from("shop-media").upload(path, bytes, { contentType: "image/jpeg" });
+    if (up.error) return { ok: false as const, error: "Uploaden mislukt" };
+    const url = `/media/${path}`;
+    if (product) await sb.from("products").update({ image_url: url }).eq("id", product.id);
+    else await sb.from("shops").update({ logo_url: url }).eq("id", shop.id);
+    return { ok: true as const, url };
+  });
+
+export const adminOverview = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const sb = context.supabase;
+    const { data: isAdmin } = await sb.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (!isAdmin) return { isAdmin: false as const };
+    const [shops, products, orders, support] = await Promise.all([
+      sb.from("shops").select("id, slug, name, published, is_demo, created_at, owner_id").order("created_at", { ascending: false }).limit(500),
+      sb.from("products").select("id", { count: "exact", head: true }),
+      sb.from("orders").select("id", { count: "exact", head: true }),
+      sb.from("support_messages").select("*").order("created_at", { ascending: false }).limit(100),
+    ]);
+    return {
+      isAdmin: true as const,
+      shops: shops.data ?? [],
+      productCount: products.count ?? 0,
+      orderCount: orders.count ?? 0,
+      support: support.data ?? [],
+    };
+  });
+
+export const adminSetPublished = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ shopId: z.string().uuid(), published: z.boolean() }).parse(d))
+  .handler(async ({ context, data }) => {
+    const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (!isAdmin) throw new Error("Geen toegang");
+    await context.supabase.from("shops").update({ published: data.published }).eq("id", data.shopId);
+    return { ok: true };
+  });
+
+export const adminCloseSupport = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ context, data }) => {
+    await context.supabase.from("support_messages").update({ status: "gesloten" }).eq("id", data.id);
+    return { ok: true };
+  });

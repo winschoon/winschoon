@@ -1,23 +1,97 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Sparkles, Wand2, Store } from "lucide-react";
+import { SiteHeader } from "@/components/site/SiteHeader";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { SearchBar } from "@/components/site/SearchBar";
+import { ShopLogo } from "@/components/shop/ShopLogo";
+import { homeQuery } from "@/lib/queries";
+import { useLang } from "@/lib/i18n";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "WINSCHOON - Gratis je eigen AI-webshop" },
+      { name: "description", content: "Open gratis een webshop. AI maakt je logo, slogan, menu en eerste 10 producten. Zoek door alle Winschoon-winkels." },
+      { property: "og:title", content: "WINSCHOON - Gratis je eigen AI-webshop" },
+      { property: "og:description", content: "Open gratis een webshop. AI maakt je logo, slogan, menu en eerste 10 producten." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(homeQuery),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const { t } = useLang();
+  const { data } = useSuspenseQuery(homeQuery);
+  const steps = [
+    { icon: Store, text: t.step1 },
+    { icon: Sparkles, text: t.step2 },
+    { icon: Wand2, text: t.step3 },
+  ];
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background">
+      <SiteHeader />
+      <main>
+        <section className="relative overflow-hidden">
+          <div aria-hidden="true" className="pointer-events-none absolute -top-32 end-[-10%] h-96 w-96 rounded-full bg-primary/20 blur-3xl" />
+          <div aria-hidden="true" className="pointer-events-none absolute top-40 start-[-10%] h-80 w-80 rounded-full bg-accent/50 blur-3xl" />
+          <div className="relative mx-auto max-w-4xl px-4 pb-14 pt-16 text-center sm:pt-24">
+            <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> {t.tagline}
+            </p>
+            <h1 className="mt-6 text-4xl font-bold leading-[1.05] sm:text-6xl">{t.heroTitle}</h1>
+            <p className="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">{t.heroSub}</p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link to="/nieuw" className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-soft">{t.startFree}</Link>
+              <a href="#winkels" className="rounded-full border border-border bg-card px-6 py-3 font-semibold">{t.exploreShops}</a>
+            </div>
+            <div className="mx-auto mt-10 max-w-2xl">
+              <SearchBar />
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-6xl px-4 py-10">
+          <h2 className="text-2xl font-bold">{t.howItWorks}</h2>
+          <ol className="mt-6 grid gap-4 sm:grid-cols-3">
+            {steps.map((s, i) => (
+              <li key={s.text} className="rounded-[var(--radius)] border border-border bg-card p-5">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink font-bold text-ink-foreground">{i + 1}</span>
+                  <s.icon className="h-5 w-5 text-primary" aria-hidden="true" />
+                </div>
+                <p className="mt-3 font-medium">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section id="winkels" className="mx-auto max-w-6xl px-4 py-10">
+          <h2 className="text-2xl font-bold">{t.demoShops}</h2>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {data.shops.map((shop) => (
+              <Link
+                key={shop.id}
+                to="/s/$slug"
+                params={{ slug: shop.slug }}
+                className="group grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-[var(--radius)] border border-border bg-card p-4 transition-shadow hover:shadow-soft"
+              >
+                <ShopLogo name={shop.name} logoUrl={shop.logo_url} logoSvg={shop.logo_svg} color={shop.primary_color} className="h-14 w-14" />
+                <div className="min-w-0">
+                  <p className="truncate font-display text-lg font-bold group-hover:underline">{shop.name}</p>
+                  <p className="truncate text-sm text-muted-foreground">{shop.slogan}</p>
+                  <p className="mt-1 text-xs font-medium" style={{ color: shop.primary_color }}>{shop.niche}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      </main>
+      <SiteFooter />
     </div>
   );
 }

@@ -1,0 +1,18 @@
+import { Link } from "@tanstack/react-router";
+import { ProductVisual } from "./ProductVisual";
+import { formatPrice, SPONSORED_LABEL } from "@/lib/format";
+import type { PublicProduct } from "@/lib/public.functions";
+
+export function ProductCard({ product, shopSlug, color, shopName }: { product: PublicProduct; shopSlug: string; color: string; shopName?: string }) {
+  return (
+    <Link to="/s/$slug/p/$product" params={{ slug: shopSlug, product: product.slug }} className="group block">
+      <ProductVisual name={product.name} imageUrl={product.image_url} color={color} digital={product.is_digital} />
+      <div className="mt-2 space-y-0.5">
+        {shopName && <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{shopName}</p>}
+        <p className="line-clamp-2 font-medium group-hover:underline">{product.name}</p>
+        <p className="text-sm text-muted-foreground">{formatPrice(product.price_cents)}</p>
+        {product.is_affiliate && <span className="inline-block rounded bg-sponsored px-1.5 py-0.5 text-[11px] font-medium text-sponsored-foreground">{SPONSORED_LABEL}</span>}
+      </div>
+    </Link>
+  );
+}

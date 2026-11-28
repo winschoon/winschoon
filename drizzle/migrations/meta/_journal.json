@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795834594426,
+      "tag": "0000_winschoon_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795834663569,
+      "tag": "0001_private_downloads",
+      "breakpoints": true
+    }
+  ]
+}
