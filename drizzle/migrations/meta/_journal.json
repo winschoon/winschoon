@@ -57,6 +57,20 @@
       "when": 1795850899429,
       "tag": "0007_growth_tools_app_store_marketing",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795853269011,
+      "tag": "0008_cj_autopilot",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795853733497,
+      "tag": "0009_cj_deferred_rate_limits",
+      "breakpoints": true
     }
   ]
 }

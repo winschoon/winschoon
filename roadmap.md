@@ -30,3 +30,15 @@
 - [ ] Facebook/Instagram/YouTube connect + auto publishing — waiting on the user's Meta developer app and Google Cloud project
 - [ ] Abandoned-cart reminder emails — waiting on a verified sender domain
 - [ ] Mollie/Stripe payments and supplier imports — listed in app store, need accounts/connections
+
+## Round 5 – CJ autopilot
+- [x] Secure CJ connection and encrypted refreshable token cache; real authentication verified
+- [x] Bounded scheduled worker, max five candidates per shop/Amsterdam day, draft-first quality pipeline, official Google category validation
+- [x] Per-shop CJ settings and administrator run logs; settings save/readback and rate-limit log verified
+- [x] Merchant RSS feed endpoint with stock, category, shipping and identifiers; demo products without photos are omitted
+- [x] Verified-payment fulfillment queue and CJ order/tracking code; no live purchase attempted
+- [ ] Successful CJ import and AI quality verification — first real search blocked by CJ HTTP 429; safely paused, no automatic retry
+- [ ] Automatic publication — CJ's documented API has no verifiable product rating; unknown ratings remain draft
+- [ ] Activate scheduled published callback — code needs publishing; individual shop imports remain off pending niche and USD/EUR settings
+- [ ] Tracking emails — blocked until a sender domain is verified
+- [ ] Automatic payment trigger — blocked until a real payment provider is connected

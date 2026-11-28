@@ -1,0 +1,1 @@
+ALTER TABLE public.cj_runtime ADD COLUMN paused_until timestamptz; ALTER TABLE public.products ADD COLUMN cj_destination text;

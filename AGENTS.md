@@ -43,3 +43,5 @@ use the editor.
 - Inline shop editing re-checks ownership server-side on every save; the visual editor UI is a convenience, not authorization.
 - Discounts, referral and post attribution are validated in the order trigger, never trusted from the browser; growth apps are per-shop rows in shop_apps.
 - Social video and photo posts render in the browser (canvas + MediaRecorder); the daily-posts cron only creates drafts, and publishing stays off until platform OAuth apps exist.
+- CJ integration lives in server-only helpers; encrypted token caching, database leases, daily item quotas and durable attempt records prevent duplicate imports and ambiguous order retries. Only server-verified payments may enqueue fulfillment; owner-entered paid status is not proof of payment.
+- CJ cron checks authenticate and validate before returning acceptance; use the hosting execution context for bounded background work so scheduler HTTP timeouts do not cancel supplier calls.
