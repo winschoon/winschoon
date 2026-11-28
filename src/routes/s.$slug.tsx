@@ -6,6 +6,7 @@ import { ShopLogo } from "@/components/shop/ShopLogo";
 import { shopQuery } from "@/lib/queries";
 import { ShopTracker } from "@/components/shop/ShopTracker";
 import { useLang } from "@/lib/i18n";
+import { ShopEditorProvider, Editable } from "@/components/shop/ShopEditor";
 
 export const Route = createFileRoute("/s/$slug")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(shopQuery(params.slug)),
@@ -49,29 +50,30 @@ function ShopLayout() {
   const { data } = useSuspenseQuery(shopQuery(slug));
   const { shop, pages } = data;
   return (
-    <div
+    <ShopEditorProvider shop={shop}><div
       className={`shop-theme-${shop.theme} min-h-screen bg-background text-foreground`}
       style={{ ["--shop-primary" as string]: shop.primary_color, ["--shop-accent" as string]: shop.accent_color }}
     >
       <header className="border-b border-border bg-background/90">
         <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:flex sm:justify-between">
           <Link to="/s/$slug" params={{ slug }} className="flex min-w-0 items-center gap-3">
-            <ShopLogo name={shop.name} logoUrl={shop.logo_url} logoSvg={shop.logo_svg} color={shop.primary_color} className="h-10 w-10" />
+            <Editable target={{ kind: "logo" }} label="Logo aanpassen"><ShopLogo name={shop.name} logoUrl={shop.logo_url} logoSvg={shop.logo_svg} color={shop.primary_color} className="h-10 w-10" /></Editable>
             <span className="truncate font-display text-xl font-bold">{shop.name}</span>
           </Link>
           <div className="hidden max-w-md flex-1 sm:block"><SearchBar shop={slug} size="sm" /></div>
           <LangSwitcher />
         </div>
         <div className="mx-auto max-w-6xl px-4 pb-3 sm:hidden"><SearchBar shop={slug} size="sm" /></div>
-        {shop.menu.length > 0 && (
+        <Editable target={{ kind: "menu" }} label="Menu aanpassen" className="mx-auto max-w-6xl">{(
           <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 pb-2 text-sm">
             {shop.menu.map((m) => (
               <Link key={m} to="/s/$slug" params={{ slug }} search={{ cat: m }} className="shrink-0 rounded-full px-3 py-1 hover:bg-secondary" activeProps={{ className: "bg-secondary" }}>
                 {m}
               </Link>
             ))}
+            <a href="#bibliotheek" className="shrink-0 rounded-full px-3 py-1 hover:bg-secondary">Bibliotheek</a>
           </nav>
-        )}
+        )}</Editable>
       </header>
       <ShopTracker shopId={shop.id} />
       <Outlet />
@@ -86,6 +88,6 @@ function ShopLayout() {
           <Link to="/" className="font-semibold hover:underline">Gemaakt met WINSCHOON</Link>
         </div>
       </footer>
-    </div>
+    </div></ShopEditorProvider>
   );
 }

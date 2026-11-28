@@ -6,19 +6,20 @@ import { publicClient } from "./public.server";
 import { cleanSearch } from "./format";
 
 const SHOP_COLS =
-  "id, slug, name, slogan, niche, about, language, theme, primary_color, accent_color, logo_svg, logo_url, menu, features, contact_email, is_demo, requested_domain, verified_domain, google_verification, title_template";
+  "id, slug, name, slogan, niche, about, language, theme, primary_color, accent_color, logo_svg, logo_url, menu, features, contact_email, is_demo, requested_domain, verified_domain, google_verification, title_template, banner_url";
 const PRODUCT_COLS =
   "id, shop_id, name, slug, description, price_cents, image_url, category, is_digital, is_affiliate, affiliate_url";
 
 export type PublicShop = {
   id: string; slug: string; name: string; slogan: string | null; niche: string | null; about: string | null;
   language: string; theme: string; primary_color: string; accent_color: string; logo_svg: string | null;
-  logo_url: string | null; menu: string[]; features: Record<string, boolean | string[]>; contact_email: string | null; is_demo: boolean; requested_domain: string | null; verified_domain: string | null; google_verification: string | null; title_template: string;
+  logo_url: string | null; menu: string[]; features: Record<string, boolean | string[]>; contact_email: string | null; is_demo: boolean; requested_domain: string | null; verified_domain: string | null; google_verification: string | null; title_template: string; banner_url: string | null;
 };
 export type PublicProduct = {
   id: string; shop_id: string; name: string; slug: string; description: string | null; price_cents: number;
   image_url: string | null; category: string | null; is_digital: boolean; is_affiliate: boolean; affiliate_url: string | null;
 };
+export type LibraryHit = { id: string; title: string; handle: string; product_type: string; original_price: number };
 export type NetworkHit = PublicProduct & { shop: { slug: string; name: string; primary_color: string } };
 
 function toShop(r: Record<string, unknown>): PublicShop {
@@ -69,22 +70,24 @@ export const getPage = createServerFn({ method: "GET" })
 
 export const searchNetwork = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ q: z.string().max(120) }).parse(d))
-  .handler(async ({ data }): Promise<{ hits: NetworkHit[]; shops: PublicShop[] }> => {
+  .handler(async ({ data }): Promise<{ hits: NetworkHit[]; shops: PublicShop[]; library: LibraryHit[] }> => {
     const q = cleanSearch(data.q);
-    if (q.length < 2) return { hits: [], shops: [] };
+    if (q.length < 2) return { hits: [], shops: [], library: [] };
     const sb = publicClient();
     const like = `%${q}%`;
-    const [{ data: hits }, { data: shops }] = await Promise.all([
+    const [{ data: hits }, { data: shops }, { data: library }] = await Promise.all([
       sb.from("products")
         .select(`${PRODUCT_COLS}, shop:shops!inner(slug, name, primary_color)`)
         .eq("active", true)
         .or(`name.ilike.${like},description.ilike.${like},category.ilike.${like}`)
         .limit(48),
       sb.from("shops").select(SHOP_COLS).or(`name.ilike.${like},niche.ilike.${like},slogan.ilike.${like}`).limit(12),
+      sb.from("library_products").select("id, title, handle, product_type, original_price").or(`title.ilike.${like},description.ilike.${like},product_type.ilike.${like}`).limit(24),
     ]);
     return {
       hits: (hits ?? []) as unknown as NetworkHit[],
       shops: (shops ?? []).map((r) => toShop(r as Record<string, unknown>)),
+      library: (library ?? []).map((x) => ({ ...x, original_price: Number(x.original_price) })),
     };
   });
 

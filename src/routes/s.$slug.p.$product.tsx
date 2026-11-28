@@ -7,6 +7,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { ExternalLink, FileDown } from "lucide-react";
 import { ProductVisual } from "@/components/shop/ProductVisual";
 import { shopQuery } from "@/lib/queries";
+import { relatedQuery } from "@/lib/library-queries";
+import { RelatedProducts } from "@/components/shop/RelatedProducts";
 import { placeOrder } from "@/lib/public.functions";
 import { formatPrice, SPONSORED_LABEL, SPONSORED_REL } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
@@ -20,6 +22,7 @@ export const Route = createFileRoute("/s/$slug/p/$product")({
     const data = await context.queryClient.ensureQueryData(shopQuery(params.slug));
     const product = data.products.find((p) => p.slug === params.product);
     if (!product) throw notFound();
+    await context.queryClient.ensureQueryData(relatedQuery(data.shop.id, product.category));
     return { product, shopName: data.shop.name, shop: data.shop };
   },
   head: ({ loaderData }) => {
@@ -62,7 +65,7 @@ function ProductPage() {
   });
 
   return (
-    <main className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-2">
+    <main className="mx-auto max-w-6xl px-4 py-10"><div className="grid gap-8 md:grid-cols-2">
       <ProductVisual name={product.name} imageUrl={product.image_url} color={shop.primary_color} digital={product.is_digital} priority />
       <div>
         <Link to="/s/$slug" params={{ slug }} className="text-sm text-muted-foreground hover:underline">← {t.backToShop}</Link>
@@ -107,7 +110,8 @@ function ProductPage() {
             {(mut.isError || mut.data?.ok === false) && <p className="text-sm text-destructive">Bestellen mislukt. Probeer het opnieuw.</p>}
           </form>
         )}
-      </div>
+      </div></div>
+      <RelatedProducts shopId={shop.id} category={product.category} />
     </main>
   );
 }

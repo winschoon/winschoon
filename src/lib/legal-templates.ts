@@ -80,3 +80,8 @@ Wij gebruiken alleen functionele cookies die nodig zijn om de winkel te laten we
 Contact: ${email}`,
   },
 ];
+
+export const SETUP_PAGES: LegalTemplate[] = [
+  { slug: "betalen", title: "Betalen", body: (shop, email) => `Betalen bij ${shop}\n\nNa je bestelling ontvang je een bevestiging met de betaalinstructies. Je bestelling wordt verwerkt zodra de betaling is ontvangen. Vragen over betalen? Mail ${email}.` },
+  { slug: "hulp", title: "Hulp & contact", body: (shop, email) => `Hulp bij ${shop}\n\nHeb je een vraag over je bestelling, levering of retour? Stuur een e-mail naar ${email}. We reageren zo snel mogelijk. Meer algemene hulp vind je op WINSCHOON Hulp.` },
+];

@@ -33,7 +33,7 @@ function ShopSearch() {
           {own.map((p) => <ProductCard key={p.id} product={p} shopSlug={slug} color={shopData.shop.primary_color} />)}
         </div>
       )}
-      <NetworkResults hits={others} shops={[]} title={t.fromNetwork} />
+      <NetworkResults hits={others} shops={[]} library={data.library} librarySlug={slug} title={t.fromNetwork} />
     </main>
   );
 }

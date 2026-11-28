@@ -39,3 +39,5 @@ use the editor.
 - Monitoring stores anonymous session IDs and pathname only; owner-only aggregates and private data-free broadcasts keep visitors from observing other shops.
 - Revenue means paid or shipped orders, not merely placed orders; daily boundaries use Europe/Amsterdam.
 - Daily summary email and scheduling remain disabled until a sender domain is configured and verified; never silently add paid email providers.
+- The shared library syncs from winschoon.com products.json via an admin-only server function; library images are proxied only from cdn.shopify.com, and read-along iframes accept only https schoonwin.nl links, because library rows come from an external feed.
+- Inline shop editing re-checks ownership server-side on every save; the visual editor UI is a convenience, not authorization.

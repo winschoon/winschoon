@@ -46,6 +46,8 @@ function Wizard() {
   const [theme, setTheme] = useState<Theme>("modern");
   const [primary, setPrimary] = useState("#e85d3f");
   const [accent, setAccent] = useState("#2f2a4a");
+  const [verification, setVerification] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
   const [checked, setChecked] = useState<boolean | null>(null);
   const [step, setStep] = useState(1);
   const [busyCheck, setBusyCheck] = useState(false);
@@ -79,7 +81,7 @@ function Wizard() {
               if (!r.available) { toast.error("Dit webadres is niet beschikbaar"); return; }
               setStep(2);
             } else {
-              mut.mutate({ data: { name, slug: slug || slugify(name), niche, language, theme, primary, accent } });
+              mut.mutate({ data: { name, slug: slug || slugify(name), niche, language, theme, primary, accent, googleVerification: verification, contactEmail } });
             }
           }}
         >
@@ -87,20 +89,20 @@ function Wizard() {
             <div role="status" className="py-12 text-center">
               <Loader2 className="mx-auto h-10 w-10 animate-spin text-primary" />
               <h2 className="mt-4 text-xl font-bold">AI bouwt jouw winkel…</h2>
-              <p className="mt-2 text-sm text-muted-foreground">Logo, slogan, menu en 10 producten</p>
+              <p className="mt-2 text-sm text-muted-foreground">Logo, slogan, menu, 10 producten, SEO en alle winkelpagina’s</p>
             </div>
           ) : step === 1 ? (
             <>
               <div><Label htmlFor="w-name">Winkelnaam</Label><Input id="w-name" value={name} onChange={(e) => { setName(e.target.value); setSlug(slugify(e.target.value)); setChecked(null); }} required minLength={2} maxLength={60} placeholder="Bijvoorbeeld: Weekvonkje" /></div>
               <div>
                 <Label htmlFor="w-slug">Webadres</Label>
-                <div className="flex items-center gap-1"><span className="text-sm text-muted-foreground">/s/</span><Input id="w-slug" value={slug} onChange={(e) => { setSlug(slugify(e.target.value)); setChecked(null); }} required minLength={2} /></div>
+                <div className="flex items-center gap-1"><span className="shrink-0 text-sm text-muted-foreground">/s/</span><Input id="w-slug" value={slug} onChange={(e) => { setSlug(slugify(e.target.value)); setChecked(null); }} required minLength={2} /></div>
                 <Button className="mt-2" type="button" variant="outline" size="sm" disabled={busyCheck || name.length < 2} onClick={async () => {
                   setBusyCheck(true);
                   const r = await check({ data: { slug: slug || name } });
                   setBusyCheck(false); setChecked(r.available); setSlug(r.slug);
                 }}>{busyCheck ? "Controleren…" : "Controleer naam"}</Button>
-                {checked !== null && <p className={`mt-2 text-sm ${checked ? "text-primary" : "text-destructive"}`}>{checked ? "✓ Webadres beschikbaar" : "Niet beschikbaar"}</p>}
+                {checked !== null && <p className={`mt-2 text-sm ${checked ? "text-primary" : "text-destructive"}`}>{checked ? `✓ Beschikbaar: ${slug}.winschoon.com en /s/${slug}` : "Niet beschikbaar"}</p>}
                 <div className="mt-3 flex gap-4 text-xs text-muted-foreground">
                   <a href="https://www.boip.int/nl/merkenregister" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline">BOIP merkenregister <ExternalLink className="h-3 w-3" /></a>
                   <a href="https://euipo.europa.eu/eSearch/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline">EUIPO merkzoeker <ExternalLink className="h-3 w-3" /></a>
@@ -125,6 +127,9 @@ function Wizard() {
                 </div>
                 <div className="mt-3 flex gap-4"><label className="flex items-center gap-2 text-sm">Primair <input type="color" value={primary} onChange={(e) => setPrimary(e.target.value)} className="h-8 w-10 rounded" /></label><label className="flex items-center gap-2 text-sm">Accent <input type="color" value={accent} onChange={(e) => setAccent(e.target.value)} className="h-8 w-10 rounded" /></label></div>
               </div>
+              <div><Label htmlFor="w-email">Contact e-mail</Label><Input id="w-email" type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="jij@voorbeeld.nl" /></div>
+              <div><Label htmlFor="w-google">Google Search Console-verificatiecode (optioneel)</Label><Input id="w-google" value={verification} onChange={(e) => setVerification(e.target.value.trim())} maxLength={200} placeholder="Alleen de code uit content=&quot;…&quot;" /></div>
+              <p className="text-sm text-muted-foreground">In één klik: webadres, SEO, sitemap, verificatieveld, juridische pagina’s, betaalpagina en hulppagina.</p>
               <Button className="w-full gap-2" type="submit"><Sparkles className="h-4 w-4" />Maak mijn winkel met AI</Button>
               {mut.isError && <p className="text-sm text-destructive">Er ging iets mis. Probeer opnieuw.</p>}
             </>

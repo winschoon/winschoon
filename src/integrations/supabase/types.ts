@@ -20,9 +20,13 @@ export type Database = {
           handle: string
           id: string
           image: string | null
+          images: Json
           language: string
           original_price: number
           product_type: string
+          read_url_en: string | null
+          read_url_nl: string | null
+          read_url_ps: string | null
           reading_content: string
           source_id: string
           synced_at: string
@@ -33,9 +37,13 @@ export type Database = {
           handle: string
           id?: string
           image?: string | null
+          images?: Json
           language?: string
           original_price?: number
           product_type: string
+          read_url_en?: string | null
+          read_url_nl?: string | null
+          read_url_ps?: string | null
           reading_content?: string
           source_id: string
           synced_at?: string
@@ -46,9 +54,13 @@ export type Database = {
           handle?: string
           id?: string
           image?: string | null
+          images?: Json
           language?: string
           original_price?: number
           product_type?: string
+          read_url_en?: string | null
+          read_url_nl?: string | null
+          read_url_ps?: string | null
           reading_content?: string
           source_id?: string
           synced_at?: string

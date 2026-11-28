@@ -1,0 +1,1 @@
+ALTER TABLE public.library_products ADD COLUMN read_url_nl text, ADD COLUMN read_url_en text, ADD COLUMN read_url_ps text, ADD COLUMN images jsonb NOT NULL DEFAULT '[]'::jsonb;

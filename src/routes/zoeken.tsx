@@ -35,7 +35,7 @@ function SearchPage() {
       <main className="mx-auto max-w-6xl px-4 py-10">
         <h1 className="text-3xl font-bold">{t.search}</h1>
         <div className="mt-4 max-w-2xl"><SearchBar key={q} initial={q} /></div>
-        {q && <NetworkResults hits={data.hits} shops={data.shops} title={`${t.results}: “${q}”`} />}
+        {q && <NetworkResults hits={data.hits} shops={data.shops} library={data.library} title={`${t.results}: “${q}”`} />}
       </main>
       <SiteFooter />
     </div>

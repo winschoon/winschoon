@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { notFound } from '@tanstack/react-router';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { publicClient } from './public.server';
+import { isReadUrl } from './library';
 export const getLibrary = createServerFn({method:'GET'}).handler(async()=>{
  const sb=publicClient();const products=[];
  for(let start=0;;start+=1000){const {data,error}=await sb.from('library_products').select('*').order('title').range(start,start+999);if(error) throw new Error('Bibliotheek laden mislukt');products.push(...data);if(data.length<1000) break;}
@@ -15,8 +16,9 @@ export const syncLibrary=createServerFn({method:'POST'}).middleware([requireSupa
  const {data:admin}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});if(!admin) throw new Error('Alleen de platformbeheerder kan synchroniseren.');
  const {syncLibraryCatalogue}=await import('./library.server');return syncLibraryCatalogue();
 });
-export const saveLibraryReading=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(d=>z.object({id:z.string().uuid(),content:z.string().max(500000)}).parse(d)).handler(async({context,data})=>{
- const {data:admin}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});if(!admin) throw new Error('Geen toegang');const {supabaseAdmin}=await import('@/integrations/supabase/client.server');const {error}=await supabaseAdmin.from('library_products').update({reading_content:data.content}).eq('id',data.id);if(error) throw new Error('Opslaan mislukt');return {ok:true};
+const readUrl=z.string().trim().max(500).refine(v=>v===''||isReadUrl(v),'Alleen https://schoonwin.nl-links');
+export const saveLibraryReading=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(d=>z.object({id:z.string().uuid(),nl:readUrl,en:readUrl,ps:readUrl}).parse(d)).handler(async({context,data})=>{
+ const {data:admin}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});if(!admin) throw new Error('Geen toegang');const {supabaseAdmin}=await import('@/integrations/supabase/client.server');const {error}=await supabaseAdmin.from('library_products').update({read_url_nl:data.nl||null,read_url_en:data.en||null,read_url_ps:data.ps||null}).eq('id',data.id);if(error) throw new Error('Opslaan mislukt');return {ok:true};
 });
 export const getRelated=createServerFn({method:'GET'}).inputValidator(d=>z.object({shopId:z.string().uuid(),category:z.string().nullable()}).parse(d)).handler(async({data})=>{
  const sb=publicClient();const cols='id, shop_id, name, slug, description, price_cents, image_url, category, is_digital, is_affiliate, affiliate_url, shop:shops!inner(slug,name,primary_color)';

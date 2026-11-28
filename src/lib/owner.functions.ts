@@ -42,6 +42,8 @@ export const createShopWithAI = createServerFn({ method: "POST" })
       theme,
       primary: hex,
       accent: hex,
+      googleVerification: z.string().trim().max(200).regex(/^[A-Za-z0-9_-]*$/).default(""),
+      contactEmail: z.string().trim().email().max(200).or(z.literal("")).default(""),
     }).parse(d),
   )
   .handler(async ({ context, data }) => {
@@ -62,6 +64,8 @@ export const createShopWithAI = createServerFn({ method: "POST" })
       owner_id: context.userId, slug, name: data.name, niche: data.niche, language: data.language, theme: data.theme,
       primary_color: data.primary, accent_color: data.accent, slogan: gen.slogan, about: gen.about,
       menu: gen.menu.slice(0, 8), logo_svg: gen.logo_svg || null,
+      google_verification: data.googleVerification || null, contact_email: data.contactEmail || null,
+      title_template: "{page} | {shop}",
     }).select("id").single();
     if (error || !shop) return { ok: false as const, error: "Winkel opslaan mislukt" };
     const used = new Set<string>();
@@ -72,7 +76,13 @@ export const createShopWithAI = createServerFn({ method: "POST" })
       return { shop_id: shop.id, name: p.name.slice(0, 200), slug: s, description: p.description.slice(0, 2000), price_cents: Math.max(0, Math.round(p.price_cents)), category: p.category.slice(0, 60) };
     });
     await context.supabase.from("products").insert(rows);
-    await context.supabase.from("pages").insert({ shop_id: shop.id, slug: "over-ons", title: "Over ons", body: gen.about });
+    const { LEGAL_TEMPLATES, SETUP_PAGES } = await import("./legal-templates");
+    const email = data.contactEmail || "shop@winschoon.com";
+    await context.supabase.from("pages").insert([
+      { shop_id: shop.id, slug: "over-ons", title: "Over ons", body: gen.about },
+      ...LEGAL_TEMPLATES.map((t) => ({ shop_id: shop.id, slug: t.slug, title: t.title, body: t.body(data.name, email) })),
+      ...SETUP_PAGES.map((t) => ({ shop_id: shop.id, slug: t.slug, title: t.title, body: t.body(data.name, email) })),
+    ]);
     return { ok: true as const, shopId: shop.id, slug };
   });
 
@@ -273,7 +283,7 @@ export const aiImage = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z.object({
       shopId: z.string().uuid(),
-      target: z.enum(["logo", "product"]),
+      target: z.enum(["logo", "product", "banner"]),
       productId: z.string().uuid().optional(),
       instruction: z.string().max(500),
     }).parse(d),
@@ -291,6 +301,8 @@ export const aiImage = createServerFn({ method: "POST" })
       if (!p) return { ok: false as const, error: "Product niet gevonden" };
       product = p;
       prompt = `Clean e-commerce product photo of "${p.name}" (${p.description ?? ""}) for a shop about ${shop.niche ?? "general goods"}. Soft natural light, simple background in a tint of ${shop.primary_color}. No text, no logos, no watermarks. ${data.instruction}`;
+    } else if (data.target === "banner") {
+      prompt = `Wide, inviting webshop banner photo for "${shop.name}" about ${shop.niche ?? "general goods"}, colours ${shop.primary_color} and ${shop.accent_color}. No text, logos or watermarks. ${data.instruction}`;
     } else {
       prompt = `Simple, modern flat vector logo for a webshop called "${shop.name}" about ${shop.niche ?? ""}. Colours ${shop.primary_color} and ${shop.accent_color}, plain white background, centered symbol, include the shop name in clean sans-serif. No other brand names. ${data.instruction}`;
     }
@@ -308,7 +320,7 @@ export const aiImage = createServerFn({ method: "POST" })
     if (up.error) return { ok: false as const, error: "Uploaden mislukt" };
     const url = `/media/${path}`;
     if (product) await sb.from("products").update({ image_url: url }).eq("id", product.id);
-    else await sb.from("shops").update({ logo_url: url }).eq("id", shop.id);
+    else await sb.from("shops").update(data.target === "banner" ? { banner_url: url } : { logo_url: url }).eq("id", shop.id);
     return { ok: true as const, url };
   });
 
@@ -353,7 +365,7 @@ export const adminCloseSupport = createServerFn({ method: "POST" })
 
 export const uploadShopImage = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ shopId: z.string().uuid(), target: z.enum(['logo', 'product']), productId: z.string().uuid().optional(), mime: z.enum(['image/png', 'image/jpeg', 'image/webp']), base64: z.string().max(7_000_000) }).parse(d))
+  .inputValidator((d) => z.object({ shopId: z.string().uuid(), target: z.enum(['logo', 'product', 'banner']), productId: z.string().uuid().optional(), mime: z.enum(['image/png', 'image/jpeg', 'image/webp']), base64: z.string().max(7_000_000) }).parse(d))
   .handler(async ({ context, data }) => {
     const sb = context.supabase;
     const { data: shop } = await sb.from('shops').select('id, owner_id').eq('id', data.shopId).maybeSingle();
@@ -378,7 +390,7 @@ export const uploadShopImage = createServerFn({ method: 'POST' })
     const url = `/media/${path}`;
     const result = data.target === 'product'
       ? await sb.from('products').update({ image_url: url }).eq('id', data.productId ?? '').eq('shop_id', shop.id)
-      : await sb.from('shops').update({ logo_url: url }).eq('id', shop.id);
+      : await sb.from('shops').update(data.target === 'banner' ? { banner_url: url } : { logo_url: url }).eq('id', shop.id);
     if (result.error) throw new Error('Save failed');
     return { ok: true };
   });
