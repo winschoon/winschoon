@@ -52,7 +52,8 @@ function ShopLayout() {
   const { shop, pages } = data;
   return (
     <ShopEditorProvider shop={shop}><div
-      className={`shop-theme-${shop.theme} min-h-screen bg-background text-foreground`}
+      className={`shop-theme-${shop.theme} shop-signature min-h-screen bg-background text-foreground`}
+      data-shop={shop.slug}
       style={{ ["--shop-primary" as string]: shop.primary_color, ["--shop-accent" as string]: shop.accent_color }}
     >
       <header className="border-b border-border bg-background/90">

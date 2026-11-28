@@ -51,3 +51,14 @@
 - [x] Verified all four library sections, settings save/readback at 20, publication switch disabled for unverified physical drafts, automatic photo/video rendering, private saving and playable 720×1280 video after reload; 39 tests passed; temporary verification data removed
 - [ ] Actual buyable replacement assortment and AI-generated import/social-caption flow — CJ rate-limit pause, unknown supplier ratings and missing USD/EUR settings still block live imports; no IDs fabricated
 - [ ] Offline video rendering and social account publication — browser rendering needs the owner's marketing page open; Facebook/Instagram/YouTube OAuth remains unavailable
+
+## Round 4 – quality and control
+- [x] Ten distinct shop palettes/font pairings, existing collection banners and niche logos; mobile and desktop verified
+- [x] Separate reading/listening controls, preview fallback and 12 verified language links for four exact-matching books; repeatable discovery preserves manual links
+- [x] Product/library JSON-LD, per-shop canonical/robots and paginated sitemaps including 412 library URLs; no fabricated lastmod
+- [x] Cookie-free page_views, owner-scoped and verified platform-owner today/7/30-day metrics, paid revenue, conversion, top product and rankings
+- [x] Ten daily managed per-shop checks at 06:00–06:09 UTC, authenticated background execution and durable day claims; ten real health checks saved
+- [x] Verified all ten mobile/desktop shop identities, embedded Dutch/English/Pashto reading, unavailable-audio preview fallback, signed-in admin and owner stats, signed-out denial; 47 tests passed
+- [ ] PageSpeed performance/SEO/accessibility scores and Lighthouse 90+ — Google’s unauthenticated API quota is exhausted; no scores fabricated
+- [ ] Published daily callbacks and SEO updates — next publish required
+- [ ] Listening playback across languages — WordPress speech controls depend on installed browser voices; headless browser has no voices, so audio playback is not verified

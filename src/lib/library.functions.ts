@@ -27,3 +27,8 @@ export const getRelated=createServerFn({method:'GET'}).inputValidator(d=>z.objec
  const {data:fallback}=await base().limit(24);
  const seen=new Set<string>();return [...(match??[]),...(fallback??[])].filter(p=>{if(seen.has(p.id)) return false;seen.add(p.id);return true;}).slice(0,8);
 });
+export const findLibraryReadings=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
+ const [{data:admin},{data:{user}}]=await Promise.all([context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'}),context.supabase.auth.getUser()]);
+ if(!admin||user?.email?.toLowerCase()!=='shop@winschoon.com'||!user.email_confirmed_at)throw new Error('Geen toegang');
+ const {syncLibraryReadings}=await import('./library-reading.server');return syncLibraryReadings();
+});

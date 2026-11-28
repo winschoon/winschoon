@@ -9,3 +9,10 @@ export type ReadLang='nl'|'en'|'ps';
 export function isReadUrl(url:string){try{const u=new URL(url);return u.protocol==='https:'&&(u.hostname==='schoonwin.nl'||u.hostname==='www.schoonwin.nl');}catch{return false;}}
 export function readUrlFor(p:{read_url_nl:string|null;read_url_en:string|null;read_url_ps:string|null},lang:ReadLang){const own=p[`read_url_${lang}`];if(own&&isReadUrl(own)) return own;const nl=p.read_url_nl;return nl&&isReadUrl(nl)?nl:null;}
 export function libraryImages(images:unknown):string[]{return Array.isArray(images)?images.filter((x):x is string=>typeof x==='string'):[];}
+
+function readingKey(value:string){return value.replace(/&#(\d+);/g,(_,n:string)=>String.fromCodePoint(Number(n))).replace(/&#x([a-f0-9]+);/gi,(_,n:string)=>String.fromCodePoint(parseInt(n,16))).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+export function matchReadingTitle(title:string,products:{id:string;title:string}[]) {
+  const key=readingKey(title).split('-gratis-online-lezen')[0];if(!key||key.length<8)return null;
+  const matches=products.filter(p=>{const product=readingKey(p.title);return product===key||product.startsWith(`${key}-`);});
+  return matches.length===1?matches[0]?.id??null:null;
+}

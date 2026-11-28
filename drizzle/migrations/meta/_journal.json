@@ -92,6 +92,13 @@
       "when": 1795854253283,
       "tag": "0012_cj_publication_guard_final_validation",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795855531674,
+      "tag": "0013_shop_quality_and_private_period_metrics",
+      "breakpoints": true
     }
   ]
 }

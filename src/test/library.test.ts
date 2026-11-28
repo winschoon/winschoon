@@ -13,3 +13,8 @@ describe('Read-along links',()=>{
  it('shows the preview when no link exists',()=>expect(readUrlFor({read_url_nl:null,read_url_en:null,read_url_ps:null},'nl')).toBeNull());
  it('rejects links outside schoonwin.nl',()=>expect(readUrlFor({read_url_nl:'https://evil.example/x',read_url_en:null,read_url_ps:null},'nl')).toBeNull());
 });
+import {matchReadingTitle} from '@/lib/library';
+describe('Verified read-along catalogue matching',()=>{
+ it('matches a page’s actual book title, not an invented URL',()=>expect(matchReadingTitle('Energie besparen in huis 2027 – gratis online lezen (Nederlands) – Schoonwin',[{id:'energy',title:'Energie Besparen in Huis 2027 – werkboek met meterstanden'}])).toBe('energy'));
+ it('rejects unrelated and ambiguous title matches',()=>{expect(matchReadingTitle('Beter slapen – gratis online lezen (Nederlands)',[{id:'detox',title:'Digitale Detox 2027'}])).toBeNull();expect(matchReadingTitle('Mantelzorg Planner 2027 – gratis online lezen', [{id:'a',title:'Mantelzorg Planner 2027 – deel A'},{id:'b',title:'Mantelzorg Planner 2027 – deel B'}])).toBeNull();});
+});

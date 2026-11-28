@@ -516,6 +516,38 @@ export type Database = {
           },
         ]
       }
+      page_views: {
+        Row: {
+          created_at: string
+          id: number
+          pathname: string
+          shop_id: string
+          visitor_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          pathname: string
+          shop_id: string
+          visitor_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          pathname?: string
+          shop_id?: string
+          visitor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "page_views_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pages: {
         Row: {
           body: string
@@ -885,6 +917,59 @@ export type Database = {
           },
         ]
       }
+      shop_quality_checks: {
+        Row: {
+          accessibility: number | null
+          check_day: string
+          checked_pages: number
+          failed_pages: Json
+          finished_at: string | null
+          health_status: string
+          id: string
+          pagespeed_error: string | null
+          performance: number | null
+          seo: number | null
+          shop_id: string
+          started_at: string
+        }
+        Insert: {
+          accessibility?: number | null
+          check_day: string
+          checked_pages?: number
+          failed_pages?: Json
+          finished_at?: string | null
+          health_status?: string
+          id?: string
+          pagespeed_error?: string | null
+          performance?: number | null
+          seo?: number | null
+          shop_id: string
+          started_at?: string
+        }
+        Update: {
+          accessibility?: number | null
+          check_day?: string
+          checked_pages?: number
+          failed_pages?: Json
+          finished_at?: string | null
+          health_status?: string
+          id?: string
+          pagespeed_error?: string | null
+          performance?: number | null
+          seo?: number | null
+          shop_id?: string
+          started_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_quality_checks_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shops: {
         Row: {
           about: string | null
@@ -1206,6 +1291,7 @@ export type Database = {
           shop_slug: string
         }[]
       }
+      shop_quality_metrics: { Args: { _shop?: string }; Returns: Json }
       shop_results: { Args: { _days?: number; _shop: string }; Returns: Json }
     }
     Enums: {

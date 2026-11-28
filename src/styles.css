@@ -217,3 +217,78 @@
 .site-header-inner { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .product-placeholder { background: color-mix(in oklab,var(--shop-primary) 72%,var(--card)); }
 @media(max-width: 480px) { .site-header-inner { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .6rem; } .site-header-inner > a { grid-column: 1 / -1; justify-content: center; } .site-header-inner > nav { grid-column: 1 / -1; justify-content: center; } .language-switch select { max-width: 110px; } }
+
+/* Each demo shop has a niche-specific identity; assets remain editable in place. */
+.shop-signature {
+  --primary: var(--shop-primary); --ring: var(--shop-primary); --radius: 8px;
+  --shop-heading: 'Fraunces', Georgia, serif; --shop-body: system-ui, sans-serif;
+  --hero-ink: var(--foreground); --hero-paper: var(--background);
+  --hero-shade: linear-gradient(90deg, color-mix(in oklab,var(--hero-paper) 96%,transparent) 0%,color-mix(in oklab,var(--hero-paper) 82%,transparent) 32%,transparent 74%);
+  font-family: var(--shop-body);
+}
+.shop-signature :is(h1,h2,h3,.font-display) { font-family: var(--shop-heading); letter-spacing: 0; }
+.shop-signature .shop-signature-hero { min-height: 470px; display: flex; align-items: center; background: var(--hero-paper); color: var(--hero-ink); }
+.shop-signature .shop-cover { object-position: center 48%; }
+.shop-signature .shop-cover-shade { background: var(--hero-shade); }
+.shop-signature .shop-hero-copy { padding-block: 3rem; }
+.shop-signature .shop-eyebrow { color: inherit; text-transform: uppercase; }
+.shop-signature h1 { text-transform: none; overflow-wrap: anywhere; }
+.shop-signature header { border-top: 4px solid var(--primary); }
+.shop-signature .shop-product-grid img { transition: transform .25s ease; }
+.shop-signature .shop-product-grid a:hover img { transform: translateY(-3px); }
+.shop-signature[data-shop='weekvonkje'] { --background:oklch(.985 .012 10); --secondary:oklch(.94 .04 15); --accent:oklch(.9 .07 150); --shop-heading:'Fraunces',Georgia,serif; --shop-body:'Trebuchet MS',sans-serif; }
+.shop-signature[data-shop='weekvonkje'] .shop-assortment { border-top: 6px solid var(--accent); }
+.shop-signature[data-shop='kastkompas'] { --background:oklch(.995 .002 210); --foreground:oklch(.24 .025 210); --secondary:oklch(.94 .025 210); --accent:oklch(.85 .09 80); --radius:2px; --shop-heading:Arial,sans-serif; --shop-body:Verdana,sans-serif; }
+.shop-signature[data-shop='kastkompas'] .shop-hero-copy h1 { font-weight:500; }
+.shop-signature[data-shop='kastkompas'] .shop-assortment h2 { border-bottom:1px solid var(--foreground); padding-bottom:1rem; }
+.shop-signature[data-shop='ramadan-eid'] { --background:oklch(.98 .012 165); --foreground:oklch(.26 .05 165); --secondary:oklch(.93 .04 165); --accent:oklch(.83 .12 85); --shop-heading:'Palatino Linotype',Palatino,Georgia,serif; --shop-body:'Segoe UI',sans-serif; --hero-ink:oklch(.99 .008 90); --hero-paper:oklch(.25 .04 160); --hero-shade:linear-gradient(0deg,color-mix(in oklab,var(--hero-paper) 85%,transparent),color-mix(in oklab,var(--hero-paper) 12%,transparent)); }
+.shop-signature[data-shop='ramadan-eid'] .shop-signature-hero { align-items:flex-end; border-bottom:4px solid var(--accent); }
+.shop-signature[data-shop='ramadan-eid'] .shop-hero-copy { text-align:center; }
+.shop-signature[data-shop='ramadan-eid'] .shop-hero-copy :is(h1,p) { margin-inline:auto; }
+.shop-signature[data-shop='groenhoek'] { --background:oklch(.98 .018 140); --foreground:oklch(.25 .045 140); --secondary:oklch(.92 .05 140); --accent:oklch(.88 .1 90); --shop-heading:Georgia,serif; --shop-body:Tahoma,sans-serif; --hero-shade:linear-gradient(270deg,color-mix(in oklab,var(--hero-paper) 96%,transparent),color-mix(in oklab,var(--hero-paper) 85%,transparent) 30%,transparent 80%); }
+.shop-signature[data-shop='groenhoek'] .shop-hero-copy { text-align:end; }
+.shop-signature[data-shop='groenhoek'] .shop-hero-copy :is(h1,p) { margin-inline-start:auto; }
+.shop-signature[data-shop='koffiekraal'] { --background:oklch(.99 .004 85); --foreground:oklch(.23 .035 165); --secondary:oklch(.94 .018 165); --accent:oklch(.86 .12 90); --radius:0px; --shop-heading:'Palatino Linotype',Georgia,serif; --shop-body:Arial,sans-serif; }
+.shop-signature[data-shop='koffiekraal'] .shop-signature-hero { align-items:flex-end; }
+.shop-signature[data-shop='koffiekraal'] .shop-eyebrow { border-bottom:2px solid var(--foreground); padding-bottom:.75rem; width:fit-content; }
+.shop-signature[data-shop='kleinkunst'] { --background:oklch(.99 .012 90); --foreground:oklch(.28 .035 25); --secondary:oklch(.94 .06 85); --accent:oklch(.85 .09 220); --shop-heading:'Trebuchet MS',sans-serif; --shop-body:Verdana,sans-serif; --hero-shade:linear-gradient(180deg,color-mix(in oklab,var(--hero-paper) 98%,transparent),color-mix(in oklab,var(--hero-paper) 72%,transparent) 40%,transparent 95%); }
+.shop-signature[data-shop='kleinkunst'] .shop-signature-hero { align-items:flex-start; }
+.shop-signature[data-shop='kleinkunst'] .shop-hero-copy { text-align:center; }
+.shop-signature[data-shop='kleinkunst'] .shop-hero-copy :is(h1,p) { margin-inline:auto; }
+.shop-signature[data-shop='kleinkunst'] nav { justify-content:center; }
+.shop-signature[data-shop='fietsfix'] { --background:oklch(.99 .006 100); --foreground:oklch(.2 .018 180); --secondary:oklch(.92 .075 105); --accent:oklch(.88 .16 110); --radius:0px; --shop-heading:'Arial Black',Arial,sans-serif; --shop-body:'Segoe UI',sans-serif; --hero-ink:oklch(.99 .005 100); --hero-paper:oklch(.2 .018 180); --hero-shade:linear-gradient(270deg,color-mix(in oklab,var(--hero-paper) 90%,transparent),color-mix(in oklab,var(--hero-paper) 70%,transparent) 35%,transparent 90%); }
+.shop-signature[data-shop='fietsfix'] .shop-hero-copy { text-align:end; }
+.shop-signature[data-shop='fietsfix'] .shop-hero-copy :is(h1,p) { margin-inline-start:auto; }
+.shop-signature[data-shop='fietsfix'] h1 { text-transform:uppercase; }
+.shop-signature[data-shop='zeepzolder'] { --background:oklch(.985 .012 210); --foreground:oklch(.28 .035 215); --secondary:oklch(.94 .025 210); --accent:oklch(.9 .035 350); --shop-heading:'Times New Roman',serif; --shop-body:'Trebuchet MS',sans-serif; --hero-shade:linear-gradient(0deg,color-mix(in oklab,var(--hero-paper) 99%,transparent),color-mix(in oklab,var(--hero-paper) 88%,transparent) 25%,transparent 90%); }
+.shop-signature[data-shop='zeepzolder'] .shop-signature-hero { align-items:flex-end; }
+.shop-signature[data-shop='zeepzolder'] .shop-hero-copy { text-align:center; }
+.shop-signature[data-shop='zeepzolder'] .shop-hero-copy :is(h1,p) { margin-inline:auto; }
+.shop-signature[data-shop='zeepzolder'] h1 { font-weight:400; font-style:italic; }
+.shop-signature[data-shop='boekenbaai'] { --background:oklch(.992 .004 70); --foreground:oklch(.27 .04 20); --secondary:oklch(.945 .025 20); --accent:oklch(.86 .05 200); --radius:2px; --shop-heading:Georgia,serif; --shop-body:'Segoe UI',sans-serif; }
+.shop-signature[data-shop='boekenbaai'] .shop-assortment h2 { font-style:italic; }
+.shop-signature[data-shop='boekenbaai'] header { border-bottom:2px solid var(--primary); }
+.shop-signature[data-shop='sportsprong'] { --background:oklch(.21 .01 150); --foreground:oklch(.98 .005 90); --card:oklch(.26 .01 150); --card-foreground:var(--foreground); --secondary:oklch(.3 .02 150); --secondary-foreground:var(--foreground); --muted-foreground:oklch(.78 .01 150); --border:oklch(.4 .01 150); --input:var(--border); --accent:oklch(.87 .18 110); --shop-heading:Impact,'Arial Narrow',sans-serif; --shop-body:Tahoma,sans-serif; --radius:0px; --hero-ink:var(--foreground); --hero-paper:var(--background); --hero-shade:linear-gradient(0deg,color-mix(in oklab,var(--hero-paper) 90%,transparent),color-mix(in oklab,var(--hero-paper) 10%,transparent)); }
+.shop-signature[data-shop='sportsprong'] .shop-signature-hero { align-items:flex-end; }
+.shop-signature[data-shop='sportsprong'] h1 { text-transform:uppercase; font-weight:400; }
+.shop-signature[data-shop='sportsprong'] .shop-assortment { border-top:5px solid var(--accent); }
+@media(min-width:1024px) {
+  .shop-signature[data-shop='weekvonkje'] .shop-product-grid,.shop-signature[data-shop='zeepzolder'] .shop-product-grid,.shop-signature[data-shop='boekenbaai'] .shop-product-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .shop-signature[data-shop='fietsfix'] .shop-product-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .shop-signature[data-shop='kastkompas'] .shop-product-grid { gap:3rem 2rem; }
+  .shop-signature[data-shop='kleinkunst'] .shop-product-grid { gap:2rem; }
+}
+@media(max-width:639px) {
+  .shop-signature .shop-signature-hero { min-height:390px; }
+  .shop-signature .shop-cover { object-position:center; }
+  .shop-signature .shop-cover-shade { background:linear-gradient(0deg,color-mix(in oklab,var(--hero-paper) 98%,transparent),color-mix(in oklab,var(--hero-paper) 86%,transparent) 48%,transparent); }
+  .shop-signature .shop-signature-hero { align-items:flex-end; }
+  .shop-signature .shop-hero-copy { padding-block:2rem; }
+  .shop-signature .shop-hero-copy h1 { font-size:2.5rem; }
+  .shop-signature .shop-hero-copy p { font-size:.95rem; }
+  .shop-signature .shop-hero-copy { text-align:start; }
+  .shop-signature .shop-product-grid { column-gap:.75rem; }
+  #bibliotheek button,#bibliotheek a[data-slot='button'] { height:auto; min-height:2.25rem; white-space:normal; text-align:center; }
+}
+[dir='rtl'] .shop-signature :is(h1,h2,h3) { font-family:'Vazirmatn',sans-serif; }
+.dark .shop-signature:not([data-shop='sportsprong']) { --background:oklch(.2 .015 180); --foreground:oklch(.98 .005 90); --card:oklch(.25 .015 180); --card-foreground:var(--foreground); --secondary:oklch(.3 .02 180); --secondary-foreground:var(--foreground); --muted-foreground:oklch(.78 .01 180); --border:oklch(.4 .015 180); --input:var(--border); }

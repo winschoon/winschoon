@@ -18,11 +18,13 @@ import { ownerShopQuery } from '@/lib/owner-queries';
 import { useLang } from '@/lib/i18n';
 import { CjAutopilot } from '@/components/dashboard/CjAutopilot';
 import { cjShopQuery } from '@/lib/cj-queries';
+import { qualityQuery } from '@/lib/quality-queries';
+import { resultsQuery } from '@/lib/growth-queries';
 
 export const Route = createFileRoute('/_authenticated/beheer/$shopId')({
   validateSearch: (s: Record<string, unknown>) => ({ tab: typeof s['tab'] === 'string' ? s['tab'] : 'products' }),
   loaderDeps: ({search}) => ({tab:search.tab}),
-  loader: async ({ context, params, deps }) => { const shop = await context.queryClient.ensureQueryData(ownerShopQuery(params.shopId)); if(deps.tab==='cj') await context.queryClient.ensureQueryData(cjShopQuery(params.shopId)); return shop; },
+  loader: async ({ context, params, deps }) => { const shop = await context.queryClient.ensureQueryData(ownerShopQuery(params.shopId)); if(deps.tab==='cj') await context.queryClient.ensureQueryData(cjShopQuery(params.shopId)); if(deps.tab==='results') await Promise.all([context.queryClient.ensureQueryData(qualityQuery(params.shopId)),context.queryClient.ensureQueryData(resultsQuery(params.shopId))]); return shop; },
   head: () => ({ meta: [{ title: 'Winkel beheren - WINSCHOON' }, { name: 'description', content: 'Beheer je producten, bestellingen, pagina’s en instellingen.' }, { property: 'og:title', content: 'Winkel beheren - WINSCHOON' }, { property: 'og:description', content: 'Je Winschoon-winkel beheren.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' }] }),
   errorComponent: () => <div className="p-10 text-center"><h1 className="text-2xl font-bold">Geen toegang tot deze winkel</h1><Link to="/dashboard" className="mt-4 inline-block text-primary">Mijn winkels</Link></div>,
   notFoundComponent: () => <p className="p-10 text-center">Winkel niet gevonden.</p>,

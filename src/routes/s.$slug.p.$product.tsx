@@ -1,4 +1,5 @@
 import { shopHead } from "@/lib/shop-identity";
+import { productSchema } from "@/lib/product-schema";
 import { trackShop } from "@/components/shop/ShopTracker";
 import { useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
@@ -35,6 +36,7 @@ export const Route = createFileRoute("/s/$slug/p/$product")({
     const identity=shopHead(loaderData.shop,p.name,`/p/${p.slug}`,desc);
     return {
       ...identity,
+      scripts: [...identity.scripts, { type: "application/ld+json", children: JSON.stringify(productSchema(loaderData.shop,p)) }],
       meta: [
         ...identity.meta,
         { name: "description", content: desc },

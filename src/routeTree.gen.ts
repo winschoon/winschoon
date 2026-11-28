@@ -37,6 +37,7 @@ import { Route as SSlugRobotsDottxtRouteImport } from './routes/s.$slug_.robots[
 import { Route as SSlugSitemapDotxmlRouteImport } from './routes/s.$slug_.sitemap[.]xml'
 import { Route as ApiPublicJobsCjAutopilotRouteImport } from './routes/api/public/jobs/cj-autopilot'
 import { Route as ApiPublicJobsDailyPostsRouteImport } from './routes/api/public/jobs/daily-posts'
+import { Route as ApiPublicJobsShopQualityRouteImport } from './routes/api/public/jobs/shop-quality'
 import { Route as ApiPublicLibraryImageIdRouteImport } from './routes/api/public/library-image/$id'
 import { Route as SSlugBibliotheekHandleRouteImport } from './routes/s.$slug.bibliotheek.$handle'
 import { Route as SSlugPProductRouteImport } from './routes/s.$slug.p.$product'
@@ -185,6 +186,12 @@ const ApiPublicJobsDailyPostsRoute = ApiPublicJobsDailyPostsRouteImport.update({
   path: '/api/public/jobs/daily-posts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicJobsShopQualityRoute =
+  ApiPublicJobsShopQualityRouteImport.update({
+    id: '/api/public/jobs/shop-quality',
+    path: '/api/public/jobs/shop-quality',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicLibraryImageIdRoute = ApiPublicLibraryImageIdRouteImport.update({
   id: '/api/public/library-image/$id',
   path: '/api/public/library-image/$id',
@@ -246,6 +253,7 @@ export interface FileRoutesByFullPath {
   '/s/$slug/': typeof SSlugIndexRoute
   '/api/public/jobs/cj-autopilot': typeof ApiPublicJobsCjAutopilotRoute
   '/api/public/jobs/daily-posts': typeof ApiPublicJobsDailyPostsRoute
+  '/api/public/jobs/shop-quality': typeof ApiPublicJobsShopQualityRoute
   '/api/public/library-image/$id': typeof ApiPublicLibraryImageIdRoute
   '/s/$slug/bibliotheek/$handle': typeof SSlugBibliotheekHandleRouteWithChildren
   '/s/$slug/p/$product': typeof SSlugPProductRoute
@@ -280,6 +288,7 @@ export interface FileRoutesByTo {
   '/s/$slug': typeof SSlugIndexRoute
   '/api/public/jobs/cj-autopilot': typeof ApiPublicJobsCjAutopilotRoute
   '/api/public/jobs/daily-posts': typeof ApiPublicJobsDailyPostsRoute
+  '/api/public/jobs/shop-quality': typeof ApiPublicJobsShopQualityRoute
   '/api/public/library-image/$id': typeof ApiPublicLibraryImageIdRoute
   '/s/$slug/p/$product': typeof SSlugPProductRoute
   '/s/$slug/pagina/$page': typeof SSlugPaginaPageRoute
@@ -316,6 +325,7 @@ export interface FileRoutesById {
   '/s/$slug/': typeof SSlugIndexRoute
   '/api/public/jobs/cj-autopilot': typeof ApiPublicJobsCjAutopilotRoute
   '/api/public/jobs/daily-posts': typeof ApiPublicJobsDailyPostsRoute
+  '/api/public/jobs/shop-quality': typeof ApiPublicJobsShopQualityRoute
   '/api/public/library-image/$id': typeof ApiPublicLibraryImageIdRoute
   '/s/$slug/bibliotheek/$handle': typeof SSlugBibliotheekHandleRouteWithChildren
   '/s/$slug/p/$product': typeof SSlugPProductRoute
@@ -353,6 +363,7 @@ export interface FileRouteTypes {
     | '/s/$slug/'
     | '/api/public/jobs/cj-autopilot'
     | '/api/public/jobs/daily-posts'
+    | '/api/public/jobs/shop-quality'
     | '/api/public/library-image/$id'
     | '/s/$slug/bibliotheek/$handle'
     | '/s/$slug/p/$product'
@@ -387,6 +398,7 @@ export interface FileRouteTypes {
     | '/s/$slug'
     | '/api/public/jobs/cj-autopilot'
     | '/api/public/jobs/daily-posts'
+    | '/api/public/jobs/shop-quality'
     | '/api/public/library-image/$id'
     | '/s/$slug/p/$product'
     | '/s/$slug/pagina/$page'
@@ -422,6 +434,7 @@ export interface FileRouteTypes {
     | '/s/$slug/'
     | '/api/public/jobs/cj-autopilot'
     | '/api/public/jobs/daily-posts'
+    | '/api/public/jobs/shop-quality'
     | '/api/public/library-image/$id'
     | '/s/$slug/bibliotheek/$handle'
     | '/s/$slug/p/$product'
@@ -452,6 +465,7 @@ export interface RootRouteChildren {
   SSlugSitemapDotxmlRoute: typeof SSlugSitemapDotxmlRoute
   ApiPublicJobsCjAutopilotRoute: typeof ApiPublicJobsCjAutopilotRoute
   ApiPublicJobsDailyPostsRoute: typeof ApiPublicJobsDailyPostsRoute
+  ApiPublicJobsShopQualityRoute: typeof ApiPublicJobsShopQualityRoute
   ApiPublicLibraryImageIdRoute: typeof ApiPublicLibraryImageIdRoute
 }
 
@@ -653,6 +667,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJobsDailyPostsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/shop-quality': {
+      id: '/api/public/jobs/shop-quality'
+      path: '/api/public/jobs/shop-quality'
+      fullPath: '/api/public/jobs/shop-quality'
+      preLoaderRoute: typeof ApiPublicJobsShopQualityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/library-image/$id': {
       id: '/api/public/library-image/$id'
       path: '/api/public/library-image/$id'
@@ -773,6 +794,7 @@ const rootRouteChildren: RootRouteChildren = {
   SSlugSitemapDotxmlRoute: SSlugSitemapDotxmlRoute,
   ApiPublicJobsCjAutopilotRoute: ApiPublicJobsCjAutopilotRoute,
   ApiPublicJobsDailyPostsRoute: ApiPublicJobsDailyPostsRoute,
+  ApiPublicJobsShopQualityRoute: ApiPublicJobsShopQualityRoute,
   ApiPublicLibraryImageIdRoute: ApiPublicLibraryImageIdRoute,
 }
 export const routeTree = rootRouteImport

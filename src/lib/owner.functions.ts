@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { slugify } from "./format";
+import { isPlatformOwner } from "./quality";
 import type { Database } from "@/integrations/supabase/types";
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
@@ -329,7 +330,8 @@ export const adminOverview = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const sb = context.supabase;
     const { data: isAdmin } = await sb.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-    if (!isAdmin) return { isAdmin: false as const };
+    const { data: { user } } = await sb.auth.getUser();
+    if (!isPlatformOwner(user?.email,isAdmin===true,!!user?.email_confirmed_at)) return { isAdmin: false as const };
     const [shops, products, orders, support] = await Promise.all([
       sb.from("shops").select("id, slug, name, published, is_demo, created_at, owner_id").order("created_at", { ascending: false }).limit(500),
       sb.from("products").select("id", { count: "exact", head: true }),

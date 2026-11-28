@@ -50,6 +50,11 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      if (new URL(request.url).pathname === '/api/public/jobs/shop-quality' && request.method === 'POST' && ctx && typeof ctx === 'object' && 'waitUntil' in ctx && typeof ctx.waitUntil === 'function') {
+        const { qualityCronResponse } = await import('./lib/quality-cron.server');
+        const waitUntil = ctx.waitUntil;
+        return qualityCronResponse(request, promise => waitUntil.call(ctx, promise));
+      }
       if (new URL(request.url).pathname === '/api/public/jobs/cj-autopilot' && request.method === 'POST' && ctx && typeof ctx === 'object' && 'waitUntil' in ctx && typeof ctx.waitUntil === 'function') {
         const { cjCronResponse } = await import('./lib/cj-cron.server');
         const waitUntil = ctx.waitUntil;

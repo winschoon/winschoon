@@ -47,3 +47,7 @@ use the editor.
 - CJ cron checks authenticate and validate before returning acceptance; use the hosting execution context for bounded background work so scheduler HTTP timeouts do not cancel supplier calls.
 - Physical publication requires server-verified exact CJ IDs and a passed quality check; product edits invalidate approval, and legacy demo listings remain sourcing drafts.
 - Completed CJ days create one durable social pair for the best approved new product; browser rendering supplies private photo/video files, while server jobs prepare captions and scheduling without pretending an offline browser rendered media.
+- Shop signature styles use scoped CSS tokens and existing editable collection assets; niche-specific typography/layout stays independent of the four base theme choices.
+- Cookie-free page_views are copied from validated view activity; owner/platform metrics use authenticated SQL aggregates and Amsterdam calendar windows, never public raw analytics.
+- Daily quality callbacks are authenticated per-shop managed jobs with durable day claims and bounded four-way health checks (home, search, sitemap, robots, up to ten products and ten pages); PageSpeed quota/errors never count as shop failures or fabricated scores.
+- Reading discovery uses published schoonwin.nl sitemap URLs and a unique match against the actual page title; it fills empty language links only, preserving manual edits and refusing ambiguous book matches.
