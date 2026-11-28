@@ -1,18 +1,13 @@
+import {shopAccess} from './shop-access';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { publicClient } from './public.server';
 import { cleanCode, isGaId } from './growth';
-import type { Database, Json } from '@/integrations/supabase/types';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Json } from '@/integrations/supabase/types';
 const shopId = z.string().uuid();
-async function assertOwner(sb: SupabaseClient<Database>, userId: string, id: string) {
-  const { data: shop } = await sb.from('shops').select('id,owner_id').eq('id', id).maybeSingle();
-  const { data: admin } = await sb.rpc('has_role', { _user_id: userId, _role: 'admin' });
-  if (!shop || (shop.owner_id !== userId && !admin)) throw new Error('Geen toegang');
-}
 export const getGrowth = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).inputValidator(d => z.object({ shopId }).parse(d)).handler(async ({ context, data }) => {
-  const sb = context.supabase; await assertOwner(sb, context.userId, data.shopId);
+  const sb = context.supabase; await shopAccess(sb,data.shopId,'read');
   const [apps, mine, codes, subs, reviews, posts] = await Promise.all([
     sb.from('apps').select('*').order('sort'),
     sb.from('shop_apps').select('*').eq('shop_id', data.shopId),
@@ -28,7 +23,7 @@ export const getGrowth = createServerFn({ method: 'GET' }).middleware([requireSu
 });
 const settings = z.record(z.string().max(40), z.union([z.string().max(200), z.boolean()]));
 export const setShopApp = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(d => z.object({ shopId, key: z.string().max(40), enabled: z.boolean(), settings: settings.optional() }).parse(d)).handler(async ({ context, data }) => {
-  const sb = context.supabase; await assertOwner(sb, context.userId, data.shopId);
+  const sb = context.supabase; await shopAccess(sb,data.shopId,'owner');
   const { data: app } = await sb.from('apps').select('needs_setup').eq('key', data.key).maybeSingle();
   if (!app) throw new Error('Onbekende app');
   if (app.needs_setup && data.enabled) throw new Error('Deze app heeft eerst een koppeling nodig.');
@@ -38,23 +33,24 @@ export const setShopApp = createServerFn({ method: 'POST' }).middleware([require
   return { ok: true };
 });
 export const saveDiscount = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(d => z.object({ shopId, code: z.string().max(40), percent: z.number().int().min(1).max(90) }).parse(d)).handler(async ({ context, data }) => {
+  await shopAccess(context.supabase,data.shopId,'edit');
   const code = cleanCode(data.code); if (code.length < 3) throw new Error('Code moet minstens 3 tekens hebben');
   const { error } = await context.supabase.from('discount_codes').insert({ shop_id: data.shopId, code, percent: data.percent });
   if (error) throw new Error(error.code === '23505' ? 'Deze code bestaat al' : 'Opslaan mislukt');
   return { ok: true };
 });
-export const toggleDiscount = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(d => z.object({ id: z.string().uuid(), active: z.boolean() }).parse(d)).handler(async ({ context, data }) => { await context.supabase.from('discount_codes').update({ active: data.active }).eq('id', data.id); return { ok: true }; });
-export const moderateReview = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(d => z.object({ id: z.string().uuid(), approved: z.boolean().nullable() }).parse(d)).handler(async ({ context, data }) => {
+export const toggleDiscount = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(d => z.object({ id: z.string().uuid(), active: z.boolean() }).parse(d)).handler(async ({ context, data }) => { const {data:record}=await context.supabase.from('discount_codes').select('shop_id').eq('id',data.id).maybeSingle();if(!record)throw new Error('Geen toegang');await shopAccess(context.supabase,record.shop_id,'edit'); await context.supabase.from('discount_codes').update({ active: data.active }).eq('id', data.id); return { ok: true }; });
+export const moderateReview = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(d => z.object({ id: z.string().uuid(), approved: z.boolean().nullable() }).parse(d)).handler(async ({ context, data }) => { const {data:record}=await context.supabase.from('reviews').select('shop_id').eq('id',data.id).maybeSingle();if(!record)throw new Error('Geen toegang');await shopAccess(context.supabase,record.shop_id,'edit');
   const r = data.approved === null ? await context.supabase.from('reviews').delete().eq('id', data.id) : await context.supabase.from('reviews').update({ approved: data.approved }).eq('id', data.id);
   if (r.error) throw new Error('Opslaan mislukt'); return { ok: true };
 });
 export const makeTodayPost = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(d => z.object({ shopId }).parse(d)).handler(async ({ context, data }): Promise<{ ok: true } | { ok: false; error: string }> => {
-  await assertOwner(context.supabase, context.userId, data.shopId);
+  await shopAccess(context.supabase,data.shopId,'edit');
   const { createDailyPost } = await import('./growth.server');
   try { const r = await createDailyPost(data.shopId, false); return r.skipped ? { ok: false, error: 'Er is vandaag al een post, of je winkel heeft nog geen producten.' } : { ok: true as const }; }
   catch (e) { console.error('Daily post failed', e); return { ok: false as const, error: 'De AI kon nu geen tekst schrijven. Probeer het later opnieuw.' }; }
 });
-export const updatePost = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(d => z.object({ id: z.string().uuid(), caption: z.string().max(2200), hashtags: z.string().max(500), status: z.enum(['concept','goedgekeurd','gepubliceerd']) }).parse(d)).handler(async ({ context, data }) => {
+export const updatePost = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(d => z.object({ id: z.string().uuid(), caption: z.string().max(2200), hashtags: z.string().max(500), status: z.enum(['concept','goedgekeurd','gepubliceerd']) }).parse(d)).handler(async ({ context, data }) => { const {data:record}=await context.supabase.from('social_posts').select('shop_id').eq('id',data.id).maybeSingle();if(!record)throw new Error('Geen toegang');await shopAccess(context.supabase,record.shop_id,'edit');
   const { id, ...patch } = data; const { error } = await context.supabase.from('social_posts').update(patch).eq('id', id); if (error) throw new Error('Opslaan mislukt'); return { ok: true };
 });
 export const getResults = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).inputValidator(d => z.object({ shopId }).parse(d)).handler(async ({ context, data }) => {

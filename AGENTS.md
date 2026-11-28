@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Application rules
-- Keep tenant-owned records behind owner-scoped RLS and verify shop ownership in privileged media handlers; public shop reads are not authorization.
+- Keep tenant-owned records behind shop-role RLS (primary owner or accepted member); every private handler checks the shop role, and public shop reads never authorize management.
 - Store digital download URLs only in the owner-readable product_files table; public product projections must not expose download URLs.
 - Keep server AI calls and media processing in server-only helpers called by authenticated server functions; never ship privileged clients or prompts to browser code.
 - Use a private media bucket with a constrained image-serving route because public buckets are blocked by workspace policy.
@@ -53,3 +53,5 @@ use the editor.
 - Reading discovery uses published schoonwin.nl sitemap URLs and a unique match against the actual page title; it fills empty language links only, preserving manual edits and refusing ambiguous book matches.
 
 - Logo packs store coordinated symbol/name SVG variants and a 512px PNG; authenticated preview-and-approval saves passive SVG only and checks ownership again, keeping header/favicon/social/Google identity in sync.
+
+- Per-shop team roles come from protected shop_team rows: owners manage teams/settings, editors edit content/orders/media, viewers read only; verified-email invitation acceptance and primary-ownership/tenant-assignment guards prevent escalation.

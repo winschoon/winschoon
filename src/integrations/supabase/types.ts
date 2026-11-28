@@ -970,6 +970,50 @@ export type Database = {
           },
         ]
       }
+      shop_team: {
+        Row: {
+          accepted_at: string | null
+          email: string
+          expires_at: string
+          id: string
+          invited_at: string
+          invited_by: string
+          role: string
+          shop_id: string
+          user_id: string | null
+        }
+        Insert: {
+          accepted_at?: string | null
+          email: string
+          expires_at?: string
+          id?: string
+          invited_at?: string
+          invited_by: string
+          role: string
+          shop_id: string
+          user_id?: string | null
+        }
+        Update: {
+          accepted_at?: string | null
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_at?: string
+          invited_by?: string
+          role?: string
+          shop_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_team_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shops: {
         Row: {
           about: string | null
@@ -1223,6 +1267,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_shop_team: { Args: { _invite: string }; Returns: string }
+      can_edit_shop: { Args: { _shop: string }; Returns: boolean }
+      can_view_shop: { Args: { _shop: string }; Returns: boolean }
+      change_shop_team: {
+        Args: { _member: string; _role?: string }
+        Returns: undefined
+      }
       check_discount: {
         Args: { _code: string; _shop: string }
         Returns: number
@@ -1265,6 +1316,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      invite_shop_team: {
+        Args: { _email: string; _role: string; _shop: string }
+        Returns: string
+      }
       is_shop_owner: { Args: { _shop: string }; Returns: boolean }
       is_shop_public: { Args: { _shop: string }; Returns: boolean }
       live_shop_metrics: {
@@ -1294,6 +1349,7 @@ export type Database = {
           shop_slug: string
         }[]
       }
+      shop_access_role: { Args: { _shop: string }; Returns: string }
       shop_quality_metrics: { Args: { _shop?: string }; Returns: Json }
       shop_results: { Args: { _days?: number; _shop: string }; Returns: Json }
     }

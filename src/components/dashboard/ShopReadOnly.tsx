@@ -1,0 +1,7 @@
+import type { ProductRow,OrderRow,PageRow } from '@/lib/owner-types';
+import { formatPrice } from '@/lib/format';
+import { useLang } from '@/lib/i18n';
+export function ShopReadOnly({tab,products,orders,pages}:{tab:string;products:ProductRow[];orders:OrderRow[];pages:PageRow[]}) {
+  const {lang}=useLang();const txt=(nl:string,en:string,ps:string)=>lang==='en'?en:lang==='ps'?ps:nl;
+  return <section className="space-y-4"><h2 className="text-2xl font-bold">{tab==='orders'?txt('Bestellingen','Orders','سپارښتنې'):tab==='pages'?txt('Pagina’s','Pages','پاڼې'):txt('Producten','Products','محصولات')} <span className="text-sm font-normal text-muted-foreground">· {txt('Alleen lezen','Read only','یوازې لوستل')}</span></h2><div className="divide-y divide-border">{tab==='orders'?orders.map(o=><div className="flex flex-wrap justify-between gap-3 py-3" key={o.id}><span>{o.customer_name} · {o.customer_email}</span><span>{o.status} · {formatPrice(o.total_cents)}</span></div>):tab==='pages'?pages.map(p=><article key={p.id} className="py-3"><h3 className="font-bold">{p.title}</h3><p className="mt-2 whitespace-pre-wrap text-sm">{p.body}</p></article>):products.map(p=><div key={p.id} className="flex justify-between gap-3 py-3"><span>{p.name}{!p.active&&<span className="ms-2 text-xs text-muted-foreground">Concept</span>}</span><span className="whitespace-nowrap">{formatPrice(p.price_cents)}</span></div>)}</div></section>;
+}

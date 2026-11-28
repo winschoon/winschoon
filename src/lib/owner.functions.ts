@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { slugify } from "./format";
+import { shopAccess } from "./shop-access";
 import { isPlatformOwner } from "./quality";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -13,12 +14,17 @@ const httpsUrl = z.string().trim().max(1000).refine((v) => v === "" || /^https:\
 export const myShops = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data, error } = await context.supabase
-      .from("shops").select("id, slug, name, slogan, primary_color, logo_svg, logo_url, logo_variants, theme, published")
-      .eq("owner_id", context.userId).order("created_at", { ascending: false });
+    const sb=context.supabase;
+    const {data:members}=await sb.from('shop_team').select('shop_id,role').eq('user_id',context.userId).not('accepted_at','is',null);
+    const sharedIds=(members??[]).map(m=>m.shop_id);
+    const {data:{user}}=await sb.auth.getUser();
+    const {data:invitations}=await sb.from('shop_team').select('id,shop_id,role,expires_at').eq('email',user?.email?.toLowerCase()??'').is('accepted_at',null).gt('expires_at',new Date().toISOString());
+    const { data, error } = await sb
+      .from("shops").select("id, slug, name, slogan, primary_color, logo_svg, logo_url, logo_variants, theme, published, owner_id")
+      .or(`owner_id.eq.${context.userId}${sharedIds.length?`,id.in.(${sharedIds.join(',')})`:''}`).order("created_at", { ascending: false });
     if (error) throw new Error("Kon winkels niet laden");
     const { data: roles } = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId);
-    return { shops: data ?? [], isAdmin: (roles ?? []).some((r) => r.role === "admin") };
+    return { shops: (data ?? []).map(s=>({...s,role:s.owner_id===context.userId?"owner":members?.find(m=>m.shop_id===s.id)?.role??"viewer"})), invitations:invitations??[], isAdmin: isPlatformOwner(user?.email,(roles ?? []).some((r) => r.role === "admin"),!!user?.email_confirmed_at) };
   });
 
 export const checkSlug = createServerFn({ method: "GET" })
@@ -93,8 +99,8 @@ export const getOwnerShop = createServerFn({ method: "GET" })
   .handler(async ({ context, data }) => {
     const sb = context.supabase;
     const { data: shop } = await sb.from("shops").select("*").eq("id", data.shopId).maybeSingle();
-    const { data: admin } = await sb.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
-    if (!shop || (shop.owner_id !== context.userId && !admin)) throw new Error("Geen toegang");
+    const role=await shopAccess(sb,data.shopId);
+    if (!shop) throw new Error("Geen toegang");
     const [products, orders, pages, links, files] = await Promise.all([
       sb.from("products").select("*").eq("shop_id", shop.id).or('supplier.is.null,supplier.neq.Vervangen demo').order("created_at"),
       sb.from("orders").select("*").eq("shop_id", shop.id).order("created_at", { ascending: false }).limit(200),
@@ -103,7 +109,7 @@ export const getOwnerShop = createServerFn({ method: "GET" })
       sb.from("product_files").select("product_id, url").eq("shop_id", shop.id),
     ]);
     return {
-      shop,
+      shop, role,
       products: products.data ?? [],
       orders: orders.data ?? [],
       pages: pages.data ?? [],
@@ -132,6 +138,7 @@ export const updateShop = createServerFn({ method: "POST" })
   )
   .handler(async ({ context, data }) => {
     const { shopId } = data;
+    await shopAccess(context.supabase,shopId,data.published!==undefined||data.features!==undefined||data.contact_email!==undefined?'owner':'edit');
     const patch: Database['public']['Tables']['shops']['Update'] = {
       ...(data.name !== undefined ? { name: data.name } : {}),
       ...(data.slogan !== undefined ? { slogan: data.slogan } : {}),
@@ -172,6 +179,7 @@ export const saveProduct = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const sb = context.supabase;
     const { shopId, id, download_url, ...fields } = data;
+    await shopAccess(sb,shopId,'edit');
     const row = {
       ...fields,
       image_url: fields.image_url || null,
@@ -204,6 +212,9 @@ export const deleteProduct = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ context, data }) => {
+    const {data:record}=await context.supabase.from('products').select('shop_id').eq('id',data.id).maybeSingle();
+    if(!record)throw new Error('Geen toegang');
+    await shopAccess(context.supabase,record.shop_id,'edit');
     await context.supabase.from("products").delete().eq("id", data.id);
     return { ok: true };
   });
@@ -219,6 +230,7 @@ export const importProducts = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { data: existing } = await context.supabase.from("products").select("slug").eq("shop_id", data.shopId);
     const used = new Set((existing ?? []).map((r) => r.slug));
+    await shopAccess(context.supabase,data.shopId,'edit');
     const rows = data.rows.map((r) => {
       const base = slugify(r.name) || "product";
       let s = base; let n = 2;
@@ -235,6 +247,7 @@ export const savePage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ shopId: z.string().uuid(), id: z.string().uuid().optional(), title: z.string().trim().min(1).max(120), slug: z.string().max(80), body: z.string().max(20000) }).parse(d))
   .handler(async ({ context, data }) => {
+    await shopAccess(context.supabase,data.shopId,'edit');
     const slug = slugify(data.slug || data.title) || "pagina";
     const sb = context.supabase;
     const res = data.id
@@ -248,6 +261,9 @@ export const deletePage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ context, data }) => {
+    const {data:record}=await context.supabase.from('pages').select('shop_id').eq('id',data.id).maybeSingle();
+    if(!record)throw new Error('Geen toegang');
+    await shopAccess(context.supabase,record.shop_id,'edit');
     await context.supabase.from("pages").delete().eq("id", data.id);
     return { ok: true };
   });
@@ -256,6 +272,9 @@ export const setOrderStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ id: z.string().uuid(), status: z.enum(["nieuw", "betaald", "verzonden", "geannuleerd"]) }).parse(d))
   .handler(async ({ context, data }) => {
+    const {data:record}=await context.supabase.from('orders').select('shop_id').eq('id',data.id).maybeSingle();
+    if(!record)throw new Error('Geen toegang');
+    await shopAccess(context.supabase,record.shop_id,'edit');
     await context.supabase.from("orders").update({ status: data.status }).eq("id", data.id);
     return { ok: true };
   });
@@ -264,6 +283,7 @@ export const createShortLink = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ shopId: z.string().uuid(), productId: z.string().uuid(), code: z.string().regex(/^[a-zA-Z0-9_-]{3,32}$/).optional() }).parse(d))
   .handler(async ({ context, data }) => {
+    await shopAccess(context.supabase,data.shopId,'edit');
     const code = data.code ?? Math.random().toString(36).slice(2, 8);
     const { error } = await context.supabase.from("short_links").insert({ code, shop_id: data.shopId, product_id: data.productId });
     if (error) return { ok: false as const, error: "Deze code bestaat al" };
@@ -274,6 +294,7 @@ export const deleteShortLink = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ code: z.string().max(40) }).parse(d))
   .handler(async ({ context, data }) => {
+    const {data:record}=await context.supabase.from('short_links').select('shop_id').eq('code',data.code).maybeSingle();if(!record)throw new Error('Geen toegang');await shopAccess(context.supabase,record.shop_id,'edit');
     await context.supabase.from("short_links").delete().eq("code", data.code);
     return { ok: true };
   });
@@ -292,8 +313,8 @@ export const aiImage = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const sb = context.supabase;
     const { data: shop } = await sb.from("shops").select("id, name, niche, primary_color, accent_color, owner_id").eq("id", data.shopId).maybeSingle();
-    const { data: isAdmin } = await sb.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-    if (!shop || (shop.owner_id !== context.userId && !isAdmin)) return { ok: false as const, error: "Geen toegang" };
+    await shopAccess(sb,data.shopId,'edit');
+    if (!shop) return { ok: false as const, error: "Geen toegang" };
     let prompt: string;
     let product: { id: string; name: string; description: string | null } | null = null;
     if (data.target === "product") {
@@ -371,8 +392,8 @@ export const uploadShopImage = createServerFn({ method: 'POST' })
   .handler(async ({ context, data }) => {
     const sb = context.supabase;
     const { data: shop } = await sb.from('shops').select('id, owner_id').eq('id', data.shopId).maybeSingle();
-    const { data: admin } = await sb.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
-    if (!shop || (shop.owner_id !== context.userId && !admin)) throw new Error('Forbidden');
+    await shopAccess(sb,data.shopId,'edit');
+    if (!shop) throw new Error('Forbidden');
     if (data.target === 'product') {
       const { data: p } = await sb.from('products').select('id').eq('id', data.productId ?? '').eq('shop_id', shop.id).maybeSingle();
       if (!p) throw new Error('Invalid product');

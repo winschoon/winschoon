@@ -1,3 +1,4 @@
+import {shopAccess} from './shop-access';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
@@ -6,8 +7,8 @@ import { svgDataUri } from './format';
 
 export const previewLogo = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(d=>z.object({shopId:z.string().uuid(),instruction:z.string().trim().min(3).max(500)}).parse(d)).handler(async({context,data})=>{
   const {data:shop}=await context.supabase.from('shops').select('id,owner_id,name,niche,primary_color,accent_color,logo_variants').eq('id',data.shopId).maybeSingle();
-  const {data:admin}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});
-  if(!shop||(shop.owner_id!==context.userId&&!admin)) throw new Error('Geen toegang');
+  await shopAccess(context.supabase,data.shopId,'edit');
+  if(!shop) throw new Error('Geen toegang');
   const {generateLogo}=await import('./logo.server');
   let current: unknown = shop.logo_variants;
   // Supply actual current vector artwork, not merely asset URLs, when refining.
@@ -25,8 +26,8 @@ export const previewLogo = createServerFn({method:'POST'}).middleware([requireSu
 export const saveLogo = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(d=>z.object({shopId:z.string().uuid(),vectors:vectorPackSchema,png:z.string().max(3_000_000)}).parse(d)).handler(async({context,data})=>{
   const sb=context.supabase;
   const {data:shop}=await sb.from('shops').select('id,owner_id').eq('id',data.shopId).maybeSingle();
-  const {data:admin}=await sb.rpc('has_role',{_user_id:context.userId,_role:'admin'});
-  if(!shop||(shop.owner_id!==context.userId&&!admin)) throw new Error('Geen toegang');
+  await shopAccess(sb,data.shopId,'edit');
+  if(!shop) throw new Error('Geen toegang');
   const vectors={markLight:safeLogoSvg(data.vectors.markLight),markDark:safeLogoSvg(data.vectors.markDark),lockupLight:safeLogoSvg(data.vectors.lockupLight),lockupDark:safeLogoSvg(data.vectors.lockupDark)};
   const bytes=Uint8Array.from(atob(data.png),c=>c.charCodeAt(0));
   const pngHeader=[137,80,78,71,13,10,26,10];
