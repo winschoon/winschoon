@@ -11,3 +11,13 @@
 - [ ] Custom shop domains — hostname/canonical support prepared; DNS/domain attachment and activation still required
 - [ ] 08:00 Amsterdam daily summary email and AI tips — blocked by missing verified sender domain; no scheduled email is enabled
 - [ ] Remaining secondary copy translation and email recovery delivery — primary UI works in three languages; full email-link flow needs mailbox confirmation
+
+## Shared library round
+- [ ] Shared catalogue, all-page sync now and repeatable administrator action
+- [ ] Automatic library in every shop, 50% pricing, reading pages and network results
+- [ ] Related cross-shop products on product pages
+- [ ] Seven distinctive demo shop names and fitting products
+- [ ] Owner-only inline shop editor including images, menu, banner, copy and products
+- [ ] One-click wizard legal/payment/help pages and verification field
+- [ ] AI digital product maker, printable PDF and shop product creation
+- [ ] Full library reading content — requires source documents beyond public product descriptions

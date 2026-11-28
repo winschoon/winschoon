@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      library_products: {
+        Row: {
+          description: string
+          handle: string
+          id: string
+          image: string | null
+          language: string
+          original_price: number
+          product_type: string
+          reading_content: string
+          source_id: string
+          synced_at: string
+          title: string
+        }
+        Insert: {
+          description?: string
+          handle: string
+          id?: string
+          image?: string | null
+          language?: string
+          original_price?: number
+          product_type: string
+          reading_content?: string
+          source_id: string
+          synced_at?: string
+          title: string
+        }
+        Update: {
+          description?: string
+          handle?: string
+          id?: string
+          image?: string | null
+          language?: string
+          original_price?: number
+          product_type?: string
+          reading_content?: string
+          source_id?: string
+          synced_at?: string
+          title?: string
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
           address: string | null
@@ -136,6 +178,7 @@ export type Database = {
           category: string | null
           created_at: string
           description: string | null
+          digital_format: string
           download_url: string | null
           id: string
           image_url: string | null
@@ -143,6 +186,7 @@ export type Database = {
           is_digital: boolean
           name: string
           price_cents: number
+          reading_content: string
           shop_id: string
           slug: string
           supplier: string | null
@@ -153,6 +197,7 @@ export type Database = {
           category?: string | null
           created_at?: string
           description?: string | null
+          digital_format?: string
           download_url?: string | null
           id?: string
           image_url?: string | null
@@ -160,6 +205,7 @@ export type Database = {
           is_digital?: boolean
           name: string
           price_cents?: number
+          reading_content?: string
           shop_id: string
           slug: string
           supplier?: string | null
@@ -170,6 +216,7 @@ export type Database = {
           category?: string | null
           created_at?: string
           description?: string | null
+          digital_format?: string
           download_url?: string | null
           id?: string
           image_url?: string | null
@@ -177,6 +224,7 @@ export type Database = {
           is_digital?: boolean
           name?: string
           price_cents?: number
+          reading_content?: string
           shop_id?: string
           slug?: string
           supplier?: string | null
@@ -251,6 +299,7 @@ export type Database = {
         Row: {
           about: string | null
           accent_color: string
+          banner_url: string | null
           contact_email: string | null
           created_at: string
           features: Json
@@ -276,6 +325,7 @@ export type Database = {
         Insert: {
           about?: string | null
           accent_color?: string
+          banner_url?: string | null
           contact_email?: string | null
           created_at?: string
           features?: Json
@@ -301,6 +351,7 @@ export type Database = {
         Update: {
           about?: string | null
           accent_color?: string
+          banner_url?: string | null
           contact_email?: string | null
           created_at?: string
           features?: Json

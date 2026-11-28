@@ -29,6 +29,20 @@
       "when": 1795836384712,
       "tag": "0003_shop_identity_live_metrics",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795837566014,
+      "tag": "0004_shared_library_and_digital_content",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795837691696,
+      "tag": "0005_inline_banner_and_digital_format",
+      "breakpoints": true
     }
   ]
 }

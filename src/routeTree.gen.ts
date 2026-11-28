@@ -33,8 +33,12 @@ import { Route as SSlugFaviconDotsvgRouteImport } from './routes/s.$slug_.favico
 import { Route as SSlugMerchantDotxmlRouteImport } from './routes/s.$slug_.merchant[.]xml'
 import { Route as SSlugRobotsDottxtRouteImport } from './routes/s.$slug_.robots[.]txt'
 import { Route as SSlugSitemapDotxmlRouteImport } from './routes/s.$slug_.sitemap[.]xml'
+import { Route as ApiPublicLibraryImageIdRouteImport } from './routes/api/public/library-image/$id'
+import { Route as SSlugBibliotheekHandleRouteImport } from './routes/s.$slug.bibliotheek.$handle'
 import { Route as SSlugPProductRouteImport } from './routes/s.$slug.p.$product'
 import { Route as SSlugPaginaPageRouteImport } from './routes/s.$slug.pagina.$page'
+import { Route as SSlugBibliotheekHandleIndexRouteImport } from './routes/s.$slug.bibliotheek.$handle.index'
+import { Route as SSlugBibliotheekHandleLezenRouteImport } from './routes/s.$slug.bibliotheek.$handle.lezen'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -156,6 +160,16 @@ const SSlugSitemapDotxmlRoute = SSlugSitemapDotxmlRouteImport.update({
   path: '/s/$slug/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicLibraryImageIdRoute = ApiPublicLibraryImageIdRouteImport.update({
+  id: '/api/public/library-image/$id',
+  path: '/api/public/library-image/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SSlugBibliotheekHandleRoute = SSlugBibliotheekHandleRouteImport.update({
+  id: '/bibliotheek/$handle',
+  path: '/bibliotheek/$handle',
+  getParentRoute: () => SSlugRoute,
+} as any)
 const SSlugPProductRoute = SSlugPProductRouteImport.update({
   id: '/p/$product',
   path: '/p/$product',
@@ -166,6 +180,18 @@ const SSlugPaginaPageRoute = SSlugPaginaPageRouteImport.update({
   path: '/pagina/$page',
   getParentRoute: () => SSlugRoute,
 } as any)
+const SSlugBibliotheekHandleIndexRoute =
+  SSlugBibliotheekHandleIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => SSlugBibliotheekHandleRoute,
+  } as any)
+const SSlugBibliotheekHandleLezenRoute =
+  SSlugBibliotheekHandleLezenRouteImport.update({
+    id: '/lezen',
+    path: '/lezen',
+    getParentRoute: () => SSlugBibliotheekHandleRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -191,8 +217,12 @@ export interface FileRoutesByFullPath {
   '/s/$slug/robots.txt': typeof SSlugRobotsDottxtRoute
   '/s/$slug/sitemap.xml': typeof SSlugSitemapDotxmlRoute
   '/s/$slug/': typeof SSlugIndexRoute
+  '/api/public/library-image/$id': typeof ApiPublicLibraryImageIdRoute
+  '/s/$slug/bibliotheek/$handle': typeof SSlugBibliotheekHandleRouteWithChildren
   '/s/$slug/p/$product': typeof SSlugPProductRoute
   '/s/$slug/pagina/$page': typeof SSlugPaginaPageRoute
+  '/s/$slug/bibliotheek/$handle/lezen': typeof SSlugBibliotheekHandleLezenRoute
+  '/s/$slug/bibliotheek/$handle/': typeof SSlugBibliotheekHandleIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -217,8 +247,11 @@ export interface FileRoutesByTo {
   '/s/$slug/robots.txt': typeof SSlugRobotsDottxtRoute
   '/s/$slug/sitemap.xml': typeof SSlugSitemapDotxmlRoute
   '/s/$slug': typeof SSlugIndexRoute
+  '/api/public/library-image/$id': typeof ApiPublicLibraryImageIdRoute
   '/s/$slug/p/$product': typeof SSlugPProductRoute
   '/s/$slug/pagina/$page': typeof SSlugPaginaPageRoute
+  '/s/$slug/bibliotheek/$handle/lezen': typeof SSlugBibliotheekHandleLezenRoute
+  '/s/$slug/bibliotheek/$handle': typeof SSlugBibliotheekHandleIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -246,8 +279,12 @@ export interface FileRoutesById {
   '/s/$slug_/robots.txt': typeof SSlugRobotsDottxtRoute
   '/s/$slug_/sitemap.xml': typeof SSlugSitemapDotxmlRoute
   '/s/$slug/': typeof SSlugIndexRoute
+  '/api/public/library-image/$id': typeof ApiPublicLibraryImageIdRoute
+  '/s/$slug/bibliotheek/$handle': typeof SSlugBibliotheekHandleRouteWithChildren
   '/s/$slug/p/$product': typeof SSlugPProductRoute
   '/s/$slug/pagina/$page': typeof SSlugPaginaPageRoute
+  '/s/$slug/bibliotheek/$handle/lezen': typeof SSlugBibliotheekHandleLezenRoute
+  '/s/$slug/bibliotheek/$handle/': typeof SSlugBibliotheekHandleIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -275,8 +312,12 @@ export interface FileRouteTypes {
     | '/s/$slug/robots.txt'
     | '/s/$slug/sitemap.xml'
     | '/s/$slug/'
+    | '/api/public/library-image/$id'
+    | '/s/$slug/bibliotheek/$handle'
     | '/s/$slug/p/$product'
     | '/s/$slug/pagina/$page'
+    | '/s/$slug/bibliotheek/$handle/lezen'
+    | '/s/$slug/bibliotheek/$handle/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -301,8 +342,11 @@ export interface FileRouteTypes {
     | '/s/$slug/robots.txt'
     | '/s/$slug/sitemap.xml'
     | '/s/$slug'
+    | '/api/public/library-image/$id'
     | '/s/$slug/p/$product'
     | '/s/$slug/pagina/$page'
+    | '/s/$slug/bibliotheek/$handle/lezen'
+    | '/s/$slug/bibliotheek/$handle'
   id:
     | '__root__'
     | '/'
@@ -329,8 +373,12 @@ export interface FileRouteTypes {
     | '/s/$slug_/robots.txt'
     | '/s/$slug_/sitemap.xml'
     | '/s/$slug/'
+    | '/api/public/library-image/$id'
+    | '/s/$slug/bibliotheek/$handle'
     | '/s/$slug/p/$product'
     | '/s/$slug/pagina/$page'
+    | '/s/$slug/bibliotheek/$handle/lezen'
+    | '/s/$slug/bibliotheek/$handle/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -351,6 +399,7 @@ export interface RootRouteChildren {
   SSlugMerchantDotxmlRoute: typeof SSlugMerchantDotxmlRoute
   SSlugRobotsDottxtRoute: typeof SSlugRobotsDottxtRoute
   SSlugSitemapDotxmlRoute: typeof SSlugSitemapDotxmlRoute
+  ApiPublicLibraryImageIdRoute: typeof ApiPublicLibraryImageIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -523,6 +572,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SSlugSitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/library-image/$id': {
+      id: '/api/public/library-image/$id'
+      path: '/api/public/library-image/$id'
+      fullPath: '/api/public/library-image/$id'
+      preLoaderRoute: typeof ApiPublicLibraryImageIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/s/$slug/bibliotheek/$handle': {
+      id: '/s/$slug/bibliotheek/$handle'
+      path: '/bibliotheek/$handle'
+      fullPath: '/s/$slug/bibliotheek/$handle'
+      preLoaderRoute: typeof SSlugBibliotheekHandleRouteImport
+      parentRoute: typeof SSlugRoute
+    }
     '/s/$slug/p/$product': {
       id: '/s/$slug/p/$product'
       path: '/p/$product'
@@ -536,6 +599,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/s/$slug/pagina/$page'
       preLoaderRoute: typeof SSlugPaginaPageRouteImport
       parentRoute: typeof SSlugRoute
+    }
+    '/s/$slug/bibliotheek/$handle/': {
+      id: '/s/$slug/bibliotheek/$handle/'
+      path: '/'
+      fullPath: '/s/$slug/bibliotheek/$handle/'
+      preLoaderRoute: typeof SSlugBibliotheekHandleIndexRouteImport
+      parentRoute: typeof SSlugBibliotheekHandleRoute
+    }
+    '/s/$slug/bibliotheek/$handle/lezen': {
+      id: '/s/$slug/bibliotheek/$handle/lezen'
+      path: '/lezen'
+      fullPath: '/s/$slug/bibliotheek/$handle/lezen'
+      preLoaderRoute: typeof SSlugBibliotheekHandleLezenRouteImport
+      parentRoute: typeof SSlugBibliotheekHandleRoute
     }
   }
 }
@@ -559,9 +636,26 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface SSlugBibliotheekHandleRouteChildren {
+  SSlugBibliotheekHandleLezenRoute: typeof SSlugBibliotheekHandleLezenRoute
+  SSlugBibliotheekHandleIndexRoute: typeof SSlugBibliotheekHandleIndexRoute
+}
+
+const SSlugBibliotheekHandleRouteChildren: SSlugBibliotheekHandleRouteChildren =
+  {
+    SSlugBibliotheekHandleLezenRoute: SSlugBibliotheekHandleLezenRoute,
+    SSlugBibliotheekHandleIndexRoute: SSlugBibliotheekHandleIndexRoute,
+  }
+
+const SSlugBibliotheekHandleRouteWithChildren =
+  SSlugBibliotheekHandleRoute._addFileChildren(
+    SSlugBibliotheekHandleRouteChildren,
+  )
+
 interface SSlugRouteChildren {
   SSlugZoekenRoute: typeof SSlugZoekenRoute
   SSlugIndexRoute: typeof SSlugIndexRoute
+  SSlugBibliotheekHandleRoute: typeof SSlugBibliotheekHandleRouteWithChildren
   SSlugPProductRoute: typeof SSlugPProductRoute
   SSlugPaginaPageRoute: typeof SSlugPaginaPageRoute
 }
@@ -569,6 +663,7 @@ interface SSlugRouteChildren {
 const SSlugRouteChildren: SSlugRouteChildren = {
   SSlugZoekenRoute: SSlugZoekenRoute,
   SSlugIndexRoute: SSlugIndexRoute,
+  SSlugBibliotheekHandleRoute: SSlugBibliotheekHandleRouteWithChildren,
   SSlugPProductRoute: SSlugPProductRoute,
   SSlugPaginaPageRoute: SSlugPaginaPageRoute,
 }
@@ -593,6 +688,7 @@ const rootRouteChildren: RootRouteChildren = {
   SSlugMerchantDotxmlRoute: SSlugMerchantDotxmlRoute,
   SSlugRobotsDottxtRoute: SSlugRobotsDottxtRoute,
   SSlugSitemapDotxmlRoute: SSlugSitemapDotxmlRoute,
+  ApiPublicLibraryImageIdRoute: ApiPublicLibraryImageIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
