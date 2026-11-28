@@ -72,10 +72,13 @@
 - Verified ten shop headers/badges and 512px Google PNGs on desktop/mobile; authenticated AI preview, approval, save/reload and favicon updates passed; original chosen logo restored after testing. Social rendering uses the full-name logo without stretching.
 
 ## Round 9 – accounts and ownership
-- [ ] Verify all ten shops belong to platform owner; email/password accounts remain isolated
-- [ ] Per-shop owner/editor/viewer team invites, acceptance and revocation
-- [ ] Enforce team-aware access in private reads/writes, media and statistics; public storefronts stay public
-- [ ] Verify cross-owner denial, team role permissions and signed-in invitation flow
+- [x] Verify all ten shops belong to platform owner; email/password accounts remain isolated
+- [x] Per-shop owner/editor/viewer team invites, acceptance and revocation
+- [x] Enforce team-aware access in private reads/writes, media and statistics; public storefronts stay public
+- [x] Verify cross-owner denial, team role permissions and signed-in invitation flow
+
+- Verified real unrelated-account denial, editor content writes, blocked ownership/team escalation, viewer read-only access and immediate revocation; owner invitation creation/role changes/reload and all ten owned shops passed. Temporary invitation removed.
+- [ ] Invitation email delivery — no verified sending domain; invitations are available in the invited account and account links can be shared.
 
 ## Round 16 – free-first marketing
 - [ ] Default organic channels/SEO, smart scheduling and nonduplicate daily products
