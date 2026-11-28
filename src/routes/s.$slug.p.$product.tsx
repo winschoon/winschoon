@@ -9,6 +9,8 @@ import { ProductVisual } from "@/components/shop/ProductVisual";
 import { shopQuery } from "@/lib/queries";
 import { relatedQuery } from "@/lib/library-queries";
 import { RelatedProducts } from "@/components/shop/RelatedProducts";
+import { ProductReviews, ReferralShare, usePublicApps } from "@/components/shop/ShopGrowth";
+import { checkDiscount } from "@/lib/growth.functions";
 import { placeOrder } from "@/lib/public.functions";
 import { formatPrice, SPONSORED_LABEL, SPONSORED_REL } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
@@ -59,6 +61,11 @@ function ProductPage() {
   const [done, setDone] = useState(false);
   const [qty, setQty] = useState(1);
   const [cartAdded,setCartAdded]=useState(false);
+  const apps = usePublicApps(shop.id);
+  const [code, setCode] = useState(""); const [percent, setPercent] = useState<number | null>(null);
+  const check = useServerFn(checkDiscount);
+  const codeMut = useMutation({ mutationFn: check, onSuccess: (r) => setPercent(r.percent) });
+  const subtotal = product.price_cents * qty; const total = percent ? subtotal - Math.floor(subtotal * percent / 100) : subtotal;
   const mut = useMutation({
     mutationFn: order,
     onSuccess: (r) => { if (r.ok) setDone(true); },
@@ -85,14 +92,15 @@ function ProductPage() {
             </a>
           </div>
         ) : done ? (
-          <p className="mt-8 rounded-[var(--radius)] bg-accent p-4 text-accent-foreground" role="status">{t.orderPlaced}</p>
+          <div className="mt-8"><p className="rounded-[var(--radius)] bg-accent p-4 text-accent-foreground" role="status">{t.orderPlaced}{mut.data?.ok && mut.data.total !== null ? ` · ${formatPrice(mut.data.total)}` : ''}</p>{apps['referral'] && mut.data?.ok && mut.data.referral && <ReferralShare slug={slug} code={mut.data.referral} />}</div>
         ) : (
           <form
             className="mt-8 space-y-3 rounded-[var(--radius)] border border-border bg-card p-4"
             onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
-              mut.mutate({ data: { shopId: shop.id, productId: product.id, qty, name: String(f.get("name") ?? ""), email: String(f.get("email") ?? ""), address: String(f.get("address") ?? "") } });
+              const ref = sessionStorage.getItem(`winschoon-ref-${shop.id}`) ?? undefined; const post = sessionStorage.getItem(`winschoon-post-${shop.id}`) ?? undefined;
+              mut.mutate({ data: { shopId: shop.id, productId: product.id, qty, ...(percent ? { discountCode: code } : {}), ...(ref ? { ref } : {}), ...(post ? { post } : {}), name: String(f.get("name") ?? ""), email: String(f.get("email") ?? ""), address: String(f.get("address") ?? "") } });
             }}
           >
             <Button type="button" variant="outline" onClick={() => {setCartAdded(true);trackShop(shop.id,'cart',window.location.pathname);}}>{cartAdded ? (lang === 'nl' ? 'Toegevoegd ✓' : lang === 'en' ? 'Added ✓' : 'اضافه شو ✓') : (lang === 'nl' ? 'In winkelwagen' : lang === 'en' ? 'Add to cart' : 'ټوکرۍ ته اضافه کړئ')}</Button>
@@ -101,16 +109,18 @@ function ProductPage() {
               <div><Label htmlFor="o-email">{t.email}</Label><Input id="o-email" name="email" type="email" required /></div>
             </div>
             {!product.is_digital && <div><Label htmlFor="o-address">{t.address}</Label><Textarea id="o-address" name="address" rows={2} required /></div>}
+            {apps['discounts'] && <div><Label htmlFor="o-code">Kortingscode</Label><div className="flex gap-2"><Input id="o-code" value={code} onChange={(e) => { setCode(e.target.value); setPercent(null); }} maxLength={32} /><Button type="button" variant="outline" disabled={!code.trim() || codeMut.isPending} onClick={() => codeMut.mutate({ data: { shopId: shop.id, code } })}>Toepassen</Button></div>{codeMut.isSuccess && <p role="status" className={`mt-1 text-sm ${percent ? 'text-primary' : 'text-destructive'}`}>{percent ? `${percent}% korting toegepast` : 'Deze code is niet geldig'}</p>}</div>}
             <div className="flex items-end gap-3">
               <div className="w-24"><Label htmlFor="o-qty">{t.quantity}</Label><Input id="o-qty" type="number" min={1} max={99} value={qty} onChange={(e) => setQty(Math.max(1, Math.min(99, Number(e.target.value) || 1)))} /></div>
               <Button type="submit" disabled={mut.isPending} className="flex-1 rounded-[var(--radius)] px-5 py-2.5 font-semibold text-primary-foreground disabled:opacity-60" style={{ backgroundColor: shop.primary_color }}>
-                {t.order} · {formatPrice(product.price_cents * qty)}
+                {t.order} · {percent && <s className="me-1 opacity-70">{formatPrice(subtotal)}</s>}{formatPrice(total)}
               </Button>
             </div>
             {(mut.isError || mut.data?.ok === false) && <p className="text-sm text-destructive">Bestellen mislukt. Probeer het opnieuw.</p>}
           </form>
         )}
       </div></div>
+      <ProductReviews shopId={shop.id} productId={product.id} />
       <RelatedProducts shopId={shop.id} category={product.category} />
     </main>
   );

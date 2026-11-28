@@ -21,3 +21,12 @@
 - [x] One-click wizard legal/payment/help pages and verification field
 - [x] AI digital product maker, printable PDF and shop product creation
 - [x] Read-along links per language (schoonwin.nl), free preview fallback, admin link editor
+
+## Round 3 – growth
+- [x] App store (apps + per-shop switches/settings)
+- [x] Discount codes, newsletter + free-reading gift, reviews, referral links, Meta catalog feed
+- [x] Marketing centre: daily AI post planner, square image + vertical video in browser, approve/edit/auto
+- [x] Results dashboard with post attribution and Dutch AI tips
+- [ ] Facebook/Instagram/YouTube connect + auto publishing — waiting on the user's Meta developer app and Google Cloud project
+- [ ] Abandoned-cart reminder emails — waiting on a verified sender domain
+- [ ] Mollie/Stripe payments and supplier imports — listed in app store, need accounts/connections

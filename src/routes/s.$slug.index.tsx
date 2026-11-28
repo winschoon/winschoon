@@ -6,6 +6,7 @@ import { shopQuery } from "@/lib/queries";
 import { useLang } from "@/lib/i18n";
 import { Editable } from "@/components/shop/ShopEditor";
 import { LibrarySection } from "@/components/shop/LibrarySection";
+import { NewsletterBlock } from "@/components/shop/ShopGrowth";
 import { libraryQuery } from "@/lib/library-queries";
 
 export const Route = createFileRoute("/s/$slug/")({
@@ -47,6 +48,7 @@ function ShopHome() {
           </div>
         )}
       </section>
+      <NewsletterBlock shopId={shop.id} slug={slug} />
       <LibrarySection products={library} slug={slug} />
     </main>
   );

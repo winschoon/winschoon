@@ -49,3 +49,10 @@ describe('Amsterdam 08:00 summary',()=>{
  it('respects summer time',()=>expect(isAmsterdamSummaryTime(new Date('2026-07-28T06:00:00Z'))).toBe(true));
  it('does not send at 09:00',()=>expect(isAmsterdamSummaryTime(new Date('2026-11-28T08:00:00Z'))).toBe(false));
 });
+import { applyDiscount, cleanCode, isGaId, trackedUrl } from '@/lib/growth';
+describe('Growth tools',()=>{
+ it('applies percentage discount, rounding in the customer’s favour',()=>{expect(applyDiscount(1999,10)).toBe(1800);expect(applyDiscount(1000,null)).toBe(1000);});
+ it('normalises discount codes',()=>expect(cleanCode(' zomer-10! ')).toBe('ZOMER-10'));
+ it('only accepts GA4 measurement IDs',()=>{expect(isGaId('G-ABC123XYZ')).toBe(true);expect(isGaId('<script>')).toBe(false);});
+ it('tags product links with the post code for attribution',()=>expect(trackedUrl('https://x.nl/s/a','mok','ab12')).toBe('https://x.nl/s/a/p/mok?post=ab12'));
+});

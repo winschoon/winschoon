@@ -14,6 +14,71 @@ export type Database = {
   }
   public: {
     Tables: {
+      apps: {
+        Row: {
+          category: string
+          description: string
+          key: string
+          name: string
+          needs_setup: boolean
+          sort: number
+        }
+        Insert: {
+          category: string
+          description: string
+          key: string
+          name: string
+          needs_setup?: boolean
+          sort?: number
+        }
+        Update: {
+          category?: string
+          description?: string
+          key?: string
+          name?: string
+          needs_setup?: boolean
+          sort?: number
+        }
+        Relationships: []
+      }
+      discount_codes: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          id: string
+          percent: number
+          shop_id: string
+          uses: number
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          id?: string
+          percent: number
+          shop_id: string
+          uses?: number
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          id?: string
+          percent?: number
+          shop_id?: string
+          uses?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "discount_codes_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       library_products: {
         Row: {
           description: string
@@ -68,14 +133,47 @@ export type Database = {
         }
         Relationships: []
       }
+      newsletter_subscribers: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          shop_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          shop_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          shop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "newsletter_subscribers_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           address: string | null
           created_at: string
           customer_email: string
           customer_name: string
+          discount_cents: number
+          discount_code: string | null
           id: string
           items: Json
+          post_code: string | null
+          ref_code: string | null
           shop_id: string
           status: string
           total_cents: number
@@ -85,8 +183,12 @@ export type Database = {
           created_at?: string
           customer_email: string
           customer_name: string
+          discount_cents?: number
+          discount_code?: string | null
           id?: string
           items?: Json
+          post_code?: string | null
+          ref_code?: string | null
           shop_id: string
           status?: string
           total_cents?: number
@@ -96,8 +198,12 @@ export type Database = {
           created_at?: string
           customer_email?: string
           customer_name?: string
+          discount_cents?: number
+          discount_code?: string | null
           id?: string
           items?: Json
+          post_code?: string | null
+          ref_code?: string | null
           shop_id?: string
           status?: string
           total_cents?: number
@@ -272,6 +378,90 @@ export type Database = {
         }
         Relationships: []
       }
+      referral_codes: {
+        Row: {
+          code: string
+          created_at: string
+          order_id: string
+          shop_id: string
+        }
+        Insert: {
+          code?: string
+          created_at?: string
+          order_id: string
+          shop_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          order_id?: string
+          shop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_codes_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "referral_codes_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reviews: {
+        Row: {
+          approved: boolean
+          body: string
+          created_at: string
+          id: string
+          name: string
+          product_id: string
+          rating: number
+          shop_id: string
+        }
+        Insert: {
+          approved?: boolean
+          body?: string
+          created_at?: string
+          id?: string
+          name: string
+          product_id: string
+          rating: number
+          shop_id: string
+        }
+        Update: {
+          approved?: boolean
+          body?: string
+          created_at?: string
+          id?: string
+          name?: string
+          product_id?: string
+          rating?: number
+          shop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shop_activity: {
         Row: {
           created_at: string
@@ -300,6 +490,45 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "shop_activity_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_apps: {
+        Row: {
+          app_key: string
+          enabled: boolean
+          settings: Json
+          shop_id: string
+          updated_at: string
+        }
+        Insert: {
+          app_key: string
+          enabled?: boolean
+          settings?: Json
+          shop_id: string
+          updated_at?: string
+        }
+        Update: {
+          app_key?: string
+          enabled?: boolean
+          settings?: Json
+          shop_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_apps_app_key_fkey"
+            columns: ["app_key"]
+            isOneToOne: false
+            referencedRelation: "apps"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "shop_apps_shop_id_fkey"
             columns: ["shop_id"]
             isOneToOne: false
             referencedRelation: "shops"
@@ -427,6 +656,57 @@ export type Database = {
           },
         ]
       }
+      social_posts: {
+        Row: {
+          caption: string
+          created_at: string
+          hashtags: string
+          id: string
+          post_date: string
+          product_id: string | null
+          shop_id: string
+          status: string
+          track_code: string
+        }
+        Insert: {
+          caption?: string
+          created_at?: string
+          hashtags?: string
+          id?: string
+          post_date?: string
+          product_id?: string | null
+          shop_id: string
+          status?: string
+          track_code?: string
+        }
+        Update: {
+          caption?: string
+          created_at?: string
+          hashtags?: string
+          id?: string
+          post_date?: string
+          product_id?: string | null
+          shop_id?: string
+          status?: string
+          track_code?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_posts_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "social_posts_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       support_messages: {
         Row: {
           created_at: string
@@ -491,6 +771,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_discount: {
+        Args: { _code: string; _shop: string }
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -527,6 +811,7 @@ export type Database = {
           shop_slug: string
         }[]
       }
+      shop_results: { Args: { _days?: number; _shop: string }; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "user"

@@ -109,10 +109,18 @@ export const placeOrder = createServerFn({ method: "POST" })
       name: z.string().trim().min(1).max(120),
       email: z.string().trim().email().max(200),
       address: z.string().trim().max(500),
+      discountCode: z.string().max(40).optional(),
+      ref: z.string().regex(/^[a-f0-9]{10}$/).optional(),
+      post: z.string().regex(/^[a-f0-9]{8}$/).optional(),
     }).parse(d),
   )
   .handler(async ({ data }) => {
+    const id = crypto.randomUUID();
     const { error } = await publicClient().from("orders").insert({
+      id,
+      discount_code: data.discountCode?.trim() || null,
+      ref_code: data.ref ?? null,
+      post_code: data.post ?? null,
       shop_id: data.shopId,
       customer_name: data.name,
       customer_email: data.email,
@@ -120,7 +128,13 @@ export const placeOrder = createServerFn({ method: "POST" })
       items: [{ product_id: data.productId, qty: data.qty }],
     });
     if (error) return { ok: false as const };
-    return { ok: true as const };
+    // Read back only this new order's referral code and total with the server client.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const [{ data: ref }, { data: order }] = await Promise.all([
+      supabaseAdmin.from("referral_codes").select("code").eq("order_id", id).maybeSingle(),
+      supabaseAdmin.from("orders").select("total_cents, discount_cents").eq("id", id).maybeSingle(),
+    ]);
+    return { ok: true as const, referral: ref?.code ?? null, total: order?.total_cents ?? null, discount: order?.discount_cents ?? 0 };
   });
 
 export const sendSupport = createServerFn({ method: "POST" })

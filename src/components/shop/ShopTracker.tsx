@@ -9,6 +9,8 @@ export function trackShop(shopId: string, kind: 'view'|'heartbeat'|'cart'|'error
 export function ShopTracker({ shopId }: { shopId: string }) {
   const path = useLocation({select:(l)=>l.pathname});
   useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    for (const [k, re] of [['ref', /^[a-f0-9]{10}$/], ['post', /^[a-f0-9]{8}$/]] as const) { const v = q.get(k); if (v && re.test(v)) sessionStorage.setItem(`winschoon-${k}-${shopId}`, v); }
     trackShop(shopId,'view',path);
     const heartbeat = setInterval(() => { if(document.visibilityState==='visible') trackShop(shopId,'heartbeat',path); },30000);
     const onError = () => trackShop(shopId,'error',path);

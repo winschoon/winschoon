@@ -1,0 +1,37 @@
+import { useState } from 'react';
+import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { useServerFn } from '@tanstack/react-start';
+import { toast } from 'sonner';
+import { Sparkles, Facebook, Instagram, Youtube, Copy, Megaphone } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
+import { growthQuery } from '@/lib/growth-queries';
+import { makeTodayPost, setShopApp, updatePost } from '@/lib/growth.functions';
+import { formatPrice } from '@/lib/format';
+import { trackedUrl } from '@/lib/growth';
+import { svgDataUri } from '@/lib/format';
+import { PostStudio } from './PostStudio';
+import type { ShopRow } from '@/lib/owner-types';
+export function MarketingCentre({ shop }: { shop: ShopRow }) {
+  const { data } = useSuspenseQuery(growthQuery(shop.id)); const qc = useQueryClient(); const refresh = () => qc.invalidateQueries({ queryKey: ['growth', shop.id] });
+  const err = (e: unknown) => toast.error(e instanceof Error ? e.message : 'Er ging iets mis');
+  const social = data.shopApps.find(a => a.app_key === 'social'); const settings = social?.settings && typeof social.settings === 'object' && !Array.isArray(social.settings) ? social.settings : {}; const auto = settings['mode'] === 'auto';
+  const setApp = useMutation({ mutationFn: useServerFn(setShopApp), onSuccess: () => { refresh(); toast.success('Opgeslagen'); }, onError: err });
+  const make = useMutation({ mutationFn: useServerFn(makeTodayPost), onSuccess: (r: { ok: true } | { ok: false; error: string }) => { if (r.ok) { refresh(); toast.success('Post van vandaag gemaakt'); } else toast.error(r.error); }, onError: err });
+  const save = useMutation({ mutationFn: useServerFn(updatePost), onSuccess: () => { refresh(); toast.success('Post opgeslagen'); }, onError: err });
+  const [edits, setEdits] = useState<Record<string, string>>({});
+  const base = typeof window === 'undefined' ? '' : `${window.location.origin}/s/${shop.slug}`;
+  const logo = shop.logo_url ?? (shop.logo_svg ? svgDataUri(shop.logo_svg) : null);
+  return <section className="space-y-8"><div><h2 className="flex items-center gap-2 text-2xl font-bold"><Megaphone />Marketingcentrum</h2><p className="mt-1 text-muted-foreground">Elke dag een kant-en-klare post met AI-tekst, foto en korte video.</p></div>
+    <div><h3 className="font-bold">Accounts</h3><div className="mt-3 grid gap-3 sm:grid-cols-3">{[['Facebook-pagina', Facebook], ['Instagram Business', Instagram], ['YouTube', Youtube]].map(([name, Icon]) => { const I = Icon as typeof Facebook; return <div key={String(name)} className="app-item"><I className="h-6 w-6" /><p className="mt-2 font-semibold">{String(name)}</p><p className="text-sm text-muted-foreground">Niet gekoppeld</p><Button className="mt-2" size="sm" variant="outline" disabled>Koppelen</Button><p className="mt-1 text-xs text-muted-foreground">Binnenkort beschikbaar. Download je posts tot die tijd en plaats ze zelf.</p></div>; })}</div></div>
+    <div className="app-item grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"><div className="min-w-0"><p className="font-semibold">Dagelijkse posts aan</p><p className="text-sm text-muted-foreground">Elke ochtend maakt de AI een nieuwe post voor je klaar.</p></div><Switch aria-label="Dagelijkse posts" checked={social?.enabled === true} onCheckedChange={v => setApp.mutate({ data: { shopId: shop.id, key: 'social', enabled: v, settings: { mode: auto ? 'auto' : 'approve' } } })} />
+      <div className="min-w-0"><p className="font-semibold">Volledig automatisch</p><p className="text-sm text-muted-foreground">Uit: jij keurt elke post goed. Aan: posts worden direct goedgekeurd en gepubliceerd zodra je accounts gekoppeld zijn.</p></div><Switch aria-label="Volledig automatisch" checked={auto} disabled={!social?.enabled} onCheckedChange={v => setApp.mutate({ data: { shopId: shop.id, key: 'social', enabled: true, settings: { mode: v ? 'auto' : 'approve' } } })} /></div>
+    <div><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">Planner</h3><Button onClick={() => make.mutate({ data: { shopId: shop.id } })} disabled={make.isPending}><Sparkles className={make.isPending ? 'animate-pulse' : ''} />{make.isPending ? 'AI schrijft…' : 'Maak post van vandaag'}</Button></div>
+      {data.posts.length === 0 ? <p className="mt-4 text-muted-foreground">Nog geen posts. Klik op “Maak post van vandaag”.</p> : <div className="mt-4 space-y-6">{data.posts.map(post => { const text = edits[post.id] ?? `${post.caption}\n\n${post.hashtags}`; const link = post.product ? trackedUrl(base, post.product.slug, post.track_code) : base; return <article key={post.id} className="rounded-lg border border-border p-4"><div className="flex flex-wrap items-center justify-between gap-2"><p className="font-semibold">{post.post_date} · {post.product?.name ?? 'Product verwijderd'}</p><span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold">{post.status}</span></div>
+        {post.product && <div className="mt-3"><PostStudio name={post.product.name} price={formatPrice(post.product.price_cents)} image={post.product.image_url} logo={logo} color={shop.primary_color} shop={shop.name} caption={post.caption} /></div>}
+        <Textarea className="mt-3" rows={5} aria-label="Posttekst" value={text} onChange={e => setEdits({ ...edits, [post.id]: e.target.value })} />
+        <p className="mt-2 break-all text-xs text-muted-foreground">Link met meting: {link}</p>
+        <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => { void navigator.clipboard.writeText(`${text}\n\n${link}`); toast.success('Tekst en link gekopieerd'); }}><Copy />Kopieer tekst + link</Button>{(['concept', 'goedgekeurd', 'gepubliceerd'] as const).map(s => <Button key={s} size="sm" variant={post.status === s ? 'default' : 'outline'} onClick={() => { const [cap, ...tags] = text.split('\n\n'); save.mutate({ data: { id: post.id, caption: cap ?? '', hashtags: tags.join(' ').trim(), status: s } }); }}>{s === 'concept' ? 'Concept' : s === 'goedgekeurd' ? 'Goedkeuren' : 'Zelf geplaatst'}</Button>)}</div></article>; })}</div>}</div>
+  </section>;
+}

@@ -31,8 +31,10 @@ import { Route as SSlugIndexRouteImport } from './routes/s.$slug.index'
 import { Route as SSlugZoekenRouteImport } from './routes/s.$slug.zoeken'
 import { Route as SSlugFaviconDotsvgRouteImport } from './routes/s.$slug_.favicon[.]svg'
 import { Route as SSlugMerchantDotxmlRouteImport } from './routes/s.$slug_.merchant[.]xml'
+import { Route as SSlugMetaDotxmlRouteImport } from './routes/s.$slug_.meta[.]xml'
 import { Route as SSlugRobotsDottxtRouteImport } from './routes/s.$slug_.robots[.]txt'
 import { Route as SSlugSitemapDotxmlRouteImport } from './routes/s.$slug_.sitemap[.]xml'
+import { Route as ApiPublicJobsDailyPostsRouteImport } from './routes/api/public/jobs/daily-posts'
 import { Route as ApiPublicLibraryImageIdRouteImport } from './routes/api/public/library-image/$id'
 import { Route as SSlugBibliotheekHandleRouteImport } from './routes/s.$slug.bibliotheek.$handle'
 import { Route as SSlugPProductRouteImport } from './routes/s.$slug.p.$product'
@@ -150,6 +152,11 @@ const SSlugMerchantDotxmlRoute = SSlugMerchantDotxmlRouteImport.update({
   path: '/s/$slug/merchant.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SSlugMetaDotxmlRoute = SSlugMetaDotxmlRouteImport.update({
+  id: '/s/$slug_/meta.xml',
+  path: '/s/$slug/meta.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SSlugRobotsDottxtRoute = SSlugRobotsDottxtRouteImport.update({
   id: '/s/$slug_/robots.txt',
   path: '/s/$slug/robots.txt',
@@ -158,6 +165,11 @@ const SSlugRobotsDottxtRoute = SSlugRobotsDottxtRouteImport.update({
 const SSlugSitemapDotxmlRoute = SSlugSitemapDotxmlRouteImport.update({
   id: '/s/$slug_/sitemap.xml',
   path: '/s/$slug/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicJobsDailyPostsRoute = ApiPublicJobsDailyPostsRouteImport.update({
+  id: '/api/public/jobs/daily-posts',
+  path: '/api/public/jobs/daily-posts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicLibraryImageIdRoute = ApiPublicLibraryImageIdRouteImport.update({
@@ -214,9 +226,11 @@ export interface FileRoutesByFullPath {
   '/s/$slug/zoeken': typeof SSlugZoekenRoute
   '/s/$slug/favicon.svg': typeof SSlugFaviconDotsvgRoute
   '/s/$slug/merchant.xml': typeof SSlugMerchantDotxmlRoute
+  '/s/$slug/meta.xml': typeof SSlugMetaDotxmlRoute
   '/s/$slug/robots.txt': typeof SSlugRobotsDottxtRoute
   '/s/$slug/sitemap.xml': typeof SSlugSitemapDotxmlRoute
   '/s/$slug/': typeof SSlugIndexRoute
+  '/api/public/jobs/daily-posts': typeof ApiPublicJobsDailyPostsRoute
   '/api/public/library-image/$id': typeof ApiPublicLibraryImageIdRoute
   '/s/$slug/bibliotheek/$handle': typeof SSlugBibliotheekHandleRouteWithChildren
   '/s/$slug/p/$product': typeof SSlugPProductRoute
@@ -244,9 +258,11 @@ export interface FileRoutesByTo {
   '/s/$slug/zoeken': typeof SSlugZoekenRoute
   '/s/$slug/favicon.svg': typeof SSlugFaviconDotsvgRoute
   '/s/$slug/merchant.xml': typeof SSlugMerchantDotxmlRoute
+  '/s/$slug/meta.xml': typeof SSlugMetaDotxmlRoute
   '/s/$slug/robots.txt': typeof SSlugRobotsDottxtRoute
   '/s/$slug/sitemap.xml': typeof SSlugSitemapDotxmlRoute
   '/s/$slug': typeof SSlugIndexRoute
+  '/api/public/jobs/daily-posts': typeof ApiPublicJobsDailyPostsRoute
   '/api/public/library-image/$id': typeof ApiPublicLibraryImageIdRoute
   '/s/$slug/p/$product': typeof SSlugPProductRoute
   '/s/$slug/pagina/$page': typeof SSlugPaginaPageRoute
@@ -276,9 +292,11 @@ export interface FileRoutesById {
   '/s/$slug/zoeken': typeof SSlugZoekenRoute
   '/s/$slug_/favicon.svg': typeof SSlugFaviconDotsvgRoute
   '/s/$slug_/merchant.xml': typeof SSlugMerchantDotxmlRoute
+  '/s/$slug_/meta.xml': typeof SSlugMetaDotxmlRoute
   '/s/$slug_/robots.txt': typeof SSlugRobotsDottxtRoute
   '/s/$slug_/sitemap.xml': typeof SSlugSitemapDotxmlRoute
   '/s/$slug/': typeof SSlugIndexRoute
+  '/api/public/jobs/daily-posts': typeof ApiPublicJobsDailyPostsRoute
   '/api/public/library-image/$id': typeof ApiPublicLibraryImageIdRoute
   '/s/$slug/bibliotheek/$handle': typeof SSlugBibliotheekHandleRouteWithChildren
   '/s/$slug/p/$product': typeof SSlugPProductRoute
@@ -309,9 +327,11 @@ export interface FileRouteTypes {
     | '/s/$slug/zoeken'
     | '/s/$slug/favicon.svg'
     | '/s/$slug/merchant.xml'
+    | '/s/$slug/meta.xml'
     | '/s/$slug/robots.txt'
     | '/s/$slug/sitemap.xml'
     | '/s/$slug/'
+    | '/api/public/jobs/daily-posts'
     | '/api/public/library-image/$id'
     | '/s/$slug/bibliotheek/$handle'
     | '/s/$slug/p/$product'
@@ -339,9 +359,11 @@ export interface FileRouteTypes {
     | '/s/$slug/zoeken'
     | '/s/$slug/favicon.svg'
     | '/s/$slug/merchant.xml'
+    | '/s/$slug/meta.xml'
     | '/s/$slug/robots.txt'
     | '/s/$slug/sitemap.xml'
     | '/s/$slug'
+    | '/api/public/jobs/daily-posts'
     | '/api/public/library-image/$id'
     | '/s/$slug/p/$product'
     | '/s/$slug/pagina/$page'
@@ -370,9 +392,11 @@ export interface FileRouteTypes {
     | '/s/$slug/zoeken'
     | '/s/$slug_/favicon.svg'
     | '/s/$slug_/merchant.xml'
+    | '/s/$slug_/meta.xml'
     | '/s/$slug_/robots.txt'
     | '/s/$slug_/sitemap.xml'
     | '/s/$slug/'
+    | '/api/public/jobs/daily-posts'
     | '/api/public/library-image/$id'
     | '/s/$slug/bibliotheek/$handle'
     | '/s/$slug/p/$product'
@@ -397,8 +421,10 @@ export interface RootRouteChildren {
   SSlugRoute: typeof SSlugRouteWithChildren
   SSlugFaviconDotsvgRoute: typeof SSlugFaviconDotsvgRoute
   SSlugMerchantDotxmlRoute: typeof SSlugMerchantDotxmlRoute
+  SSlugMetaDotxmlRoute: typeof SSlugMetaDotxmlRoute
   SSlugRobotsDottxtRoute: typeof SSlugRobotsDottxtRoute
   SSlugSitemapDotxmlRoute: typeof SSlugSitemapDotxmlRoute
+  ApiPublicJobsDailyPostsRoute: typeof ApiPublicJobsDailyPostsRoute
   ApiPublicLibraryImageIdRoute: typeof ApiPublicLibraryImageIdRoute
 }
 
@@ -558,6 +584,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SSlugMerchantDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/s/$slug_/meta.xml': {
+      id: '/s/$slug_/meta.xml'
+      path: '/s/$slug/meta.xml'
+      fullPath: '/s/$slug/meta.xml'
+      preLoaderRoute: typeof SSlugMetaDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/s/$slug_/robots.txt': {
       id: '/s/$slug_/robots.txt'
       path: '/s/$slug/robots.txt'
@@ -570,6 +603,13 @@ declare module '@tanstack/react-router' {
       path: '/s/$slug/sitemap.xml'
       fullPath: '/s/$slug/sitemap.xml'
       preLoaderRoute: typeof SSlugSitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/jobs/daily-posts': {
+      id: '/api/public/jobs/daily-posts'
+      path: '/api/public/jobs/daily-posts'
+      fullPath: '/api/public/jobs/daily-posts'
+      preLoaderRoute: typeof ApiPublicJobsDailyPostsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/library-image/$id': {
@@ -686,8 +726,10 @@ const rootRouteChildren: RootRouteChildren = {
   SSlugRoute: SSlugRouteWithChildren,
   SSlugFaviconDotsvgRoute: SSlugFaviconDotsvgRoute,
   SSlugMerchantDotxmlRoute: SSlugMerchantDotxmlRoute,
+  SSlugMetaDotxmlRoute: SSlugMetaDotxmlRoute,
   SSlugRobotsDottxtRoute: SSlugRobotsDottxtRoute,
   SSlugSitemapDotxmlRoute: SSlugSitemapDotxmlRoute,
+  ApiPublicJobsDailyPostsRoute: ApiPublicJobsDailyPostsRoute,
   ApiPublicLibraryImageIdRoute: ApiPublicLibraryImageIdRoute,
 }
 export const routeTree = rootRouteImport
