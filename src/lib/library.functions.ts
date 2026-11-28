@@ -16,7 +16,7 @@ export const syncLibrary=createServerFn({method:'POST'}).middleware([requireSupa
  const {data:admin}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});if(!admin) throw new Error('Alleen de platformbeheerder kan synchroniseren.');
  const {syncLibraryCatalogue}=await import('./library.server');return syncLibraryCatalogue();
 });
-const readUrl=z.string().trim().max(500).refine(v=>v===''||isReadUrl(v),'Alleen https://schoonwin.nl-links');
+const readUrl=z.string().trim().max(500).refine(v=>v===''||isReadUrl(v),'Alleen https://www.winschoon.com/pages/gratis-lezen-…-links');
 export const saveLibraryReading=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(d=>z.object({id:z.string().uuid(),nl:readUrl,en:readUrl,ps:readUrl}).parse(d)).handler(async({context,data})=>{
  const {data:admin}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});if(!admin) throw new Error('Geen toegang');const {supabaseAdmin}=await import('@/integrations/supabase/client.server');const {error}=await supabaseAdmin.from('library_products').update({read_url_nl:data.nl||null,read_url_en:data.en||null,read_url_ps:data.ps||null}).eq('id',data.id);if(error) throw new Error('Opslaan mislukt');return {ok:true};
 });

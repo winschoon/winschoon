@@ -28,7 +28,7 @@ export function CjAutopilot({shop}:{shop:ShopRow}){
       <div><Label htmlFor="cj-margin">Prijsfactor (kostprijs + verzending)</Label><Input id="cj-margin" name="margin" type="number" min="1" max="20" step="0.1" defaultValue={s?.margin_multiplier??2.5} required/></div>
       <div><Label htmlFor="cj-fx">1 USD = EUR</Label><Input id="cj-fx" name="fx" type="number" min="0" max="5" step="0.0001" defaultValue={s?.usd_to_eur??0} required/></div>
       <div><Label htmlFor="cj-rating">Minimum beoordeling (0–5)</Label><Input id="cj-rating" name="rating" type="number" min="0" max="5" step="0.1" defaultValue={s?.min_rating??4}/></div>
-      <div><Label htmlFor="cj-days">Maximale levertijd (dagen)</Label><Input id="cj-days" name="days" type="number" min="1" max="90" defaultValue={s?.max_delivery_days??14}/></div>
+      <div><Label htmlFor="cj-days">Maximale levertijd (werkdagen)</Label><Input id="cj-days" name="days" type="number" min="1" max="15" defaultValue={s?.max_delivery_days??14}/></div>
       <div><Label htmlFor="cj-stock">Minimum voorraad</Label><Input id="cj-stock" name="stock" type="number" min="1" max="10000" defaultValue={s?.min_stock??5}/></div>
       <div><Label htmlFor="cj-country">Bestemmingsland</Label><Input id="cj-country" name="country" maxLength={2} defaultValue={s?.destination_country??'NL'}/></div>
       <div className="flex items-center justify-between gap-3"><Label htmlFor="cj-eu">Voorkeur EU-magazijn</Label><Switch id="cj-eu" checked={eu} onCheckedChange={setEu}/></div>

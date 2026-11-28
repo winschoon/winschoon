@@ -7,11 +7,13 @@ describe('Shared Winschoon library rules',()=>{
 });
 import {readUrlFor} from '@/lib/library';
 describe('Read-along links',()=>{
- const p={read_url_nl:'https://schoonwin.nl/gratis-lezen-beter-slapen-nl',read_url_en:null,read_url_ps:'https://schoonwin.nl/gratis-lezen-beter-slapen-ps'};
+ const p={read_url_nl:'https://www.winschoon.com/pages/gratis-lezen-beter-slapen-nl',read_url_en:null,read_url_ps:'https://www.winschoon.com/pages/gratis-lezen-beter-slapen-ps'};
  it('uses the visitor language link',()=>expect(readUrlFor(p,'ps')).toBe(p.read_url_ps));
  it('falls back to Dutch when a language is missing',()=>expect(readUrlFor(p,'en')).toBe(p.read_url_nl));
  it('shows the preview when no link exists',()=>expect(readUrlFor({read_url_nl:null,read_url_en:null,read_url_ps:null},'nl')).toBeNull());
- it('rejects links outside schoonwin.nl',()=>expect(readUrlFor({read_url_nl:'https://evil.example/x',read_url_en:null,read_url_ps:null},'nl')).toBeNull());
+ it('rejects links outside the winschoon.com reading pages',()=>expect(readUrlFor({read_url_nl:'https://evil.example/x',read_url_en:null,read_url_ps:null},'nl')).toBeNull());
+ it('rejects the old schoonwin.nl host',()=>expect(readUrlFor({read_url_nl:'https://schoonwin.nl/gratis-lezen-beter-slapen-nl',read_url_en:null,read_url_ps:null},'nl')).toBeNull());
+ it('accepts later parts of a reading page',()=>expect(readUrlFor({read_url_nl:'https://www.winschoon.com/pages/gratis-lezen-grip-op-je-geld-nl-deel-2',read_url_en:null,read_url_ps:null},'nl')).not.toBeNull());
 });
 import {matchReadingTitle} from '@/lib/library';
 describe('Verified read-along catalogue matching',()=>{

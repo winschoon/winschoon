@@ -39,7 +39,7 @@ use the editor.
 - Monitoring stores anonymous session IDs and pathname only; owner-only aggregates and private data-free broadcasts keep visitors from observing other shops.
 - Revenue means paid or shipped orders, not merely placed orders; daily boundaries use Europe/Amsterdam.
 - Daily summary email and scheduling remain disabled until a sender domain is configured and verified; never silently add paid email providers.
-- The shared library syncs from winschoon.com products.json via an admin-only server function; library images are proxied only from cdn.shopify.com, and read-along iframes accept only https schoonwin.nl links, because library rows come from an external feed.
+- The shared library syncs from winschoon.com products.json via an admin-only server function; library images are proxied only from cdn.shopify.com, and read-along links accept only https www.winschoon.com/pages/gratis-lezen-* pages and open in a new tab (Shopify forbids framing), because library rows come from an external feed.
 - Inline shop editing re-checks ownership server-side on every save; the visual editor UI is a convenience, not authorization.
 - Discounts, referral and post attribution are validated in the order trigger, never trusted from the browser; growth apps are per-shop rows in shop_apps.
 - Social video and photo posts render in the browser (canvas + MediaRecorder); the daily-posts cron only creates drafts, and publishing stays off until platform OAuth apps exist.
@@ -51,7 +51,7 @@ use the editor.
 - Shop signature styles use scoped CSS tokens and existing editable collection assets; niche-specific typography/layout stays independent of the four base theme choices.
 - Cookie-free page_views are copied from validated view activity; owner/platform metrics use authenticated SQL aggregates and Amsterdam calendar windows, never public raw analytics.
 - Daily quality callbacks are authenticated per-shop managed jobs with durable day claims and bounded four-way health checks (home, search, sitemap, robots, up to ten products and ten pages); PageSpeed quota/errors never count as shop failures or fabricated scores.
-- Reading discovery uses published schoonwin.nl sitemap URLs and a unique match against the actual page title; it fills empty language links only, preserving manual edits and refusing ambiguous book matches.
+- Reading discovery uses the winschoon.com Shopify pages sitemap and og:title and a unique match against the actual page title; it fills empty language links only, preserving manual edits and refusing ambiguous book matches.
 
 - Logo packs store coordinated symbol/name SVG variants and a 512px PNG; authenticated preview-and-approval saves passive SVG only and checks ownership again, keeping header/favicon/social/Google identity in sync.
 
@@ -73,3 +73,4 @@ use the editor.
 - Offer push uses app-derived VAPID keys, verified customer opt-in and owner-authorized bounded sends; validate provider endpoints and allow only same-shop notification destinations to prevent SSRF and cross-tenant delivery.
 - One-email requests use a locked owner queue; saved AI output is assembled without regeneration, and each weekly digital slot is unique per shop/week/slot. Atomic completion rechecks current ownership and niche revision so transfers or edits cannot receive old automation output.
 - Autopilot identity/logo/digital/post work is bounded behind a shared durable lease and persistent terminal-error pause; hourly shards rotate doctor checks. New manual-batch descendants inherit preferences without triggering new batches, payouts or verified-domain activation.
+- CJ selection accepts CN or EU warehouses up to 15 working days, listings at/above the page median listedNum, x2 margin when x2.5 lands under €25, and skips restricted categories; CJ gives no verifiable rating, so popularity replaces it.

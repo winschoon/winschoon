@@ -144,3 +144,6 @@
 - [ ] Optional own-domain availability and real registrar prices; configurable Namecheap reseller integration later, credentials entered securely only when needed; DNS instructions or supported API connection with verified ownership before activation.
 - [ ] Name/domain marketplace: owners list only their own verified assets, buyers send offers as enquiries only, and transfers require platform-owner approval; domain transfers also require registrar verification.
 - [ ] Platform-owner /admin pricing settings for domain, name-sale, shop-sale and premium-feature fees, all defaulting to 0; no fees collected or paid registrar service activated now. Registrar purchase costs must remain distinct from platform fees.
+
+- CJ import relaxed (CN+EU, 15 working days, median popularity, x2 under €25); first run of 15/shop in progress — daily runs continue toward the target.
+- Library now includes e-books and online courses; 5 reading pages remain unmatched and can be linked by hand in admin.
