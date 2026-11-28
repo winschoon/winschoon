@@ -138,3 +138,9 @@
 - [x] Separate verified test owner: two-niche identity and real digital PDF/cover created/read back, app icon, default weekly 3, settings change to 5 and niche/CJ keyword readback, anonymous job/file denial and other-shop settings denial. Admin queue/prices/manual button and independent single-shop bypass denial verified; 52 tests passed; test shop/jobs removed.
 - [ ] Publish new callback code and real-device/email link/Google consent verification — provider config verified, actual inbox/consent not exercised; no subdomains activated, physical CJ imports or social posts published, payouts connected, or shops listed/transferred.
 - [ ] Automatic sale listing of future manual batches remains held until products are genuinely ready and the owner sets prices; no profitable niche or ready-made stock claim is fabricated.
+
+## Round 17 – Name Centre (held until earlier rounds are complete)
+- [ ] Platform “Namen”: free name checks and account-owned unique reservations; free name.winschoon.com address reservation, with activation only after domain setup; trademark warning with BOIP/EUIPO links.
+- [ ] Optional own-domain availability and real registrar prices; configurable Namecheap reseller integration later, credentials entered securely only when needed; DNS instructions or supported API connection with verified ownership before activation.
+- [ ] Name/domain marketplace: owners list only their own verified assets, buyers send offers as enquiries only, and transfers require platform-owner approval; domain transfers also require registrar verification.
+- [ ] Platform-owner /admin pricing settings for domain, name-sale, shop-sale and premium-feature fees, all defaulting to 0; no fees collected or paid registrar service activated now. Registrar purchase costs must remain distinct from platform fees.
