@@ -15,9 +15,9 @@ export const Route = createFileRoute("/")({
     links: [{rel:"icon",href:"/favicon.svg",type:"image/svg+xml"}],
     meta: [
       { title: "WINSCHOON - Gratis je eigen AI-webshop" },
-      { name: "description", content: "Open gratis een webshop. AI maakt je logo, slogan, menu en eerste 10 producten. Zoek door alle Winschoon-winkels." },
+      { name: "description", content: "Start gratis met e-mail of Google en één tot drie richtingen. Je winkel en planning worden automatisch voorbereid." },
       { property: "og:title", content: "WINSCHOON - Gratis je eigen AI-webshop" },
-      { property: "og:description", content: "Open gratis een webshop. AI maakt je logo, slogan, menu en eerste 10 producten." },
+      { property: "og:description", content: "Start je Winschoon-winkel met e-mail of Google en je eigen richtingen." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -51,7 +51,8 @@ function Index() {
             <p className="mt-4 text-2xl font-semibold">{t.heroTitle}</p>
             <p className="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">{t.heroSub}</p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link to="/nieuw" className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-soft">{t.startFree}</Link>
+              <Link to="/start" className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-soft">{t.startFree}</Link>
+              <Link to="/koop-webshop" className="rounded-full border border-border bg-card px-6 py-3 font-semibold">Kant-en-klare webshop kopen</Link>
               <a href="#winkels" className="rounded-full border border-border bg-card px-6 py-3 font-semibold">{t.exploreShops}</a>
             </div>
             <div className="mx-auto mt-10 max-w-2xl">

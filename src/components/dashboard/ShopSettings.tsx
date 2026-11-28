@@ -11,6 +11,7 @@ import { Switch } from '@/components/ui/switch';
 import { updateShop } from '@/lib/owner.functions';
 import { LANGS, useLang, type Lang } from '@/lib/i18n';
 import type { ShopRow } from '@/lib/owner-types';
+import { AutopilotSettings } from '@/components/onboarding/AutopilotSettings';
 
 type Theme = 'modern' | 'warm' | 'minimal' | 'bold';
 export function ShopSettings({ shop, refresh }: { shop: ShopRow; refresh: () => void }) {
@@ -19,7 +20,7 @@ export function ShopSettings({ shop, refresh }: { shop: ShopRow; refresh: () => 
   const [published, setPublished] = useState(shop.published);
   const mut = useMutation({ mutationFn: save, onSuccess: () => { toast.success('✓'); refresh(); }, onError: () => toast.error('Error') });
   const menu = Array.isArray(shop.menu) ? shop.menu.filter((x): x is string => typeof x === 'string').join(', ') : '';
-  return <section><h2 className="text-2xl font-bold">{t.settings}</h2><form className="mt-6 grid gap-4 rounded-[var(--radius)] border border-border bg-card p-5 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); mut.mutate({ data: { shopId: shop.id, name: String(f.get('name')), slogan: String(f.get('slogan')), about: String(f.get('about')), language: String(f.get('language')) as Lang, theme: String(f.get('theme')) as Theme, primary_color: String(f.get('primary')), accent_color: String(f.get('accent')), contact_email: String(f.get('email')), published, menu: String(f.get('menu')).split(',').map((x) => x.trim()).filter(Boolean).slice(0, 12) } }); }}>
+  return <section><AutopilotSettings shopId={shop.id} /><h2 className="text-2xl font-bold">{t.settings}</h2><form className="mt-6 grid gap-4 rounded-[var(--radius)] border border-border bg-card p-5 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); mut.mutate({ data: { shopId: shop.id, name: String(f.get('name')), slogan: String(f.get('slogan')), about: String(f.get('about')), language: String(f.get('language')) as Lang, theme: String(f.get('theme')) as Theme, primary_color: String(f.get('primary')), accent_color: String(f.get('accent')), contact_email: String(f.get('email')), published, menu: String(f.get('menu')).split(',').map((x) => x.trim()).filter(Boolean).slice(0, 12) } }); }}>
     <div><Label htmlFor="s-name">{t.name}</Label><Input id="s-name" name="name" defaultValue={shop.name} required /></div><div><Label htmlFor="s-email">{t.email}</Label><Input id="s-email" type="email" name="email" defaultValue={shop.contact_email ?? ''} /></div>
     <div className="sm:col-span-2"><Label htmlFor="s-slogan">Slogan</Label><Input id="s-slogan" name="slogan" defaultValue={shop.slogan ?? ''} /></div>
     <div className="sm:col-span-2"><Label htmlFor="s-about">About</Label><Textarea id="s-about" name="about" defaultValue={shop.about ?? ''} rows={4} /></div>
