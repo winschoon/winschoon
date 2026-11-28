@@ -76,3 +76,9 @@
 - [ ] Per-shop owner/editor/viewer team invites, acceptance and revocation
 - [ ] Enforce team-aware access in private reads/writes, media and statistics; public storefronts stay public
 - [ ] Verify cross-owner denial, team role permissions and signed-in invitation flow
+
+## Round 16 – free-first marketing
+- [ ] Default organic channels/SEO, smart scheduling and nonduplicate daily products
+- [ ] Photo/carousel/15–30s captioned vertical creatives with logo/price/CTA
+- [ ] Paid ads off by default, explicit owner confirmation form and provider-verified caps/stop/spend
+- [ ] Connect publishing/ad services; unavailable channels must never pretend to publish
