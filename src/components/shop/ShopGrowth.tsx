@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useHydrated } from '@tanstack/react-router';
 
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
@@ -9,7 +10,12 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { subscribeNewsletter, submitReview } from '@/lib/growth.functions';
 import { publicAppsQuery, reviewsQuery } from '@/lib/growth-queries';
-export function usePublicApps(shopId: string) { return useQuery(publicAppsQuery(shopId)).data ?? {}; }
+export function usePublicApps(shopId: string) {
+  const hydrated = useHydrated();
+  const result = useQuery(publicAppsQuery(shopId));
+  // Persisted client query data must not insert checkout fields during hydration.
+  return hydrated ? result.data ?? {} : {};
+}
 export function NewsletterBlock({ shopId, slug }: { shopId: string; slug: string }) {
   const apps = usePublicApps(shopId); const sub = useServerFn(subscribeNewsletter); const [email, setEmail] = useState('');
   const mut = useMutation({ mutationFn: sub });

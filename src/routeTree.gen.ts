@@ -11,8 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AppIconDotpngRouteImport } from './routes/app-icon[.]png'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as HulpRouteImport } from './routes/hulp'
+import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]webmanifest'
 import { Route as MarktRouteImport } from './routes/markt'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
@@ -31,9 +33,11 @@ import { Route as AuthenticatedBeheerShopIdRouteImport } from './routes/_authent
 import { Route as AuthenticatedMarktBeheerRouteImport } from './routes/_authenticated/markt_.beheer'
 import { Route as SSlugIndexRouteImport } from './routes/s.$slug.index'
 import { Route as SSlugZoekenRouteImport } from './routes/s.$slug.zoeken'
+import { Route as SSlugAppIconDotpngRouteImport } from './routes/s.$slug_.app-icon[.]png'
 import { Route as SSlugFaviconDotsvgRouteImport } from './routes/s.$slug_.favicon[.]svg'
 import { Route as SSlugFeedDotxmlRouteImport } from './routes/s.$slug_.feed[.]xml'
 import { Route as SSlugLogoDotpngRouteImport } from './routes/s.$slug_.logo[.]png'
+import { Route as SSlugManifestDotwebmanifestRouteImport } from './routes/s.$slug_.manifest[.]webmanifest'
 import { Route as SSlugMerchantDotxmlRouteImport } from './routes/s.$slug_.merchant[.]xml'
 import { Route as SSlugMetaDotxmlRouteImport } from './routes/s.$slug_.meta[.]xml'
 import { Route as SSlugRobotsDottxtRouteImport } from './routes/s.$slug_.robots[.]txt'
@@ -58,6 +62,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppIconDotpngRoute = AppIconDotpngRouteImport.update({
+  id: '/app-icon.png',
+  path: '/app-icon.png',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -66,6 +75,11 @@ const AuthRoute = AuthRouteImport.update({
 const HulpRoute = HulpRouteImport.update({
   id: '/hulp',
   path: '/hulp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManifestDotwebmanifestRoute = ManifestDotwebmanifestRouteImport.update({
+  id: '/manifest.webmanifest',
+  path: '/manifest.webmanifest',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MarktRoute = MarktRouteImport.update({
@@ -160,6 +174,11 @@ const SSlugZoekenRoute = SSlugZoekenRouteImport.update({
   path: '/zoeken',
   getParentRoute: () => SSlugRoute,
 } as any)
+const SSlugAppIconDotpngRoute = SSlugAppIconDotpngRouteImport.update({
+  id: '/s/$slug_/app-icon.png',
+  path: '/s/$slug/app-icon.png',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SSlugFaviconDotsvgRoute = SSlugFaviconDotsvgRouteImport.update({
   id: '/s/$slug_/favicon.svg',
   path: '/s/$slug/favicon.svg',
@@ -175,6 +194,12 @@ const SSlugLogoDotpngRoute = SSlugLogoDotpngRouteImport.update({
   path: '/s/$slug/logo.png',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SSlugManifestDotwebmanifestRoute =
+  SSlugManifestDotwebmanifestRouteImport.update({
+    id: '/s/$slug_/manifest.webmanifest',
+    path: '/s/$slug/manifest.webmanifest',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const SSlugMerchantDotxmlRoute = SSlugMerchantDotxmlRouteImport.update({
   id: '/s/$slug_/merchant.xml',
   path: '/s/$slug/merchant.xml',
@@ -252,8 +277,10 @@ const SSlugBibliotheekHandleLezenRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/app-icon.png': typeof AppIconDotpngRoute
   '/auth': typeof AuthRoute
   '/hulp': typeof HulpRoute
+  '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/markt': typeof MarktRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -271,9 +298,11 @@ export interface FileRoutesByFullPath {
   '/beheer/$shopId': typeof AuthenticatedBeheerShopIdRoute
   '/markt/beheer': typeof AuthenticatedMarktBeheerRoute
   '/s/$slug/zoeken': typeof SSlugZoekenRoute
+  '/s/$slug/app-icon.png': typeof SSlugAppIconDotpngRoute
   '/s/$slug/favicon.svg': typeof SSlugFaviconDotsvgRoute
   '/s/$slug/feed.xml': typeof SSlugFeedDotxmlRoute
   '/s/$slug/logo.png': typeof SSlugLogoDotpngRoute
+  '/s/$slug/manifest.webmanifest': typeof SSlugManifestDotwebmanifestRoute
   '/s/$slug/merchant.xml': typeof SSlugMerchantDotxmlRoute
   '/s/$slug/meta.xml': typeof SSlugMetaDotxmlRoute
   '/s/$slug/robots.txt': typeof SSlugRobotsDottxtRoute
@@ -292,8 +321,10 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/app-icon.png': typeof AppIconDotpngRoute
   '/auth': typeof AuthRoute
   '/hulp': typeof HulpRoute
+  '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/markt': typeof MarktRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -310,9 +341,11 @@ export interface FileRoutesByTo {
   '/beheer/$shopId': typeof AuthenticatedBeheerShopIdRoute
   '/markt/beheer': typeof AuthenticatedMarktBeheerRoute
   '/s/$slug/zoeken': typeof SSlugZoekenRoute
+  '/s/$slug/app-icon.png': typeof SSlugAppIconDotpngRoute
   '/s/$slug/favicon.svg': typeof SSlugFaviconDotsvgRoute
   '/s/$slug/feed.xml': typeof SSlugFeedDotxmlRoute
   '/s/$slug/logo.png': typeof SSlugLogoDotpngRoute
+  '/s/$slug/manifest.webmanifest': typeof SSlugManifestDotwebmanifestRoute
   '/s/$slug/merchant.xml': typeof SSlugMerchantDotxmlRoute
   '/s/$slug/meta.xml': typeof SSlugMetaDotxmlRoute
   '/s/$slug/robots.txt': typeof SSlugRobotsDottxtRoute
@@ -332,8 +365,10 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/app-icon.png': typeof AppIconDotpngRoute
   '/auth': typeof AuthRoute
   '/hulp': typeof HulpRoute
+  '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/markt': typeof MarktRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -351,9 +386,11 @@ export interface FileRoutesById {
   '/_authenticated/beheer/$shopId': typeof AuthenticatedBeheerShopIdRoute
   '/_authenticated/markt_/beheer': typeof AuthenticatedMarktBeheerRoute
   '/s/$slug/zoeken': typeof SSlugZoekenRoute
+  '/s/$slug_/app-icon.png': typeof SSlugAppIconDotpngRoute
   '/s/$slug_/favicon.svg': typeof SSlugFaviconDotsvgRoute
   '/s/$slug_/feed.xml': typeof SSlugFeedDotxmlRoute
   '/s/$slug_/logo.png': typeof SSlugLogoDotpngRoute
+  '/s/$slug_/manifest.webmanifest': typeof SSlugManifestDotwebmanifestRoute
   '/s/$slug_/merchant.xml': typeof SSlugMerchantDotxmlRoute
   '/s/$slug_/meta.xml': typeof SSlugMetaDotxmlRoute
   '/s/$slug_/robots.txt': typeof SSlugRobotsDottxtRoute
@@ -374,8 +411,10 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/app-icon.png'
     | '/auth'
     | '/hulp'
+    | '/manifest.webmanifest'
     | '/markt'
     | '/reset-password'
     | '/robots.txt'
@@ -393,9 +432,11 @@ export interface FileRouteTypes {
     | '/beheer/$shopId'
     | '/markt/beheer'
     | '/s/$slug/zoeken'
+    | '/s/$slug/app-icon.png'
     | '/s/$slug/favicon.svg'
     | '/s/$slug/feed.xml'
     | '/s/$slug/logo.png'
+    | '/s/$slug/manifest.webmanifest'
     | '/s/$slug/merchant.xml'
     | '/s/$slug/meta.xml'
     | '/s/$slug/robots.txt'
@@ -414,8 +455,10 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/app-icon.png'
     | '/auth'
     | '/hulp'
+    | '/manifest.webmanifest'
     | '/markt'
     | '/reset-password'
     | '/robots.txt'
@@ -432,9 +475,11 @@ export interface FileRouteTypes {
     | '/beheer/$shopId'
     | '/markt/beheer'
     | '/s/$slug/zoeken'
+    | '/s/$slug/app-icon.png'
     | '/s/$slug/favicon.svg'
     | '/s/$slug/feed.xml'
     | '/s/$slug/logo.png'
+    | '/s/$slug/manifest.webmanifest'
     | '/s/$slug/merchant.xml'
     | '/s/$slug/meta.xml'
     | '/s/$slug/robots.txt'
@@ -453,8 +498,10 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/app-icon.png'
     | '/auth'
     | '/hulp'
+    | '/manifest.webmanifest'
     | '/markt'
     | '/reset-password'
     | '/robots.txt'
@@ -472,9 +519,11 @@ export interface FileRouteTypes {
     | '/_authenticated/beheer/$shopId'
     | '/_authenticated/markt_/beheer'
     | '/s/$slug/zoeken'
+    | '/s/$slug_/app-icon.png'
     | '/s/$slug_/favicon.svg'
     | '/s/$slug_/feed.xml'
     | '/s/$slug_/logo.png'
+    | '/s/$slug_/manifest.webmanifest'
     | '/s/$slug_/merchant.xml'
     | '/s/$slug_/meta.xml'
     | '/s/$slug_/robots.txt'
@@ -495,8 +544,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AppIconDotpngRoute: typeof AppIconDotpngRoute
   AuthRoute: typeof AuthRoute
   HulpRoute: typeof HulpRoute
+  ManifestDotwebmanifestRoute: typeof ManifestDotwebmanifestRoute
   MarktRoute: typeof MarktRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -507,9 +558,11 @@ export interface RootRouteChildren {
   KCodeRoute: typeof KCodeRoute
   MediaSplatRoute: typeof MediaSplatRoute
   SSlugRoute: typeof SSlugRouteWithChildren
+  SSlugAppIconDotpngRoute: typeof SSlugAppIconDotpngRoute
   SSlugFaviconDotsvgRoute: typeof SSlugFaviconDotsvgRoute
   SSlugFeedDotxmlRoute: typeof SSlugFeedDotxmlRoute
   SSlugLogoDotpngRoute: typeof SSlugLogoDotpngRoute
+  SSlugManifestDotwebmanifestRoute: typeof SSlugManifestDotwebmanifestRoute
   SSlugMerchantDotxmlRoute: typeof SSlugMerchantDotxmlRoute
   SSlugMetaDotxmlRoute: typeof SSlugMetaDotxmlRoute
   SSlugRobotsDottxtRoute: typeof SSlugRobotsDottxtRoute
@@ -537,6 +590,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app-icon.png': {
+      id: '/app-icon.png'
+      path: '/app-icon.png'
+      fullPath: '/app-icon.png'
+      preLoaderRoute: typeof AppIconDotpngRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -549,6 +609,13 @@ declare module '@tanstack/react-router' {
       path: '/hulp'
       fullPath: '/hulp'
       preLoaderRoute: typeof HulpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manifest.webmanifest': {
+      id: '/manifest.webmanifest'
+      path: '/manifest.webmanifest'
+      fullPath: '/manifest.webmanifest'
+      preLoaderRoute: typeof ManifestDotwebmanifestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/markt': {
@@ -677,6 +744,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SSlugZoekenRouteImport
       parentRoute: typeof SSlugRoute
     }
+    '/s/$slug_/app-icon.png': {
+      id: '/s/$slug_/app-icon.png'
+      path: '/s/$slug/app-icon.png'
+      fullPath: '/s/$slug/app-icon.png'
+      preLoaderRoute: typeof SSlugAppIconDotpngRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/s/$slug_/favicon.svg': {
       id: '/s/$slug_/favicon.svg'
       path: '/s/$slug/favicon.svg'
@@ -696,6 +770,13 @@ declare module '@tanstack/react-router' {
       path: '/s/$slug/logo.png'
       fullPath: '/s/$slug/logo.png'
       preLoaderRoute: typeof SSlugLogoDotpngRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/s/$slug_/manifest.webmanifest': {
+      id: '/s/$slug_/manifest.webmanifest'
+      path: '/s/$slug/manifest.webmanifest'
+      fullPath: '/s/$slug/manifest.webmanifest'
+      preLoaderRoute: typeof SSlugManifestDotwebmanifestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/s/$slug_/merchant.xml': {
@@ -857,8 +938,10 @@ const SSlugRouteWithChildren = SSlugRoute._addFileChildren(SSlugRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AppIconDotpngRoute: AppIconDotpngRoute,
   AuthRoute: AuthRoute,
   HulpRoute: HulpRoute,
+  ManifestDotwebmanifestRoute: ManifestDotwebmanifestRoute,
   MarktRoute: MarktRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
@@ -869,9 +952,11 @@ const rootRouteChildren: RootRouteChildren = {
   KCodeRoute: KCodeRoute,
   MediaSplatRoute: MediaSplatRoute,
   SSlugRoute: SSlugRouteWithChildren,
+  SSlugAppIconDotpngRoute: SSlugAppIconDotpngRoute,
   SSlugFaviconDotsvgRoute: SSlugFaviconDotsvgRoute,
   SSlugFeedDotxmlRoute: SSlugFeedDotxmlRoute,
   SSlugLogoDotpngRoute: SSlugLogoDotpngRoute,
+  SSlugManifestDotwebmanifestRoute: SSlugManifestDotwebmanifestRoute,
   SSlugMerchantDotxmlRoute: SSlugMerchantDotxmlRoute,
   SSlugMetaDotxmlRoute: SSlugMetaDotxmlRoute,
   SSlugRobotsDottxtRoute: SSlugRobotsDottxtRoute,

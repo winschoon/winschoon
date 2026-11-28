@@ -1188,6 +1188,67 @@ export type Database = {
           },
         ]
       }
+      shop_push_runs: {
+        Row: {
+          last_sent_at: string
+          shop_id: string
+        }
+        Insert: {
+          last_sent_at?: string
+          shop_id: string
+        }
+        Update: {
+          last_sent_at?: string
+          shop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_push_runs_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: true
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          shop_id: string
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          shop_id: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          shop_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_push_subscriptions_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shop_quality_checks: {
         Row: {
           accessibility: number | null
@@ -1698,6 +1759,7 @@ export type Database = {
         Args: { _batch: string; _owner: string }
         Returns: string
       }
+      claim_shop_push: { Args: { _shop: string }; Returns: boolean }
       contact_shop_seller: {
         Args: { _listing: string; _message: string }
         Returns: string

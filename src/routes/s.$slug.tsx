@@ -10,6 +10,7 @@ import { useLang } from "@/lib/i18n";
 import { ShopEditorProvider, Editable } from "@/components/shop/ShopEditor";
 import { BrandLogo } from '@/components/site/BrandLogo';
 import { logoPack } from '@/lib/logo';
+import { ShopAppInstall } from '@/components/shop/ShopAppInstall';
 
 export const Route = createFileRoute("/s/$slug")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(shopQuery(params.slug)),
@@ -79,6 +80,7 @@ function ShopLayout() {
           </nav>
         )}</Editable>
       </header>
+      <ShopAppInstall shop={shop} />
       <ShopTracker shopId={shop.id} />
       <ShopAnalytics shopId={shop.id} />
       <Outlet />

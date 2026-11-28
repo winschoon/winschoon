@@ -7,12 +7,14 @@ import {
   HeadContent,
   Scripts,
   type ErrorComponentProps,
+  useRouterState,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { HelpButton } from "@/components/site/HelpButton";
 import { LangProvider } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
+import { AppWorkerRoot } from '@/components/site/AppInstall';
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -114,10 +116,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const path = useRouterState({ select: s => s.location.pathname });
+  const shop = path.match(/^\/s\/([a-z0-9-]+)(?:\/|$)/)?.[1];
+  const appBase = shop ? `/s/${shop}` : '';
   return (
     <html lang="nl">
       <head>
         <HeadContent />
+        <link rel="manifest" href={`${appBase}/manifest.webmanifest`} />
+        <link rel="apple-touch-icon" href={`${appBase}/app-icon.png`} />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
       </head>
       <body>
         {children}
@@ -143,6 +152,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <LangProvider>
+        <AppWorkerRoot />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
         <HelpButton />

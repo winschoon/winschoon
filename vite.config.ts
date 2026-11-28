@@ -8,8 +8,17 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { VitePWA } from 'vite-plugin-pwa';
+import { appWorkboxOptions } from './src/lib/pwa-worker';
 
 export default defineConfig({
+  vite: {
+    plugins: [VitePWA({
+      strategies: 'generateSW', filename: 'sw.js', outDir: 'dist/client',
+      manifest: false, injectRegister: null, registerType: 'autoUpdate', devOptions: { enabled: false },
+      workbox: appWorkboxOptions,
+    })],
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

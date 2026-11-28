@@ -115,3 +115,11 @@
 - [ ] Actual gated batch creation — intentionally not executed: current shops lack seven full healthy days, daily imports and verified social publishing; no additional shops created
 - [x] Server gate: seven completed Amsterdam days for all ten shops, healthy pages, every hourly doctor green, verified exact CJ daily imports and privileged social publication receipts
 - [x] Batch status/health/real visitors/paid sales/revenue and per-shop missing evidence displayed; current ten shops remain batch one, zero growth triggered; 32 focused tests passed
+
+## Round 11 – shop and platform phone apps
+- [x] Per-shop and platform manifests/icons and installation controls; all eleven app icons verified at 512×512, distinct identities and valid launch scopes
+- [x] Generated Workbox offline shell, network-first storefront/product pages, explicit public-query copies and preview/iframe/dev guards; private accounts/orders/downloads excluded
+- [x] Mobile checkout autofill, large touch inputs, offline warning and disabled offline order submission; phone installation dialogs and checkout checked without hydration errors
+- [x] Optional verified-customer offer opt-in/unsubscribe with private subscriptions, encrypted VAPID delivery, owner-only confirmation and bounded one-per-24h sends to at most 100 recipients
+- [x] Unit generation verifies root-relative precache URLs with no client/ prefix; public offline catalogue and shop separation tests pass; preview registers zero workers
+- [ ] Publish and verify actual Android/iPhone installation, cold offline shop/product startup and real push opt-in/delivery — requires published app and supported devices; no production dist/client/sw.js artifact is exposed in this development environment, so live offline support and delivery are not yet verified

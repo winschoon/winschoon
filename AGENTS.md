@@ -68,3 +68,5 @@ use the editor.
 - A manual request reserves exactly ten slots under a database lock; the explicit preparation loop is bounded to ten and serializes server AI with durable progress and pause-on-error. Browser canvas prepares the approved 512px logo; a temporary SQL-only hourly job inserts one prepared shop every two hours and unschedules itself after ten, without ever creating another batch.
 
 - Existing staggered doctor/SEO callbacks include completed batch descendants sharing the original slot, with a fixed family cap; newly created shops receive daily quality checks without activating a new scaling batch.
+- Shop apps use distinct same-origin manifests and passive approved logo PNGs; one generated Workbox worker caches only anonymous storefront HTML and explicit public catalogue queries, never account/order data or downloads. Preview/iframe/dev registration is refused so stale app shells cannot affect editing.
+- Offer push uses app-derived VAPID keys, verified customer opt-in and owner-authorized bounded sends; validate provider endpoints and allow only same-shop notification destinations to prevent SSRF and cross-tenant delivery.
