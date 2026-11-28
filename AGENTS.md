@@ -55,3 +55,5 @@ use the editor.
 - Logo packs store coordinated symbol/name SVG variants and a 512px PNG; authenticated preview-and-approval saves passive SVG only and checks ownership again, keeping header/favicon/social/Google identity in sync.
 
 - Per-shop team roles come from protected shop_team rows: owners manage teams/settings, editors edit content/orders/media, viewers read only; verified-email invitation acceptance and primary-ownership/tenant-assignment guards prevent escalation.
+
+- Managed social sign-in returns to the public /auth page and navigates only after a validated session; this avoids protected-route callback races and preserves provider identity linking.

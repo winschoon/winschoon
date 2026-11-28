@@ -296,3 +296,17 @@
 .dark .brand-logo-light,.shop-signature[data-shop='sportsprong'] .brand-logo-light,.logo-dark-preview .brand-logo-light { visibility:hidden; }
 .dark .brand-logo-dark,.shop-signature[data-shop='sportsprong'] .brand-logo-dark,.logo-dark-preview .brand-logo-dark { visibility:visible; }
 .logo-dark-preview { background:oklch(.22 .025 165); }
+
+/* Google provider branding uses neutral colors independent of the shop palette. */
+:root { --google-background: oklch(1 0 0); --google-border: oklch(0.567 0.005 154); --google-foreground: oklch(0.239 0 0); }
+.dark { --google-background: oklch(0.187 0.002 286); --google-border: oklch(0.651 0.005 154); --google-foreground: oklch(0.916 0 0); }
+.google-sign-in, .google-sign-in:hover {
+  background: var(--google-background);
+  border-color: var(--google-border);
+  color: var(--google-foreground);
+  font-family: "Google Sans", var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.google-sign-in svg { flex-shrink: 0; }

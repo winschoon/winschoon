@@ -92,3 +92,9 @@
 - [ ] Round 15: per-channel UTM attribution, visitors/sales/buyer enquiries/cost, weekly effort allocation and admin rankings
 - [ ] Round 15: copyable Flippa/Acquire.com/Empire Flippers/Dutch listing packages and checklist
 - [ ] Round 16 implementation held until rounds 13/14 are supplied and completed; no campaigns or scaling activated
+
+## Round 10 – Google login
+- [x] Enable managed Google, Google-first login/signup and secondary email/password
+- [x] Verify existing verified-email admin assignment and all ten owner shops
+- [x] Desktop/mobile Google-first login/signup, secondary email form, signed-in owner redirect, ten shop management links and admin access verified; shop access tests passed
+- Google provider is enabled; actual Google consent/identity-linking requires the account holder and was not exercised by the secure session check.
