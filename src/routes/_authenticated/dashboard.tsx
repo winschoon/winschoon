@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/metadata";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Plus, ExternalLink } from "lucide-react";
@@ -9,7 +10,7 @@ import { useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   loader: ({ context }) => context.queryClient.ensureQueryData(myShopsQuery),
-  head: () => ({ meta: [{ title: "Mijn winkels - WINSCHOON" }, { name: "robots", content: "noindex" }] }),
+  head: () => pageMeta("Mijn winkels - WINSCHOON","Beheer je Winschoon-winkels."),
   component: Dashboard,
 });
 

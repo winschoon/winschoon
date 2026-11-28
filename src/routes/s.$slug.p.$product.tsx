@@ -32,7 +32,6 @@ export const Route = createFileRoute("/s/$slug/p/$product")({
       ...identity,
       meta: [
         ...identity.meta,
-        { title: `${p.name} - ${loaderData.shopName}` },
         { name: "description", content: desc },
         { property: "og:title", content: p.name },
         { property: "og:description", content: desc },
@@ -56,6 +55,7 @@ function ProductPage() {
   const order = useServerFn(placeOrder);
   const [done, setDone] = useState(false);
   const [qty, setQty] = useState(1);
+  const [cartAdded,setCartAdded]=useState(false);
   const mut = useMutation({
     mutationFn: order,
     onSuccess: (r) => { if (r.ok) setDone(true); },
@@ -77,7 +77,7 @@ function ProductPage() {
         {product.is_affiliate && product.affiliate_url ? (
           <div className="mt-8 space-y-2">
             <span className="inline-block rounded bg-sponsored px-2 py-1 text-xs font-semibold text-sponsored-foreground">{SPONSORED_LABEL}</span>
-            <a href={product.affiliate_url} target="_blank" rel={SPONSORED_REL} className="flex w-full items-center justify-center gap-2 rounded-[var(--radius)] px-5 py-3 font-semibold text-white" style={{ backgroundColor: shop.primary_color }}>
+            <a href={product.affiliate_url} target="_blank" rel={`${SPONSORED_REL} nofollow`} className="flex w-full items-center justify-center gap-2 rounded-[var(--radius)] px-5 py-3 font-semibold text-primary-foreground" style={{ backgroundColor: shop.primary_color }}>
               {t.viewAtPartner} <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
@@ -92,7 +92,7 @@ function ProductPage() {
               mut.mutate({ data: { shopId: shop.id, productId: product.id, qty, name: String(f.get("name") ?? ""), email: String(f.get("email") ?? ""), address: String(f.get("address") ?? "") } });
             }}
           >
-            <Button type="button" variant="outline" onClick={() => trackShop(shop.id,'cart',window.location.pathname)}>{lang === 'nl' ? 'In winkelwagen' : lang === 'en' ? 'Add to cart' : 'ټوکرۍ ته اضافه کړئ'}</Button>
+            <Button type="button" variant="outline" onClick={() => {setCartAdded(true);trackShop(shop.id,'cart',window.location.pathname);}}>{cartAdded ? (lang === 'nl' ? 'Toegevoegd ✓' : lang === 'en' ? 'Added ✓' : 'اضافه شو ✓') : (lang === 'nl' ? 'In winkelwagen' : lang === 'en' ? 'Add to cart' : 'ټوکرۍ ته اضافه کړئ')}</Button>
             <div className="grid grid-cols-2 gap-3">
               <div><Label htmlFor="o-name">{t.name}</Label><Input id="o-name" name="name" required maxLength={120} /></div>
               <div><Label htmlFor="o-email">{t.email}</Label><Input id="o-email" name="email" type="email" required /></div>
@@ -100,9 +100,9 @@ function ProductPage() {
             {!product.is_digital && <div><Label htmlFor="o-address">{t.address}</Label><Textarea id="o-address" name="address" rows={2} required /></div>}
             <div className="flex items-end gap-3">
               <div className="w-24"><Label htmlFor="o-qty">{t.quantity}</Label><Input id="o-qty" type="number" min={1} max={99} value={qty} onChange={(e) => setQty(Math.max(1, Math.min(99, Number(e.target.value) || 1)))} /></div>
-              <button type="submit" disabled={mut.isPending} className="flex-1 rounded-[var(--radius)] px-5 py-2.5 font-semibold text-white disabled:opacity-60" style={{ backgroundColor: shop.primary_color }}>
+              <Button type="submit" disabled={mut.isPending} className="flex-1 rounded-[var(--radius)] px-5 py-2.5 font-semibold text-primary-foreground disabled:opacity-60" style={{ backgroundColor: shop.primary_color }}>
                 {t.order} · {formatPrice(product.price_cents * qty)}
-              </button>
+              </Button>
             </div>
             {(mut.isError || mut.data?.ok === false) && <p className="text-sm text-destructive">Bestellen mislukt. Probeer het opnieuw.</p>}
           </form>

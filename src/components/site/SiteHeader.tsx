@@ -9,10 +9,10 @@ export function SiteHeader() {
   const user = useSessionUser();
   return (
     <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+      <div className="site-header-inner mx-auto max-w-6xl px-4 py-3">
         <Link to="/" className="flex shrink-0 items-center gap-2">
           <WinschoonMark />
-          <span className="font-display text-lg font-bold tracking-tight">WINSCHOON</span>
+          <span className="font-display text-lg font-bold">WINSCHOON</span>
         </Link>
         <nav className="flex min-w-0 items-center gap-2 text-sm">
           <Link to="/hulp" className="hidden rounded-full px-3 py-1.5 hover:bg-secondary sm:inline">{t.help}</Link>

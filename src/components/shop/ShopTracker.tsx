@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 export function trackShop(shopId: string, kind: 'view'|'heartbeat'|'cart'|'error', path: string) {
   let visitor = sessionStorage.getItem('winschoon-visitor');
   if (!visitor) { visitor=crypto.randomUUID(); sessionStorage.setItem('winschoon-visitor',visitor); }
-  void supabase.rpc('record_shop_activity',{ _shop: shopId, _visitor: visitor, _path: path.slice(0,250), _kind: kind });
+  void supabase.rpc('record_shop_activity',{ _shop: shopId, _visitor: visitor, _path: path.slice(0,250), _kind: kind }).then(({error})=>{if(error)console.warn('Activity could not be recorded');});
 }
 export function ShopTracker({ shopId }: { shopId: string }) {
   const path = useLocation({select:(l)=>l.pathname});

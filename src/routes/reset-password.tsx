@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/metadata";
 import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -9,7 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({ meta: [{ title: "Nieuw wachtwoord - WINSCHOON" }, { name: "robots", content: "noindex" }] }),
+  head: () => pageMeta("Nieuw wachtwoord - WINSCHOON","Herstel je Winschoon-wachtwoord."),
   component: ResetPage,
 });
 

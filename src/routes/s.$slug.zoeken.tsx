@@ -1,3 +1,4 @@
+import { shopHead } from "@/lib/shop-identity";
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ProductCard } from "@/components/shop/ProductCard";
@@ -8,8 +9,8 @@ import { useLang } from "@/lib/i18n";
 export const Route = createFileRoute("/s/$slug/zoeken")({
   validateSearch: (s: Record<string, unknown>) => ({ q: typeof s["q"] === "string" ? s["q"] : "" }),
   loaderDeps: ({ search }) => ({ q: search.q }),
-  loader: ({ context, deps }) => context.queryClient.ensureQueryData(networkQuery(deps.q)),
-  head: () => ({ meta: [{ title: "Zoeken" }, { name: "robots", content: "noindex" }] }),
+  loader: async ({context,deps,params}) => { const shop=await context.queryClient.ensureQueryData(shopQuery(params.slug)); await context.queryClient.ensureQueryData(networkQuery(deps.q)); return shop.shop; },
+  head: ({loaderData}) => loaderData ? shopHead(loaderData,"Zoeken","/zoeken") : {meta:[{title:"Shop search unavailable"},{name:"robots",content:"noindex"}]},
   component: ShopSearch,
 });
 

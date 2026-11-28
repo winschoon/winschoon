@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/metadata";
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -13,7 +14,7 @@ import { slugify } from "@/lib/format";
 import { LANGS, useLang, type Lang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/nieuw")({
-  head: () => ({ meta: [{ title: "Nieuwe AI-webshop - WINSCHOON" }, { name: "robots", content: "noindex" }] }),
+  head: () => pageMeta("Nieuwe AI-webshop - WINSCHOON","Maak een nieuwe winkel met AI."),
   component: Wizard,
 });
 
@@ -64,7 +65,7 @@ function Wizard() {
       <main className="mx-auto max-w-2xl px-4 py-10">
         <h1 className="text-3xl font-bold">{t.newShop}</h1>
         <div className="mt-5 flex gap-2 text-sm font-semibold">
-          {[1, 2].map((n) => <button key={n} type="button" onClick={() => setStep(n)} className={`flex-1 rounded-full px-3 py-2 ${step === n ? "bg-ink text-ink-foreground" : "bg-secondary"}`}>{n === 1 ? "1. Jouw winkel" : "2. Uiterlijk & AI"}</button>)}
+          {[1, 2].map((n) => <Button variant="ghost" key={n} type="button" onClick={() => setStep(n)} className={`flex-1 rounded-full px-3 py-2 ${step === n ? "bg-ink text-ink-foreground" : "bg-secondary"}`}>{n === 1 ? "1. Jouw winkel" : "2. Uiterlijk & AI"}</Button>)}
         </div>
         <form
           className="mt-6 space-y-5 rounded-[var(--radius)] border border-border bg-card p-6"
@@ -114,13 +115,13 @@ function Wizard() {
               <div>
                 <Label>Thema</Label>
                 <div className="mt-2 grid grid-cols-2 gap-3">
-                  {THEMES.map((th) => <button key={th.key} type="button" onClick={() => setTheme(th.key)} className={`rounded-lg border p-3 text-start ${theme === th.key ? "border-primary bg-primary/5" : "border-border"}`}><span className="flex items-center justify-between font-bold">{th.label}{theme === th.key && <Check className="h-4 w-4 text-primary" />}</span><span className="mt-1 block text-xs text-muted-foreground">{th.desc}</span></button>)}
+                  {THEMES.map((th) => <Button variant="ghost" key={th.key} type="button" onClick={() => setTheme(th.key)} className={`rounded-lg border p-3 text-start ${theme === th.key ? "border-primary bg-primary/5" : "border-border"}`}><span className="flex items-center justify-between font-bold">{th.label}{theme === th.key && <Check className="h-4 w-4 text-primary" />}</span><span className="mt-1 block text-xs text-muted-foreground">{th.desc}</span></Button>)}
                 </div>
               </div>
               <div>
                 <Label>Kleuren</Label>
                 <div className="mt-2 flex gap-2">
-                  {PALETTES.map(([p, a]) => <button key={p} type="button" aria-label={`Kleuren ${p} en ${a}`} onClick={() => { setPrimary(p); setAccent(a); }} className={`flex h-10 w-16 overflow-hidden rounded-lg border-2 ${primary === p && accent === a ? "border-foreground" : "border-transparent"}`}><span className="h-full w-1/2" style={{ background: p }} /><span className="h-full w-1/2" style={{ background: a }} /></button>)}
+                  {PALETTES.map(([p, a]) => <Button variant="ghost" key={p} type="button" aria-label={`Kleuren ${p} en ${a}`} onClick={() => { setPrimary(p); setAccent(a); }} className={`flex h-10 w-16 overflow-hidden rounded-lg border-2 ${primary === p && accent === a ? "border-foreground" : "border-transparent"}`}><span className="h-full w-1/2" style={{ background: p }} /><span className="h-full w-1/2" style={{ background: a }} /></Button>)}
                 </div>
                 <div className="mt-3 flex gap-4"><label className="flex items-center gap-2 text-sm">Primair <input type="color" value={primary} onChange={(e) => setPrimary(e.target.value)} className="h-8 w-10 rounded" /></label><label className="flex items-center gap-2 text-sm">Accent <input type="color" value={accent} onChange={(e) => setAccent(e.target.value)} className="h-8 w-10 rounded" /></label></div>
               </div>

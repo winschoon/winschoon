@@ -13,11 +13,11 @@ export function ProductVisual({ name, imageUrl, color, digital, priority = false
     <div
       role="img"
       aria-label={name}
-      className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-[var(--radius)]"
-      style={{ background: `linear-gradient(140deg, color-mix(in oklab, ${color} 30%, white), color-mix(in oklab, ${color} 70%, white))` }}
+      className="product-placeholder relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg"
+      style={{ ["--shop-primary" as string]: color }}
     >
-      <span className="font-display text-5xl font-bold text-white/90 drop-shadow-sm">{initials}</span>
-      <Icon className="absolute bottom-3 end-3 h-5 w-5 text-white/80" aria-hidden="true" />
+      <span className="font-display text-5xl font-bold text-primary-foreground drop-shadow-sm">{initials}</span>
+      <Icon className="absolute bottom-3 end-3 h-5 w-5 text-primary-foreground" aria-hidden="true" />
     </div>
   );
 }

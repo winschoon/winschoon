@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Search } from "lucide-react";
@@ -25,9 +26,9 @@ export function SearchBar({ initial = "", shop, size = "lg" }: { initial?: strin
         aria-label={t.search}
         className={`min-w-0 flex-1 bg-transparent outline-hidden ${size === "lg" ? "py-2 text-base" : "py-1 text-sm"}`}
       />
-      <button type="submit" className="shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+      <Button type="submit" className="shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
         {t.search}
-      </button>
+      </Button>
     </form>
   );
 }

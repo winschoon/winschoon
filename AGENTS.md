@@ -35,3 +35,7 @@ use the editor.
 - Keep server AI calls and media processing in server-only helpers called by authenticated server functions; never ship privileged clients or prompts to browser code.
 - Use a private media bucket with a constrained image-serving route because public buckets are blocked by workspace policy.
 - Use route loaders with shared Query options, and keep page/feature components outside routes so file-based routing stays unambiguous.
+- Shop identity metadata must be built from the shop's verified domain, title template and contact; domain requests must never activate themselves.
+- Monitoring stores anonymous session IDs and pathname only; owner-only aggregates and private data-free broadcasts keep visitors from observing other shops.
+- Revenue means paid or shipped orders, not merely placed orders; daily boundaries use Europe/Amsterdam.
+- Daily summary email and scheduling remain disabled until a sender domain is configured and verified; never silently add paid email providers.

@@ -12,6 +12,7 @@ import { useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: [{rel:"icon",href:"/favicon.svg",type:"image/svg+xml"}],
     meta: [
       { title: "WINSCHOON - Gratis je eigen AI-webshop" },
       { name: "description", content: "Open gratis een webshop. AI maakt je logo, slogan, menu en eerste 10 producten. Zoek door alle Winschoon-winkels." },

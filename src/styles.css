@@ -83,7 +83,7 @@
 
 :root {
   --radius: 0.875rem;
-  --background: oklch(0.985 0.012 85);
+  --background: oklch(0.985 0.003 160);
   --foreground: oklch(0.22 0.03 280);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.22 0.03 280);
@@ -91,9 +91,9 @@
   --popover-foreground: oklch(0.22 0.03 280);
   --primary: oklch(0.63 0.19 35);
   --primary-foreground: oklch(0.99 0.01 85);
-  --secondary: oklch(0.94 0.025 85);
+  --secondary: oklch(0.95 0.02 160);
   --secondary-foreground: oklch(0.25 0.03 280);
-  --muted: oklch(0.95 0.015 85);
+  --muted: oklch(0.95 0.006 160);
   --muted-foreground: oklch(0.48 0.03 280);
   --accent: oklch(0.88 0.08 150);
   --accent-foreground: oklch(0.25 0.05 160);
@@ -171,7 +171,7 @@
   }
   h1, h2, h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
   }
   [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3 {
     font-family: "Vazirmatn", var(--font-sans);
@@ -188,7 +188,7 @@
 .shop-theme-minimal h1, .shop-theme-minimal h2, .shop-theme-minimal h3 { font-family: var(--font-sans); font-weight: 500; }
 .shop-theme-bold { --radius: 0; }
 .shop-theme-bold .shop-hero { background: var(--shop-accent); color: oklch(0.98 0.01 85); }
-.shop-theme-bold h1 { text-transform: uppercase; font-family: var(--font-sans); font-weight: 900; letter-spacing: -0.03em; }
+.shop-theme-bold h1 { text-transform: uppercase; font-family: var(--font-sans); font-weight: 900; letter-spacing: 0; }
 
 .dashboard-layout { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 2rem; }
 .dashboard-nav { display: flex; flex-direction: column; gap: 0.35rem; align-self: start; position: sticky; top: 100px; }
@@ -213,3 +213,7 @@
 .live-broken .live-dot { background: var(--live-broken); }
 .live-visited .live-dot { background: var(--live-visited); }
 .home-intro { background: var(--secondary); border-bottom: 1px solid var(--border); }
+
+.site-header-inner { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.product-placeholder { background: color-mix(in oklab,var(--shop-primary) 72%,var(--card)); }
+@media(max-width: 480px) { .site-header-inner { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .6rem; } .site-header-inner > a { grid-column: 1 / -1; justify-content: center; } .site-header-inner > nav { grid-column: 1 / -1; justify-content: center; } .language-switch select { max-width: 110px; } }
