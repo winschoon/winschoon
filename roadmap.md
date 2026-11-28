@@ -6,3 +6,6 @@
 - [ ] Verify tenant isolation and public order flow
 - [ ] Finish multilingual views and image assets
 - [ ] Platform-owner role assignment — waiting for owner account email
+- [ ] Round 6: separate shop SEO identities, verification fields, feeds, robots and canonical domains
+- [ ] Round 6: owner-only /admin/live with realtime visitor/page/cart/order monitoring
+- [ ] Round 6: 08:00 Amsterdam daily email and AI tips — requires verified sender domain

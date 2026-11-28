@@ -34,3 +34,18 @@ describe("Clean URLs and search", () => {
     expect(cleanSearch("planner,(x)%")).toBe("planner x");
   });
 });
+
+import { shopBase, shopTitle, liveStatus, isAmsterdamSummaryTime } from '@/lib/shop-identity';
+describe('Separate shop identity',()=>{
+ it('uses only its own verified domain',()=>{expect(shopBase({slug:'weekvonkje',verified_domain:'weekvonkje.winschoon.com'})).toBe('https://weekvonkje.winschoon.com/s/weekvonkje');expect(shopTitle({name:'Kastkompas',title_template:'{page} | {shop}'},'Producten')).toBe('Producten | Kastkompas');});
+});
+describe('Live shop colours',()=>{
+ it('green when visitors are present',()=>expect(liveStatus({visitors_now:2,visitors_today:3,broken_pages:[]})).toBe('active'));
+ it('grey when nobody visited today',()=>expect(liveStatus({visitors_now:0,visitors_today:0,broken_pages:[]})).toBe('quiet'));
+ it('red when a broken page was reported',()=>expect(liveStatus({visitors_now:2,visitors_today:3,broken_pages:['/broken']})).toBe('broken'));
+});
+describe('Amsterdam 08:00 summary',()=>{
+ it('respects winter time',()=>expect(isAmsterdamSummaryTime(new Date('2026-11-28T07:00:00Z'))).toBe(true));
+ it('respects summer time',()=>expect(isAmsterdamSummaryTime(new Date('2026-07-28T06:00:00Z'))).toBe(true));
+ it('does not send at 09:00',()=>expect(isAmsterdamSummaryTime(new Date('2026-11-28T08:00:00Z'))).toBe(false));
+});

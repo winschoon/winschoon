@@ -4,6 +4,7 @@ import { SearchBar } from "@/components/site/SearchBar";
 import { LangSwitcher } from "@/components/site/LangSwitcher";
 import { ShopLogo } from "@/components/shop/ShopLogo";
 import { shopQuery } from "@/lib/queries";
+import { ShopTracker } from "@/components/shop/ShopTracker";
 import { useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/s/$slug")({
@@ -72,6 +73,7 @@ function ShopLayout() {
           </nav>
         )}
       </header>
+      <ShopTracker shopId={shop.id} />
       <Outlet />
       <footer className="mt-16 border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground">

@@ -47,7 +47,7 @@ Artikel 7 - Conformiteit en garantie
 Producten voldoen aan de overeenkomst en de redelijke verwachtingen (wettelijke garantie, artikel 7:17 BW).
 
 Artikel 8 - Klachten
-Klachten kunnen worden gemeld via ${email}. Wij reageren binnen 14 dagen. Je kunt ook gebruikmaken van het Europese ODR-platform: https://ec.europa.eu/consumers/odr
+Klachten kunnen worden gemeld via ${email}. Wij reageren binnen 14 dagen. De Europese ODR-website is gesloten. Een geschil kan worden voorgelegd aan de bevoegde Nederlandse rechter of een toepasselijke erkende geschillencommissie.
 
 Artikel 9 - Toepasselijk recht
 Op deze overeenkomsten is Nederlands recht van toepassing.`,

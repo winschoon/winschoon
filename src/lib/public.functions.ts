@@ -1,3 +1,4 @@
+import { getRequest } from "@tanstack/react-start/server";
 import { createServerFn } from "@tanstack/react-start";
 import { notFound } from "@tanstack/react-router";
 import { z } from "zod";
@@ -5,14 +6,14 @@ import { publicClient } from "./public.server";
 import { cleanSearch } from "./format";
 
 const SHOP_COLS =
-  "id, slug, name, slogan, niche, about, language, theme, primary_color, accent_color, logo_svg, logo_url, menu, features, contact_email, is_demo";
+  "id, slug, name, slogan, niche, about, language, theme, primary_color, accent_color, logo_svg, logo_url, menu, features, contact_email, is_demo, requested_domain, verified_domain, google_verification, title_template";
 const PRODUCT_COLS =
   "id, shop_id, name, slug, description, price_cents, image_url, category, is_digital, is_affiliate, affiliate_url";
 
 export type PublicShop = {
   id: string; slug: string; name: string; slogan: string | null; niche: string | null; about: string | null;
   language: string; theme: string; primary_color: string; accent_color: string; logo_svg: string | null;
-  logo_url: string | null; menu: string[]; features: Record<string, boolean | string[]>; contact_email: string | null; is_demo: boolean;
+  logo_url: string | null; menu: string[]; features: Record<string, boolean | string[]>; contact_email: string | null; is_demo: boolean; requested_domain: string | null; verified_domain: string | null; google_verification: string | null; title_template: string;
 };
 export type PublicProduct = {
   id: string; shop_id: string; name: string; slug: string; description: string | null; price_cents: number;
@@ -36,7 +37,9 @@ export const getHome = createServerFn({ method: "GET" }).handler(async () => {
   const sb = publicClient();
   const { data, error } = await sb.from("shops").select(SHOP_COLS).order("is_demo", { ascending: false }).order("created_at").limit(24);
   if (error) throw new Error("Kon winkels niet laden");
-  return { shops: (data ?? []).map((r) => toShop(r as Record<string, unknown>)) };
+  const hostname=new URL(getRequest().url).hostname;
+  const {data:domain}=await sb.from('shops').select('slug').eq('verified_domain',hostname).maybeSingle();
+  return { shops: (data ?? []).map((r) => toShop(r as Record<string, unknown>)), domainShop:domain?.slug??null };
 });
 
 export const getShop = createServerFn({ method: "GET" })

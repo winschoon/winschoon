@@ -1,3 +1,5 @@
+import { shopHead } from "@/lib/shop-identity";
+import { trackShop } from "@/components/shop/ShopTracker";
 import { useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery, useMutation } from "@tanstack/react-query";
@@ -8,6 +10,7 @@ import { shopQuery } from "@/lib/queries";
 import { placeOrder } from "@/lib/public.functions";
 import { formatPrice, SPONSORED_LABEL, SPONSORED_REL } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -17,15 +20,18 @@ export const Route = createFileRoute("/s/$slug/p/$product")({
     const data = await context.queryClient.ensureQueryData(shopQuery(params.slug));
     const product = data.products.find((p) => p.slug === params.product);
     if (!product) throw notFound();
-    return { product, shopName: data.shop.name };
+    return { product, shopName: data.shop.name, shop: data.shop };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Product - WINSCHOON" }, { name: "robots", content: "noindex" }] };
     const p = loaderData.product;
     const desc = p.description ?? p.name;
     const img = p.image_url && /^https:\/\//.test(p.image_url) ? p.image_url : null;
+    const identity=shopHead(loaderData.shop,p.name,`/p/${p.slug}`,desc);
     return {
+      ...identity,
       meta: [
+        ...identity.meta,
         { title: `${p.name} - ${loaderData.shopName}` },
         { name: "description", content: desc },
         { property: "og:title", content: p.name },
@@ -46,7 +52,7 @@ function ProductPage() {
   const { product } = Route.useLoaderData();
   const { data } = useSuspenseQuery(shopQuery(slug));
   const { shop } = data;
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const order = useServerFn(placeOrder);
   const [done, setDone] = useState(false);
   const [qty, setQty] = useState(1);
@@ -86,6 +92,7 @@ function ProductPage() {
               mut.mutate({ data: { shopId: shop.id, productId: product.id, qty, name: String(f.get("name") ?? ""), email: String(f.get("email") ?? ""), address: String(f.get("address") ?? "") } });
             }}
           >
+            <Button type="button" variant="outline" onClick={() => trackShop(shop.id,'cart',window.location.pathname)}>{lang === 'nl' ? 'In winkelwagen' : lang === 'en' ? 'Add to cart' : 'ټوکرۍ ته اضافه کړئ'}</Button>
             <div className="grid grid-cols-2 gap-3">
               <div><Label htmlFor="o-name">{t.name}</Label><Input id="o-name" name="name" required maxLength={120} /></div>
               <div><Label htmlFor="o-email">{t.email}</Label><Input id="o-email" name="email" type="email" required /></div>

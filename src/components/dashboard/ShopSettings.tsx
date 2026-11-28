@@ -1,3 +1,4 @@
+import { IdentitySettings } from '@/components/shop/IdentitySettings';
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
@@ -24,5 +25,5 @@ export function ShopSettings({ shop, refresh }: { shop: ShopRow; refresh: () => 
     <div className="sm:col-span-2"><Label htmlFor="s-about">About</Label><Textarea id="s-about" name="about" defaultValue={shop.about ?? ''} rows={4} /></div>
     <div><Label htmlFor="s-theme">Theme</Label><select id="s-theme" name="theme" defaultValue={shop.theme} className="select-control w-full">{['modern','warm','minimal','bold'].map((x) => <option key={x}>{x}</option>)}</select></div><div><Label htmlFor="s-lang">{t.language}</Label><select id="s-lang" name="language" defaultValue={shop.language} className="select-control w-full">{LANGS.map((x) => <option value={x.code} key={x.code}>{x.label}</option>)}</select></div>
     <div><Label htmlFor="s-primary">Primary</Label><Input id="s-primary" type="color" name="primary" defaultValue={shop.primary_color} /></div><div><Label htmlFor="s-accent">Accent</Label><Input id="s-accent" type="color" name="accent" defaultValue={shop.accent_color} /></div>
-    <div className="sm:col-span-2"><Label htmlFor="s-menu">Menu</Label><Input id="s-menu" name="menu" defaultValue={menu} /></div><div className="setting-row sm:col-span-2"><Label htmlFor="s-published">Published</Label><Switch id="s-published" checked={published} onCheckedChange={setPublished} /></div><Button className="sm:col-span-2" disabled={mut.isPending}>{t.save}</Button></form></section>;
+    <div className="sm:col-span-2"><Label htmlFor="s-menu">Menu</Label><Input id="s-menu" name="menu" defaultValue={menu} /></div><div className="setting-row sm:col-span-2"><Label htmlFor="s-published">Published</Label><Switch id="s-published" checked={published} onCheckedChange={setPublished} /></div><Button className="sm:col-span-2" disabled={mut.isPending}>{t.save}</Button></form><IdentitySettings shop={shop} refresh={refresh}/></section>;
 }

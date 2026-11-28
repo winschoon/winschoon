@@ -1,3 +1,4 @@
+import { shopHead } from "@/lib/shop-identity";
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ProductCard } from "@/components/shop/ProductCard";
@@ -6,7 +7,8 @@ import { useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/s/$slug/")({
   validateSearch: (s: Record<string, unknown>): { cat?: string } => (typeof s["cat"] === "string" ? { cat: s["cat"] } : {}),
-  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  loader: ({context,params}) => context.queryClient.ensureQueryData(shopQuery(params.slug)),
+  head: ({loaderData}) => loaderData ? shopHead(loaderData.shop, loaderData.shop.name) : ({meta:[{title:"Shop unavailable"},{name:"robots",content:"noindex"}]}),
   component: ShopHome,
 });
 
@@ -22,8 +24,8 @@ function ShopHome() {
       <section className="shop-hero">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
           <p className="text-sm font-semibold uppercase tracking-wider" style={{ color: shop.theme === "bold" ? undefined : shop.primary_color }}>{shop.niche}</p>
-          <h1 className="mt-2 max-w-3xl text-4xl font-bold leading-tight sm:text-6xl">{shop.slogan ?? shop.name}</h1>
-          {shop.about && <p className="mt-4 max-w-2xl text-lg opacity-80">{shop.about}</p>}
+          <h1 className="mt-2 max-w-3xl text-4xl font-bold leading-tight sm:text-6xl">{shop.name}</h1>
+          {(shop.slogan || shop.about) && <p className="mt-4 max-w-2xl text-lg opacity-80">{shop.slogan || shop.about}</p>}
         </div>
       </section>
       <section className="mx-auto max-w-6xl px-4 py-10">

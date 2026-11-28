@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { collectionAssets } from "@/lib/collection-assets";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Sparkles, Wand2, Store } from "lucide-react";
 import { SiteHeader } from "@/components/site/SiteHeader";
@@ -20,7 +21,11 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(homeQuery),
+  loader: async ({ context }) => {
+    const data = await context.queryClient.ensureQueryData(homeQuery);
+    if(data.domainShop) throw redirect({to:'/s/$slug',params:{slug:data.domainShop}});
+    return data;
+  },
   component: Index,
 });
 
@@ -36,14 +41,13 @@ function Index() {
     <div className="min-h-screen bg-background">
       <SiteHeader />
       <main>
-        <section className="relative overflow-hidden">
-          <div aria-hidden="true" className="pointer-events-none absolute -top-32 end-[-10%] h-96 w-96 rounded-full bg-primary/20 blur-3xl" />
-          <div aria-hidden="true" className="pointer-events-none absolute top-40 start-[-10%] h-80 w-80 rounded-full bg-accent/50 blur-3xl" />
+        <section className="home-intro">
           <div className="relative mx-auto max-w-4xl px-4 pb-14 pt-16 text-center sm:pt-24">
             <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> {t.tagline}
             </p>
-            <h1 className="mt-6 text-4xl font-bold leading-[1.05] sm:text-6xl">{t.heroTitle}</h1>
+            <h1 className="mt-6 text-4xl font-bold leading-[1.05] sm:text-6xl">WINSCHOON</h1>
+            <p className="mt-4 text-2xl font-semibold">{t.heroTitle}</p>
             <p className="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">{t.heroSub}</p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link to="/nieuw" className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-soft">{t.startFree}</Link>
@@ -78,14 +82,15 @@ function Index() {
                 key={shop.id}
                 to="/s/$slug"
                 params={{ slug: shop.slug }}
-                className="group grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-[var(--radius)] border border-border bg-card p-4 transition-shadow hover:shadow-soft"
+                className="group overflow-hidden rounded-lg border border-border bg-card transition-shadow hover:shadow-soft"
               >
-                <ShopLogo name={shop.name} logoUrl={shop.logo_url} logoSvg={shop.logo_svg} color={shop.primary_color} className="h-14 w-14" />
+                {collectionAssets[shop.slug] && <img src={collectionAssets[shop.slug]} alt={shop.niche ?? shop.name} className="h-40 w-full object-cover" loading="lazy" width={400} height={240}/>}
+                <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-4"><ShopLogo name={shop.name} logoUrl={shop.logo_url} logoSvg={shop.logo_svg} color={shop.primary_color} className="h-14 w-14" />
                 <div className="min-w-0">
                   <p className="truncate font-display text-lg font-bold group-hover:underline">{shop.name}</p>
                   <p className="truncate text-sm text-muted-foreground">{shop.slogan}</p>
                   <p className="mt-1 text-xs font-medium" style={{ color: shop.primary_color }}>{shop.niche}</p>
-                </div>
+                </div></div>
               </Link>
             ))}
           </div>

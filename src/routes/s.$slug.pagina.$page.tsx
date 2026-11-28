@@ -1,3 +1,4 @@
+import { shopHead } from "@/lib/shop-identity";
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { pageQuery, shopQuery } from "@/lib/queries";
@@ -6,20 +7,9 @@ export const Route = createFileRoute("/s/$slug/pagina/$page")({
   loader: async ({ context, params }) => {
     const { shop } = await context.queryClient.ensureQueryData(shopQuery(params.slug));
     const page = await context.queryClient.ensureQueryData(pageQuery(shop.id, params.page));
-    return { title: page.title, shopName: shop.name, shopId: shop.id };
+    return { title: page.title, shopName: shop.name, shopId: shop.id, shop, pageSlug: page.slug };
   },
-  head: ({ loaderData }) => ({
-    meta: loaderData
-      ? [
-          { title: `${loaderData.title} - ${loaderData.shopName}` },
-          { name: "description", content: `${loaderData.title} van ${loaderData.shopName}` },
-          { property: "og:title", content: loaderData.title },
-          { property: "og:description", content: `${loaderData.title} van ${loaderData.shopName}` },
-          { property: "og:type", content: "article" },
-          { name: "twitter:card", content: "summary" },
-        ]
-      : [{ title: "Pagina" }, { name: "robots", content: "noindex" }],
-  }),
+  head: ({loaderData}) => loaderData ? shopHead(loaderData.shop,loaderData.title,`/pagina/${loaderData.pageSlug}`) : {meta:[{title:'Page unavailable'},{name:'robots',content:'noindex'}]},
   notFoundComponent: () => <p className="p-10 text-center">Pagina niet gevonden.</p>,
   errorComponent: () => <p className="p-10 text-center">Er ging iets mis.</p>,
   component: PageView,

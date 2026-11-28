@@ -206,3 +206,10 @@
   .dashboard-nav > * { flex-shrink: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+:root { --live-active: oklch(.60 .15 150); --live-quiet: oklch(.65 .01 250); --live-broken: oklch(.58 .22 25); --live-visited: oklch(.65 .13 85); }
+.live-shop { border: 1px solid var(--border); background: var(--card); padding: 1.5rem; border-radius: 8px; }
+.live-dot { width: .75rem; height: .75rem; border-radius: 50%; background: var(--live-quiet); }
+.live-active .live-dot { background: var(--live-active); }
+.live-broken .live-dot { background: var(--live-broken); }
+.live-visited .live-dot { background: var(--live-visited); }
+.home-intro { background: var(--secondary); border-bottom: 1px solid var(--border); }

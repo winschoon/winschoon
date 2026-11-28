@@ -212,6 +212,41 @@ export type Database = {
         }
         Relationships: []
       }
+      shop_activity: {
+        Row: {
+          created_at: string
+          id: number
+          kind: string
+          path: string
+          shop_id: string
+          visitor_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          kind: string
+          path: string
+          shop_id: string
+          visitor_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          kind?: string
+          path?: string
+          shop_id?: string
+          visitor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_activity_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shops: {
         Row: {
           about: string | null
@@ -219,6 +254,7 @@ export type Database = {
           contact_email: string | null
           created_at: string
           features: Json
+          google_verification: string | null
           id: string
           is_demo: boolean
           language: string
@@ -230,9 +266,12 @@ export type Database = {
           owner_id: string | null
           primary_color: string
           published: boolean
+          requested_domain: string | null
           slogan: string | null
           slug: string
           theme: string
+          title_template: string
+          verified_domain: string | null
         }
         Insert: {
           about?: string | null
@@ -240,6 +279,7 @@ export type Database = {
           contact_email?: string | null
           created_at?: string
           features?: Json
+          google_verification?: string | null
           id?: string
           is_demo?: boolean
           language?: string
@@ -251,9 +291,12 @@ export type Database = {
           owner_id?: string | null
           primary_color?: string
           published?: boolean
+          requested_domain?: string | null
           slogan?: string | null
           slug: string
           theme?: string
+          title_template?: string
+          verified_domain?: string | null
         }
         Update: {
           about?: string | null
@@ -261,6 +304,7 @@ export type Database = {
           contact_email?: string | null
           created_at?: string
           features?: Json
+          google_verification?: string | null
           id?: string
           is_demo?: boolean
           language?: string
@@ -272,9 +316,12 @@ export type Database = {
           owner_id?: string | null
           primary_color?: string
           published?: boolean
+          requested_domain?: string | null
           slogan?: string | null
           slug?: string
           theme?: string
+          title_template?: string
+          verified_domain?: string | null
         }
         Relationships: []
       }
@@ -390,6 +437,26 @@ export type Database = {
       }
       is_shop_owner: { Args: { _shop: string }; Returns: boolean }
       is_shop_public: { Args: { _shop: string }; Returns: boolean }
+      live_shop_metrics: {
+        Args: never
+        Returns: {
+          broken_pages: Json
+          carts_today: number
+          current_pages: Json
+          name: string
+          orders_today: number
+          revenue_today: number
+          shop_id: string
+          slug: string
+          views_today: number
+          visitors_now: number
+          visitors_today: number
+        }[]
+      }
+      record_shop_activity: {
+        Args: { _kind: string; _path: string; _shop: string; _visitor: string }
+        Returns: undefined
+      }
       resolve_short_link: {
         Args: { _code: string }
         Returns: {

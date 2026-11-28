@@ -25,9 +25,13 @@ import { Route as HulpSjablonenRouteImport } from './routes/hulp_.sjablonen'
 import { Route as KCodeRouteImport } from './routes/k.$code'
 import { Route as MediaSplatRouteImport } from './routes/media.$'
 import { Route as SSlugRouteImport } from './routes/s.$slug'
+import { Route as AuthenticatedAdminLiveRouteImport } from './routes/_authenticated/admin_.live'
 import { Route as AuthenticatedBeheerShopIdRouteImport } from './routes/_authenticated/beheer.$shopId'
 import { Route as SSlugIndexRouteImport } from './routes/s.$slug.index'
 import { Route as SSlugZoekenRouteImport } from './routes/s.$slug.zoeken'
+import { Route as SSlugFaviconDotsvgRouteImport } from './routes/s.$slug_.favicon[.]svg'
+import { Route as SSlugMerchantDotxmlRouteImport } from './routes/s.$slug_.merchant[.]xml'
+import { Route as SSlugRobotsDottxtRouteImport } from './routes/s.$slug_.robots[.]txt'
 import { Route as SSlugSitemapDotxmlRouteImport } from './routes/s.$slug_.sitemap[.]xml'
 import { Route as SSlugPProductRouteImport } from './routes/s.$slug.p.$product'
 import { Route as SSlugPaginaPageRouteImport } from './routes/s.$slug.pagina.$page'
@@ -111,6 +115,11 @@ const SSlugRoute = SSlugRouteImport.update({
   path: '/s/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminLiveRoute = AuthenticatedAdminLiveRouteImport.update({
+  id: '/admin_/live',
+  path: '/admin/live',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedBeheerShopIdRoute =
   AuthenticatedBeheerShopIdRouteImport.update({
     id: '/beheer/$shopId',
@@ -126,6 +135,21 @@ const SSlugZoekenRoute = SSlugZoekenRouteImport.update({
   id: '/zoeken',
   path: '/zoeken',
   getParentRoute: () => SSlugRoute,
+} as any)
+const SSlugFaviconDotsvgRoute = SSlugFaviconDotsvgRouteImport.update({
+  id: '/s/$slug_/favicon.svg',
+  path: '/s/$slug/favicon.svg',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SSlugMerchantDotxmlRoute = SSlugMerchantDotxmlRouteImport.update({
+  id: '/s/$slug_/merchant.xml',
+  path: '/s/$slug/merchant.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SSlugRobotsDottxtRoute = SSlugRobotsDottxtRouteImport.update({
+  id: '/s/$slug_/robots.txt',
+  path: '/s/$slug/robots.txt',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const SSlugSitemapDotxmlRoute = SSlugSitemapDotxmlRouteImport.update({
   id: '/s/$slug_/sitemap.xml',
@@ -159,8 +183,12 @@ export interface FileRoutesByFullPath {
   '/k/$code': typeof KCodeRoute
   '/media/$': typeof MediaSplatRoute
   '/s/$slug': typeof SSlugRouteWithChildren
+  '/admin/live': typeof AuthenticatedAdminLiveRoute
   '/beheer/$shopId': typeof AuthenticatedBeheerShopIdRoute
   '/s/$slug/zoeken': typeof SSlugZoekenRoute
+  '/s/$slug/favicon.svg': typeof SSlugFaviconDotsvgRoute
+  '/s/$slug/merchant.xml': typeof SSlugMerchantDotxmlRoute
+  '/s/$slug/robots.txt': typeof SSlugRobotsDottxtRoute
   '/s/$slug/sitemap.xml': typeof SSlugSitemapDotxmlRoute
   '/s/$slug/': typeof SSlugIndexRoute
   '/s/$slug/p/$product': typeof SSlugPProductRoute
@@ -181,8 +209,12 @@ export interface FileRoutesByTo {
   '/hulp/sjablonen': typeof HulpSjablonenRoute
   '/k/$code': typeof KCodeRoute
   '/media/$': typeof MediaSplatRoute
+  '/admin/live': typeof AuthenticatedAdminLiveRoute
   '/beheer/$shopId': typeof AuthenticatedBeheerShopIdRoute
   '/s/$slug/zoeken': typeof SSlugZoekenRoute
+  '/s/$slug/favicon.svg': typeof SSlugFaviconDotsvgRoute
+  '/s/$slug/merchant.xml': typeof SSlugMerchantDotxmlRoute
+  '/s/$slug/robots.txt': typeof SSlugRobotsDottxtRoute
   '/s/$slug/sitemap.xml': typeof SSlugSitemapDotxmlRoute
   '/s/$slug': typeof SSlugIndexRoute
   '/s/$slug/p/$product': typeof SSlugPProductRoute
@@ -206,8 +238,12 @@ export interface FileRoutesById {
   '/k/$code': typeof KCodeRoute
   '/media/$': typeof MediaSplatRoute
   '/s/$slug': typeof SSlugRouteWithChildren
+  '/_authenticated/admin_/live': typeof AuthenticatedAdminLiveRoute
   '/_authenticated/beheer/$shopId': typeof AuthenticatedBeheerShopIdRoute
   '/s/$slug/zoeken': typeof SSlugZoekenRoute
+  '/s/$slug_/favicon.svg': typeof SSlugFaviconDotsvgRoute
+  '/s/$slug_/merchant.xml': typeof SSlugMerchantDotxmlRoute
+  '/s/$slug_/robots.txt': typeof SSlugRobotsDottxtRoute
   '/s/$slug_/sitemap.xml': typeof SSlugSitemapDotxmlRoute
   '/s/$slug/': typeof SSlugIndexRoute
   '/s/$slug/p/$product': typeof SSlugPProductRoute
@@ -231,8 +267,12 @@ export interface FileRouteTypes {
     | '/k/$code'
     | '/media/$'
     | '/s/$slug'
+    | '/admin/live'
     | '/beheer/$shopId'
     | '/s/$slug/zoeken'
+    | '/s/$slug/favicon.svg'
+    | '/s/$slug/merchant.xml'
+    | '/s/$slug/robots.txt'
     | '/s/$slug/sitemap.xml'
     | '/s/$slug/'
     | '/s/$slug/p/$product'
@@ -253,8 +293,12 @@ export interface FileRouteTypes {
     | '/hulp/sjablonen'
     | '/k/$code'
     | '/media/$'
+    | '/admin/live'
     | '/beheer/$shopId'
     | '/s/$slug/zoeken'
+    | '/s/$slug/favicon.svg'
+    | '/s/$slug/merchant.xml'
+    | '/s/$slug/robots.txt'
     | '/s/$slug/sitemap.xml'
     | '/s/$slug'
     | '/s/$slug/p/$product'
@@ -277,8 +321,12 @@ export interface FileRouteTypes {
     | '/k/$code'
     | '/media/$'
     | '/s/$slug'
+    | '/_authenticated/admin_/live'
     | '/_authenticated/beheer/$shopId'
     | '/s/$slug/zoeken'
+    | '/s/$slug_/favicon.svg'
+    | '/s/$slug_/merchant.xml'
+    | '/s/$slug_/robots.txt'
     | '/s/$slug_/sitemap.xml'
     | '/s/$slug/'
     | '/s/$slug/p/$product'
@@ -299,6 +347,9 @@ export interface RootRouteChildren {
   KCodeRoute: typeof KCodeRoute
   MediaSplatRoute: typeof MediaSplatRoute
   SSlugRoute: typeof SSlugRouteWithChildren
+  SSlugFaviconDotsvgRoute: typeof SSlugFaviconDotsvgRoute
+  SSlugMerchantDotxmlRoute: typeof SSlugMerchantDotxmlRoute
+  SSlugRobotsDottxtRoute: typeof SSlugRobotsDottxtRoute
   SSlugSitemapDotxmlRoute: typeof SSlugSitemapDotxmlRoute
 }
 
@@ -416,6 +467,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin_/live': {
+      id: '/_authenticated/admin_/live'
+      path: '/admin/live'
+      fullPath: '/admin/live'
+      preLoaderRoute: typeof AuthenticatedAdminLiveRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/beheer/$shopId': {
       id: '/_authenticated/beheer/$shopId'
       path: '/beheer/$shopId'
@@ -436,6 +494,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/s/$slug/zoeken'
       preLoaderRoute: typeof SSlugZoekenRouteImport
       parentRoute: typeof SSlugRoute
+    }
+    '/s/$slug_/favicon.svg': {
+      id: '/s/$slug_/favicon.svg'
+      path: '/s/$slug/favicon.svg'
+      fullPath: '/s/$slug/favicon.svg'
+      preLoaderRoute: typeof SSlugFaviconDotsvgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/s/$slug_/merchant.xml': {
+      id: '/s/$slug_/merchant.xml'
+      path: '/s/$slug/merchant.xml'
+      fullPath: '/s/$slug/merchant.xml'
+      preLoaderRoute: typeof SSlugMerchantDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/s/$slug_/robots.txt': {
+      id: '/s/$slug_/robots.txt'
+      path: '/s/$slug/robots.txt'
+      fullPath: '/s/$slug/robots.txt'
+      preLoaderRoute: typeof SSlugRobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/s/$slug_/sitemap.xml': {
       id: '/s/$slug_/sitemap.xml'
@@ -465,6 +544,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedNieuwRoute: typeof AuthenticatedNieuwRoute
+  AuthenticatedAdminLiveRoute: typeof AuthenticatedAdminLiveRoute
   AuthenticatedBeheerShopIdRoute: typeof AuthenticatedBeheerShopIdRoute
 }
 
@@ -472,6 +552,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedNieuwRoute: AuthenticatedNieuwRoute,
+  AuthenticatedAdminLiveRoute: AuthenticatedAdminLiveRoute,
   AuthenticatedBeheerShopIdRoute: AuthenticatedBeheerShopIdRoute,
 }
 
@@ -508,6 +589,9 @@ const rootRouteChildren: RootRouteChildren = {
   KCodeRoute: KCodeRoute,
   MediaSplatRoute: MediaSplatRoute,
   SSlugRoute: SSlugRouteWithChildren,
+  SSlugFaviconDotsvgRoute: SSlugFaviconDotsvgRoute,
+  SSlugMerchantDotxmlRoute: SSlugMerchantDotxmlRoute,
+  SSlugRobotsDottxtRoute: SSlugRobotsDottxtRoute,
   SSlugSitemapDotxmlRoute: SSlugSitemapDotxmlRoute,
 }
 export const routeTree = rootRouteImport
