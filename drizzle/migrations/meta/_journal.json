@@ -162,6 +162,27 @@
       "when": 1795859808819,
       "tag": "0022_shop_app_push_subscriptions",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1795860898095,
+      "tag": "0023_one_email_shop_autopilot_queue",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1795861022730,
+      "tag": "0024_autopilot_queue_rotation_and_digital_app",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795861400656,
+      "tag": "0025_autopilot_batch_defaults_and_social_isolation",
+      "breakpoints": true
     }
   ]
 }

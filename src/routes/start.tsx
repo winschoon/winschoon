@@ -1,0 +1,3 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { AutopilotStart } from '@/components/onboarding/AutopilotStart';
+export const Route = createFileRoute('/start')({ head: () => ({ links: [{ rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Google+Sans:wght@500&display=swap' }], meta: [{ title: 'Start je webshop met één e-mail | WINSCHOON' }, { name: 'description', content: 'Start je Winschoon-webshop met e-mail of Google en één tot drie richtingen.' }, { property: 'og:title', content: 'Je eigen webshop | WINSCHOON' }, { property: 'og:description', content: 'Kies je richtingen en start je eigen Winschoon-winkel.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }), component: AutopilotStart });

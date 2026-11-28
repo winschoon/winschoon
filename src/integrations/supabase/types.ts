@@ -938,6 +938,154 @@ export type Database = {
           },
         ]
       }
+      shop_autopilot_jobs: {
+        Row: {
+          attempts: number
+          contact_email: string
+          content: Json | null
+          created_at: string
+          finished_at: string | null
+          id: string
+          kind: string
+          language: string
+          next_attempt_at: string
+          niches: string[]
+          period: string
+          planned_id: string
+          reason: string | null
+          revision: number
+          shop_id: string | null
+          slot: number
+          status: string
+          user_id: string
+        }
+        Insert: {
+          attempts?: number
+          contact_email: string
+          content?: Json | null
+          created_at?: string
+          finished_at?: string | null
+          id?: string
+          kind: string
+          language?: string
+          next_attempt_at?: string
+          niches: string[]
+          period?: string
+          planned_id?: string
+          reason?: string | null
+          revision?: number
+          shop_id?: string | null
+          slot?: number
+          status?: string
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          contact_email?: string
+          content?: Json | null
+          created_at?: string
+          finished_at?: string | null
+          id?: string
+          kind?: string
+          language?: string
+          next_attempt_at?: string
+          niches?: string[]
+          period?: string
+          planned_id?: string
+          reason?: string | null
+          revision?: number
+          shop_id?: string | null
+          slot?: number
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_autopilot_jobs_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_autopilot_runtime: {
+        Row: {
+          key: string
+          lease_owner: string | null
+          lease_until: string | null
+          paused_reason: string | null
+          resume_after: string | null
+          scan_cursor: number
+          usd_to_eur: number
+        }
+        Insert: {
+          key: string
+          lease_owner?: string | null
+          lease_until?: string | null
+          paused_reason?: string | null
+          resume_after?: string | null
+          scan_cursor?: number
+          usd_to_eur?: number
+        }
+        Update: {
+          key?: string
+          lease_owner?: string | null
+          lease_until?: string | null
+          paused_reason?: string | null
+          resume_after?: string | null
+          scan_cursor?: number
+          usd_to_eur?: number
+        }
+        Relationships: []
+      }
+      shop_autopilot_settings: {
+        Row: {
+          created_at: string
+          digital_per_week: number
+          digital_price_cents: number
+          doctor_enabled: boolean
+          enabled: boolean
+          last_doctor_at: string | null
+          niches: string[]
+          revision: number
+          shop_id: string
+          social_enabled: boolean
+        }
+        Insert: {
+          created_at?: string
+          digital_per_week?: number
+          digital_price_cents?: number
+          doctor_enabled?: boolean
+          enabled?: boolean
+          last_doctor_at?: string | null
+          niches: string[]
+          revision?: number
+          shop_id: string
+          social_enabled?: boolean
+        }
+        Update: {
+          created_at?: string
+          digital_per_week?: number
+          digital_price_cents?: number
+          doctor_enabled?: boolean
+          enabled?: boolean
+          last_doctor_at?: string | null
+          niches?: string[]
+          revision?: number
+          shop_id?: string
+          social_enabled?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_autopilot_settings_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: true
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shop_batch_items: {
         Row: {
           batch_id: string
@@ -1755,11 +1903,16 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      claim_autopilot_job: {
+        Args: { _job?: string; _lease: string; _scheduled?: boolean }
+        Returns: string
+      }
       claim_batch_preparation: {
         Args: { _batch: string; _owner: string }
         Returns: string
       }
       claim_shop_push: { Args: { _shop: string }; Returns: boolean }
+      complete_autopilot_shop: { Args: { _job: string }; Returns: string }
       contact_shop_seller: {
         Args: { _listing: string; _message: string }
         Returns: string
@@ -1777,6 +1930,13 @@ export type Database = {
       }
       is_shop_owner: { Args: { _shop: string }; Returns: boolean }
       is_shop_public: { Args: { _shop: string }; Returns: boolean }
+      legacy_daily_social_shops: {
+        Args: never
+        Returns: {
+          settings: Json
+          shop_id: string
+        }[]
+      }
       live_shop_metrics: {
         Args: never
         Returns: {

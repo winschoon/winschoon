@@ -14,11 +14,13 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AppIconDotpngRouteImport } from './routes/app-icon[.]png'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as HulpRouteImport } from './routes/hulp'
+import { Route as KoopWebshopRouteImport } from './routes/koop-webshop'
 import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]webmanifest'
 import { Route as MarktRouteImport } from './routes/markt'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as StartRouteImport } from './routes/start'
 import { Route as ZoekenRouteImport } from './routes/zoeken'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -44,6 +46,7 @@ import { Route as SSlugRobotsDottxtRouteImport } from './routes/s.$slug_.robots[
 import { Route as SSlugSitemapDotxmlRouteImport } from './routes/s.$slug_.sitemap[.]xml'
 import { Route as ApiPublicJobsCjAutopilotRouteImport } from './routes/api/public/jobs/cj-autopilot'
 import { Route as ApiPublicJobsDailyPostsRouteImport } from './routes/api/public/jobs/daily-posts'
+import { Route as ApiPublicJobsOneEmailAutopilotRouteImport } from './routes/api/public/jobs/one-email-autopilot'
 import { Route as ApiPublicJobsShopDoctorRouteImport } from './routes/api/public/jobs/shop-doctor'
 import { Route as ApiPublicJobsShopQualityRouteImport } from './routes/api/public/jobs/shop-quality'
 import { Route as ApiPublicLibraryImageIdRouteImport } from './routes/api/public/library-image/$id'
@@ -77,6 +80,11 @@ const HulpRoute = HulpRouteImport.update({
   path: '/hulp',
   getParentRoute: () => rootRouteImport,
 } as any)
+const KoopWebshopRoute = KoopWebshopRouteImport.update({
+  id: '/koop-webshop',
+  path: '/koop-webshop',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ManifestDotwebmanifestRoute = ManifestDotwebmanifestRouteImport.update({
   id: '/manifest.webmanifest',
   path: '/manifest.webmanifest',
@@ -100,6 +108,11 @@ const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StartRoute = StartRouteImport.update({
+  id: '/start',
+  path: '/start',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ZoekenRoute = ZoekenRouteImport.update({
@@ -231,6 +244,12 @@ const ApiPublicJobsDailyPostsRoute = ApiPublicJobsDailyPostsRouteImport.update({
   path: '/api/public/jobs/daily-posts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicJobsOneEmailAutopilotRoute =
+  ApiPublicJobsOneEmailAutopilotRouteImport.update({
+    id: '/api/public/jobs/one-email-autopilot',
+    path: '/api/public/jobs/one-email-autopilot',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicJobsShopDoctorRoute = ApiPublicJobsShopDoctorRouteImport.update({
   id: '/api/public/jobs/shop-doctor',
   path: '/api/public/jobs/shop-doctor',
@@ -280,11 +299,13 @@ export interface FileRoutesByFullPath {
   '/app-icon.png': typeof AppIconDotpngRoute
   '/auth': typeof AuthRoute
   '/hulp': typeof HulpRoute
+  '/koop-webshop': typeof KoopWebshopRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/markt': typeof MarktRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/start': typeof StartRoute
   '/zoeken': typeof ZoekenRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -310,6 +331,7 @@ export interface FileRoutesByFullPath {
   '/s/$slug/': typeof SSlugIndexRoute
   '/api/public/jobs/cj-autopilot': typeof ApiPublicJobsCjAutopilotRoute
   '/api/public/jobs/daily-posts': typeof ApiPublicJobsDailyPostsRoute
+  '/api/public/jobs/one-email-autopilot': typeof ApiPublicJobsOneEmailAutopilotRoute
   '/api/public/jobs/shop-doctor': typeof ApiPublicJobsShopDoctorRoute
   '/api/public/jobs/shop-quality': typeof ApiPublicJobsShopQualityRoute
   '/api/public/library-image/$id': typeof ApiPublicLibraryImageIdRoute
@@ -324,11 +346,13 @@ export interface FileRoutesByTo {
   '/app-icon.png': typeof AppIconDotpngRoute
   '/auth': typeof AuthRoute
   '/hulp': typeof HulpRoute
+  '/koop-webshop': typeof KoopWebshopRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/markt': typeof MarktRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/start': typeof StartRoute
   '/zoeken': typeof ZoekenRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -353,6 +377,7 @@ export interface FileRoutesByTo {
   '/s/$slug': typeof SSlugIndexRoute
   '/api/public/jobs/cj-autopilot': typeof ApiPublicJobsCjAutopilotRoute
   '/api/public/jobs/daily-posts': typeof ApiPublicJobsDailyPostsRoute
+  '/api/public/jobs/one-email-autopilot': typeof ApiPublicJobsOneEmailAutopilotRoute
   '/api/public/jobs/shop-doctor': typeof ApiPublicJobsShopDoctorRoute
   '/api/public/jobs/shop-quality': typeof ApiPublicJobsShopQualityRoute
   '/api/public/library-image/$id': typeof ApiPublicLibraryImageIdRoute
@@ -368,11 +393,13 @@ export interface FileRoutesById {
   '/app-icon.png': typeof AppIconDotpngRoute
   '/auth': typeof AuthRoute
   '/hulp': typeof HulpRoute
+  '/koop-webshop': typeof KoopWebshopRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/markt': typeof MarktRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/start': typeof StartRoute
   '/zoeken': typeof ZoekenRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -398,6 +425,7 @@ export interface FileRoutesById {
   '/s/$slug/': typeof SSlugIndexRoute
   '/api/public/jobs/cj-autopilot': typeof ApiPublicJobsCjAutopilotRoute
   '/api/public/jobs/daily-posts': typeof ApiPublicJobsDailyPostsRoute
+  '/api/public/jobs/one-email-autopilot': typeof ApiPublicJobsOneEmailAutopilotRoute
   '/api/public/jobs/shop-doctor': typeof ApiPublicJobsShopDoctorRoute
   '/api/public/jobs/shop-quality': typeof ApiPublicJobsShopQualityRoute
   '/api/public/library-image/$id': typeof ApiPublicLibraryImageIdRoute
@@ -414,11 +442,13 @@ export interface FileRouteTypes {
     | '/app-icon.png'
     | '/auth'
     | '/hulp'
+    | '/koop-webshop'
     | '/manifest.webmanifest'
     | '/markt'
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/start'
     | '/zoeken'
     | '/admin'
     | '/dashboard'
@@ -444,6 +474,7 @@ export interface FileRouteTypes {
     | '/s/$slug/'
     | '/api/public/jobs/cj-autopilot'
     | '/api/public/jobs/daily-posts'
+    | '/api/public/jobs/one-email-autopilot'
     | '/api/public/jobs/shop-doctor'
     | '/api/public/jobs/shop-quality'
     | '/api/public/library-image/$id'
@@ -458,11 +489,13 @@ export interface FileRouteTypes {
     | '/app-icon.png'
     | '/auth'
     | '/hulp'
+    | '/koop-webshop'
     | '/manifest.webmanifest'
     | '/markt'
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/start'
     | '/zoeken'
     | '/admin'
     | '/dashboard'
@@ -487,6 +520,7 @@ export interface FileRouteTypes {
     | '/s/$slug'
     | '/api/public/jobs/cj-autopilot'
     | '/api/public/jobs/daily-posts'
+    | '/api/public/jobs/one-email-autopilot'
     | '/api/public/jobs/shop-doctor'
     | '/api/public/jobs/shop-quality'
     | '/api/public/library-image/$id'
@@ -501,11 +535,13 @@ export interface FileRouteTypes {
     | '/app-icon.png'
     | '/auth'
     | '/hulp'
+    | '/koop-webshop'
     | '/manifest.webmanifest'
     | '/markt'
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/start'
     | '/zoeken'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
@@ -531,6 +567,7 @@ export interface FileRouteTypes {
     | '/s/$slug/'
     | '/api/public/jobs/cj-autopilot'
     | '/api/public/jobs/daily-posts'
+    | '/api/public/jobs/one-email-autopilot'
     | '/api/public/jobs/shop-doctor'
     | '/api/public/jobs/shop-quality'
     | '/api/public/library-image/$id'
@@ -547,11 +584,13 @@ export interface RootRouteChildren {
   AppIconDotpngRoute: typeof AppIconDotpngRoute
   AuthRoute: typeof AuthRoute
   HulpRoute: typeof HulpRoute
+  KoopWebshopRoute: typeof KoopWebshopRoute
   ManifestDotwebmanifestRoute: typeof ManifestDotwebmanifestRoute
   MarktRoute: typeof MarktRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  StartRoute: typeof StartRoute
   ZoekenRoute: typeof ZoekenRoute
   ApiHealthRoute: typeof ApiHealthRoute
   HulpSjablonenRoute: typeof HulpSjablonenRoute
@@ -569,6 +608,7 @@ export interface RootRouteChildren {
   SSlugSitemapDotxmlRoute: typeof SSlugSitemapDotxmlRoute
   ApiPublicJobsCjAutopilotRoute: typeof ApiPublicJobsCjAutopilotRoute
   ApiPublicJobsDailyPostsRoute: typeof ApiPublicJobsDailyPostsRoute
+  ApiPublicJobsOneEmailAutopilotRoute: typeof ApiPublicJobsOneEmailAutopilotRoute
   ApiPublicJobsShopDoctorRoute: typeof ApiPublicJobsShopDoctorRoute
   ApiPublicJobsShopQualityRoute: typeof ApiPublicJobsShopQualityRoute
   ApiPublicLibraryImageIdRoute: typeof ApiPublicLibraryImageIdRoute
@@ -611,6 +651,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HulpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/koop-webshop': {
+      id: '/koop-webshop'
+      path: '/koop-webshop'
+      fullPath: '/koop-webshop'
+      preLoaderRoute: typeof KoopWebshopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/manifest.webmanifest': {
       id: '/manifest.webmanifest'
       path: '/manifest.webmanifest'
@@ -644,6 +691,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/start': {
+      id: '/start'
+      path: '/start'
+      fullPath: '/start'
+      preLoaderRoute: typeof StartRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/zoeken': {
@@ -821,6 +875,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJobsDailyPostsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/one-email-autopilot': {
+      id: '/api/public/jobs/one-email-autopilot'
+      path: '/api/public/jobs/one-email-autopilot'
+      fullPath: '/api/public/jobs/one-email-autopilot'
+      preLoaderRoute: typeof ApiPublicJobsOneEmailAutopilotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/shop-doctor': {
       id: '/api/public/jobs/shop-doctor'
       path: '/api/public/jobs/shop-doctor'
@@ -941,11 +1002,13 @@ const rootRouteChildren: RootRouteChildren = {
   AppIconDotpngRoute: AppIconDotpngRoute,
   AuthRoute: AuthRoute,
   HulpRoute: HulpRoute,
+  KoopWebshopRoute: KoopWebshopRoute,
   ManifestDotwebmanifestRoute: ManifestDotwebmanifestRoute,
   MarktRoute: MarktRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  StartRoute: StartRoute,
   ZoekenRoute: ZoekenRoute,
   ApiHealthRoute: ApiHealthRoute,
   HulpSjablonenRoute: HulpSjablonenRoute,
@@ -963,6 +1026,7 @@ const rootRouteChildren: RootRouteChildren = {
   SSlugSitemapDotxmlRoute: SSlugSitemapDotxmlRoute,
   ApiPublicJobsCjAutopilotRoute: ApiPublicJobsCjAutopilotRoute,
   ApiPublicJobsDailyPostsRoute: ApiPublicJobsDailyPostsRoute,
+  ApiPublicJobsOneEmailAutopilotRoute: ApiPublicJobsOneEmailAutopilotRoute,
   ApiPublicJobsShopDoctorRoute: ApiPublicJobsShopDoctorRoute,
   ApiPublicJobsShopQualityRoute: ApiPublicJobsShopQualityRoute,
   ApiPublicLibraryImageIdRoute: ApiPublicLibraryImageIdRoute,

@@ -1,0 +1,6 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { BuyShopLanding, BUY_SHOP_FAQ } from '@/components/marketplace/BuyShopLanding';
+import { marketplaceQuery } from '@/lib/marketplace-queries';
+export const Route = createFileRoute('/koop-webshop')({ loader: ({ context }) => context.queryClient.ensureQueryData(marketplaceQuery), head: () => ({ meta: [
+  { title: 'Koop een kant-en-klare webshop | WINSCHOON' }, { name: 'description', content: 'Bekijk beschikbare Winschoon-webshops met een eigen identiteit, een duidelijke vraagprijs en echte 90-dagencijfers. Veilige overdracht na goedkeuring.' }, { property: 'og:title', content: 'Kant-en-klare webshops | WINSCHOON' }, { property: 'og:description', content: 'Webshops met echte cijfers, een zichtbare prijs en gecontroleerde overdracht.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' },
+], scripts: [{ type: 'application/ld+json', children: JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: BUY_SHOP_FAQ.map(f => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })) }) }] }), component: BuyShopLanding });

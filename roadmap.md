@@ -123,3 +123,13 @@
 - [x] Optional verified-customer offer opt-in/unsubscribe with private subscriptions, encrypted VAPID delivery, owner-only confirmation and bounded one-per-24h sends to at most 100 recipients
 - [x] Unit generation verifies root-relative precache URLs with no client/ prefix; public offline catalogue and shop separation tests pass; preview registers zero workers
 - [ ] Publish and verify actual Android/iPhone installation, cold offline shop/product startup and real push opt-in/delivery — requires published app and supported devices; no production dist/client/sw.js artifact is exposed in this development environment, so live offline support and delivery are not yet verified
+
+## Rounds 13–14 – one-email autopilot and ready-made shops
+- [ ] Email-only/Google start with 1–3 niches; owner may change niches and weekly digital count (default 3)
+- [ ] Durable per-owner onboarding queue, unique identity/address/pages/logo/app, safe service defaults and visible progress
+- [ ] Shared bounded AI queue and weekly digital products; CJ/doctor/social scheduling without false activation claims
+- [ ] Two owner follow-up tasks: verified email and provider-hosted payouts; user has no Connect platform account yet, so payout activation is held
+- [ ] Ready-made-shop sales page, real listed prices/stats and protected existing buyer transfer
+- [x] User confirmed manual batches: do not generate ninety shops; preserve exactly ten shops per manual click after seven green days
+- [ ] Live subdomains require wildcard domain/DNS setup; real CJ import needs confirmed currency settings, supplier availability and live product approvals; social publication requires channel OAuth
+- [ ] End-to-end onboarding/permissions/weekly quotas and mobile verification
