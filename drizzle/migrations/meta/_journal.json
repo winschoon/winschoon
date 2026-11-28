@@ -15,6 +15,13 @@
       "when": 1795834663569,
       "tag": "0001_private_downloads",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795836124721,
+      "tag": "0002_verified_platform_owner",
+      "breakpoints": true
     }
   ]
 }

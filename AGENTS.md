@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application rules
+- Keep tenant-owned records behind owner-scoped RLS and verify shop ownership in privileged media handlers; public shop reads are not authorization.
+- Store digital download URLs only in the owner-readable product_files table; public product projections must not expose download URLs.
+- Keep server AI calls and media processing in server-only helpers called by authenticated server functions; never ship privileged clients or prompts to browser code.
+- Use a private media bucket with a constrained image-serving route because public buckets are blocked by workspace policy.
+- Use route loaders with shared Query options, and keep page/feature components outside routes so file-based routing stays unambiguous.

@@ -29,7 +29,7 @@ function Templates() {
         <p className="mt-3 text-muted-foreground">
           Startpunten volgens Nederlands recht. Pas ze aan op jouw winkel; dit is geen juridisch advies. In je dashboard voeg je ze met één klik toe als pagina.
         </p>
-        <Tabs defaultValue={LEGAL_TEMPLATES[0]?.slug} className="mt-8">
+        <Tabs defaultValue="retourbeleid" className="mt-8">
           <TabsList className="flex-wrap">
             {LEGAL_TEMPLATES.map((tpl) => <TabsTrigger key={tpl.slug} value={tpl.slug}>{tpl.title}</TabsTrigger>)}
           </TabsList>

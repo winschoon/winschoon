@@ -1,0 +1,32 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { Package, ShoppingBag, FileText, Settings, Puzzle, Image, ArrowLeft, ExternalLink } from 'lucide-react';
+import { SiteHeader } from '@/components/site/SiteHeader';
+import { ShopLogo } from '@/components/shop/ShopLogo';
+import { Button } from '@/components/ui/button';
+import { ProductManager } from '@/components/dashboard/ProductManager';
+import { OrderManager } from '@/components/dashboard/OrderManager';
+import { PageManager } from '@/components/dashboard/PageManager';
+import { ShopSettings } from '@/components/dashboard/ShopSettings';
+import { AppsManager } from '@/components/dashboard/AppsManager';
+import { Studio } from '@/components/dashboard/Studio';
+import { ownerShopQuery } from '@/lib/owner-queries';
+import { useLang } from '@/lib/i18n';
+
+export const Route = createFileRoute('/_authenticated/beheer/$shopId')({
+  validateSearch: (s: Record<string, unknown>) => ({ tab: typeof s['tab'] === 'string' ? s['tab'] : 'products' }),
+  loader: ({ context, params }) => context.queryClient.ensureQueryData(ownerShopQuery(params.shopId)),
+  head: () => ({ meta: [{ title: 'Winkel beheren - WINSCHOON' }, { name: 'description', content: 'Beheer je producten, bestellingen, pagina’s en instellingen.' }, { property: 'og:title', content: 'Winkel beheren - WINSCHOON' }, { property: 'og:description', content: 'Je Winschoon-winkel beheren.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' }] }),
+  errorComponent: () => <div className="p-10 text-center"><h1 className="text-2xl font-bold">Geen toegang tot deze winkel</h1><Link to="/dashboard" className="mt-4 inline-block text-primary">Mijn winkels</Link></div>,
+  notFoundComponent: () => <p className="p-10 text-center">Winkel niet gevonden.</p>,
+  component: ManageShop,
+});
+function ManageShop() {
+  const { shopId } = Route.useParams(); const { tab } = Route.useSearch();
+  const { data } = useSuspenseQuery(ownerShopQuery(shopId)); const qc = useQueryClient(); const { t } = useLang();
+  const refresh = () => { qc.invalidateQueries({ queryKey: ['owner-shop', shopId] }); qc.invalidateQueries({ queryKey: ['shop', data.shop.slug] }); qc.invalidateQueries({ queryKey: ['my-shops'] }); qc.invalidateQueries({ queryKey: ['home'] }); qc.invalidateQueries({ queryKey: ['network'] }); };
+  const tabs = [{ id: 'products', icon: Package, label: t.products }, { id: 'orders', icon: ShoppingBag, label: t.orders }, { id: 'pages', icon: FileText, label: t.pages }, { id: 'studio', icon: Image, label: t.studio }, { id: 'apps', icon: Puzzle, label: t.apps }, { id: 'settings', icon: Settings, label: t.settings }];
+  return <div className="min-h-screen bg-background"><SiteHeader /><main className="mx-auto max-w-6xl px-4 py-8"><div className="mb-6 flex flex-wrap items-center justify-between gap-3"><div className="flex min-w-0 items-center gap-3"><Button variant="ghost" size="icon" asChild><Link to="/dashboard" aria-label={t.dashboard}><ArrowLeft /></Link></Button><ShopLogo name={data.shop.name} logoUrl={data.shop.logo_url} logoSvg={data.shop.logo_svg} color={data.shop.primary_color} className="h-10 w-10" /><h1 className="min-w-0 truncate text-2xl font-bold">{data.shop.name}</h1></div><Button variant="outline" asChild><Link to="/s/$slug" params={{ slug: data.shop.slug }}><ExternalLink />{t.exploreShops}</Link></Button></div>
+    <div className="dashboard-layout"><nav className="dashboard-nav" aria-label={t.dashboard}>{tabs.map((x) => <Button key={x.id} variant={tab === x.id ? 'secondary' : 'ghost'} className="justify-start" asChild><Link to="/beheer/$shopId" params={{ shopId }} search={{ tab: x.id }}><x.icon />{x.label}</Link></Button>)}</nav><div className="min-w-0">{tab === 'products' && <ProductManager shop={data.shop} products={data.products} files={data.files} refresh={refresh} />}{tab === 'orders' && <OrderManager orders={data.orders} refresh={refresh} />}{tab === 'pages' && <PageManager shop={data.shop} pages={data.pages} refresh={refresh} />}{tab === 'settings' && <ShopSettings key={data.shop.id} shop={data.shop} refresh={refresh} />}{tab === 'apps' && <AppsManager shop={data.shop} products={data.products} links={data.links} refresh={refresh} />}{tab === 'studio' && <Studio shop={data.shop} products={data.products} refresh={refresh} />}{!tabs.some((x) => x.id === tab) && <ProductManager shop={data.shop} products={data.products} files={data.files} refresh={refresh} />}</div></div>
+  </main></div>;
+}

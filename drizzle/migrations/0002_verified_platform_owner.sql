@@ -1,0 +1,7 @@
+CREATE OR REPLACE FUNCTION public.assign_verified_platform_owner() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$ BEGIN IF lower(NEW.email) = 'shop@winschoon.com' AND NEW.email_confirmed_at IS NOT NULL THEN INSERT INTO public.user_roles(user_id,role) VALUES(NEW.id,'admin') ON CONFLICT DO NOTHING; END IF; RETURN NEW; END $$;
+CREATE TRIGGER winschoon_verified_owner AFTER INSERT OR UPDATE OF email_confirmed_at ON auth.users FOR EACH ROW EXECUTE FUNCTION public.assign_verified_platform_owner();
+CREATE OR REPLACE FUNCTION public.enforce_product_shop() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$ BEGIN IF NOT EXISTS (SELECT 1 FROM public.products p WHERE p.id=NEW.product_id AND p.shop_id=NEW.shop_id) THEN RAISE EXCEPTION 'Product must belong to this shop'; END IF; RETURN NEW; END $$;
+CREATE TRIGGER short_links_same_shop BEFORE INSERT OR UPDATE ON public.short_links FOR EACH ROW EXECUTE FUNCTION public.enforce_product_shop();
+CREATE TRIGGER product_files_same_shop BEFORE INSERT OR UPDATE ON public.product_files FOR EACH ROW EXECUTE FUNCTION public.enforce_product_shop();
+CREATE OR REPLACE FUNCTION public.disable_public_download() RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$ BEGIN NEW.download_url := NULL; RETURN NEW; END $$;
+CREATE TRIGGER products_no_public_download BEFORE INSERT OR UPDATE ON public.products FOR EACH ROW EXECUTE FUNCTION public.disable_public_download();

@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { slugify } from "./format";
+import type { Database } from "@/integrations/supabase/types";
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 const theme = z.enum(["modern", "warm", "minimal", "bold"]);
@@ -81,7 +82,8 @@ export const getOwnerShop = createServerFn({ method: "GET" })
   .handler(async ({ context, data }) => {
     const sb = context.supabase;
     const { data: shop } = await sb.from("shops").select("*").eq("id", data.shopId).maybeSingle();
-    if (!shop) throw new Error("Winkel niet gevonden");
+    const { data: admin } = await sb.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
+    if (!shop || (shop.owner_id !== context.userId && !admin)) throw new Error("Geen toegang");
     const [products, orders, pages, links, files] = await Promise.all([
       sb.from("products").select("*").eq("shop_id", shop.id).order("created_at"),
       sb.from("orders").select("*").eq("shop_id", shop.id).order("created_at", { ascending: false }).limit(200),
@@ -118,7 +120,20 @@ export const updateShop = createServerFn({ method: "POST" })
     }).parse(d),
   )
   .handler(async ({ context, data }) => {
-    const { shopId, ...patch } = data;
+    const { shopId } = data;
+    const patch: Database['public']['Tables']['shops']['Update'] = {
+      ...(data.name !== undefined ? { name: data.name } : {}),
+      ...(data.slogan !== undefined ? { slogan: data.slogan } : {}),
+      ...(data.about !== undefined ? { about: data.about } : {}),
+      ...(data.language !== undefined ? { language: data.language } : {}),
+      ...(data.theme !== undefined ? { theme: data.theme } : {}),
+      ...(data.primary_color !== undefined ? { primary_color: data.primary_color } : {}),
+      ...(data.accent_color !== undefined ? { accent_color: data.accent_color } : {}),
+      ...(data.contact_email !== undefined ? { contact_email: data.contact_email } : {}),
+      ...(data.published !== undefined ? { published: data.published } : {}),
+      ...(data.menu !== undefined ? { menu: data.menu } : {}),
+      ...(data.features !== undefined ? { features: data.features } : {}),
+    };
     const { error } = await context.supabase.from("shops").update(patch).eq("id", shopId);
     if (error) throw new Error("Opslaan mislukt");
     return { ok: true };
@@ -333,5 +348,37 @@ export const adminCloseSupport = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ context, data }) => {
     await context.supabase.from("support_messages").update({ status: "gesloten" }).eq("id", data.id);
+    return { ok: true };
+  });
+
+export const uploadShopImage = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ shopId: z.string().uuid(), target: z.enum(['logo', 'product']), productId: z.string().uuid().optional(), mime: z.enum(['image/png', 'image/jpeg', 'image/webp']), base64: z.string().max(7_000_000) }).parse(d))
+  .handler(async ({ context, data }) => {
+    const sb = context.supabase;
+    const { data: shop } = await sb.from('shops').select('id, owner_id').eq('id', data.shopId).maybeSingle();
+    const { data: admin } = await sb.rpc('has_role', { _user_id: context.userId, _role: 'admin' });
+    if (!shop || (shop.owner_id !== context.userId && !admin)) throw new Error('Forbidden');
+    if (data.target === 'product') {
+      const { data: p } = await sb.from('products').select('id').eq('id', data.productId ?? '').eq('shop_id', shop.id).maybeSingle();
+      if (!p) throw new Error('Invalid product');
+    }
+    const binary = atob(data.base64);
+    if (binary.length > 5 * 1024 * 1024) throw new Error('Max 5 MB');
+    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+    const isJpeg = bytes[0] === 255 && bytes[1] === 216;
+    const isPng = bytes[0] === 137 && bytes[1] === 80 && bytes[2] === 78 && bytes[3] === 71;
+    const isWebp = String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' && String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP';
+    if (!(data.mime === 'image/jpeg' && isJpeg || data.mime === 'image/png' && isPng || data.mime === 'image/webp' && isWebp)) throw new Error('Invalid image');
+    const ext = data.mime === 'image/jpeg' ? 'jpg' : data.mime === 'image/png' ? 'png' : 'webp';
+    const path = `${shop.id}/${crypto.randomUUID()}.${ext}`;
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { error } = await supabaseAdmin.storage.from('shop-media').upload(path, bytes, { contentType: data.mime });
+    if (error) throw new Error('Upload failed');
+    const url = `/media/${path}`;
+    const result = data.target === 'product'
+      ? await sb.from('products').update({ image_url: url }).eq('id', data.productId ?? '').eq('shop_id', shop.id)
+      : await sb.from('shops').update({ logo_url: url }).eq('id', shop.id);
+    if (result.error) throw new Error('Save failed');
     return { ok: true };
   });

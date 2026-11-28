@@ -10,17 +10,22 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as HulpRouteImport } from './routes/hulp'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ZoekenRouteImport } from './routes/zoeken'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedNieuwRouteImport } from './routes/_authenticated/nieuw'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as HulpSjablonenRouteImport } from './routes/hulp_.sjablonen'
 import { Route as KCodeRouteImport } from './routes/k.$code'
 import { Route as MediaSplatRouteImport } from './routes/media.$'
 import { Route as SSlugRouteImport } from './routes/s.$slug'
+import { Route as AuthenticatedBeheerShopIdRouteImport } from './routes/_authenticated/beheer.$shopId'
 import { Route as SSlugIndexRouteImport } from './routes/s.$slug.index'
 import { Route as SSlugZoekenRouteImport } from './routes/s.$slug.zoeken'
 import { Route as SSlugSitemapDotxmlRouteImport } from './routes/s.$slug_.sitemap[.]xml'
@@ -30,6 +35,10 @@ import { Route as SSlugPaginaPageRouteImport } from './routes/s.$slug.pagina.$pa
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -62,6 +71,21 @@ const ZoekenRoute = ZoekenRouteImport.update({
   path: '/zoeken',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedNieuwRoute = AuthenticatedNieuwRouteImport.update({
+  id: '/nieuw',
+  path: '/nieuw',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
@@ -87,6 +111,12 @@ const SSlugRoute = SSlugRouteImport.update({
   path: '/s/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedBeheerShopIdRoute =
+  AuthenticatedBeheerShopIdRouteImport.update({
+    id: '/beheer/$shopId',
+    path: '/beheer/$shopId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const SSlugIndexRoute = SSlugIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -121,11 +151,15 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/zoeken': typeof ZoekenRoute
+  '/admin': typeof AuthenticatedAdminRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/nieuw': typeof AuthenticatedNieuwRoute
   '/api/health': typeof ApiHealthRoute
   '/hulp/sjablonen': typeof HulpSjablonenRoute
   '/k/$code': typeof KCodeRoute
   '/media/$': typeof MediaSplatRoute
   '/s/$slug': typeof SSlugRouteWithChildren
+  '/beheer/$shopId': typeof AuthenticatedBeheerShopIdRoute
   '/s/$slug/zoeken': typeof SSlugZoekenRoute
   '/s/$slug/sitemap.xml': typeof SSlugSitemapDotxmlRoute
   '/s/$slug/': typeof SSlugIndexRoute
@@ -140,10 +174,14 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/zoeken': typeof ZoekenRoute
+  '/admin': typeof AuthenticatedAdminRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/nieuw': typeof AuthenticatedNieuwRoute
   '/api/health': typeof ApiHealthRoute
   '/hulp/sjablonen': typeof HulpSjablonenRoute
   '/k/$code': typeof KCodeRoute
   '/media/$': typeof MediaSplatRoute
+  '/beheer/$shopId': typeof AuthenticatedBeheerShopIdRoute
   '/s/$slug/zoeken': typeof SSlugZoekenRoute
   '/s/$slug/sitemap.xml': typeof SSlugSitemapDotxmlRoute
   '/s/$slug': typeof SSlugIndexRoute
@@ -153,17 +191,22 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/hulp': typeof HulpRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/zoeken': typeof ZoekenRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/nieuw': typeof AuthenticatedNieuwRoute
   '/api/health': typeof ApiHealthRoute
   '/hulp_/sjablonen': typeof HulpSjablonenRoute
   '/k/$code': typeof KCodeRoute
   '/media/$': typeof MediaSplatRoute
   '/s/$slug': typeof SSlugRouteWithChildren
+  '/_authenticated/beheer/$shopId': typeof AuthenticatedBeheerShopIdRoute
   '/s/$slug/zoeken': typeof SSlugZoekenRoute
   '/s/$slug_/sitemap.xml': typeof SSlugSitemapDotxmlRoute
   '/s/$slug/': typeof SSlugIndexRoute
@@ -180,11 +223,15 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/zoeken'
+    | '/admin'
+    | '/dashboard'
+    | '/nieuw'
     | '/api/health'
     | '/hulp/sjablonen'
     | '/k/$code'
     | '/media/$'
     | '/s/$slug'
+    | '/beheer/$shopId'
     | '/s/$slug/zoeken'
     | '/s/$slug/sitemap.xml'
     | '/s/$slug/'
@@ -199,10 +246,14 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/zoeken'
+    | '/admin'
+    | '/dashboard'
+    | '/nieuw'
     | '/api/health'
     | '/hulp/sjablonen'
     | '/k/$code'
     | '/media/$'
+    | '/beheer/$shopId'
     | '/s/$slug/zoeken'
     | '/s/$slug/sitemap.xml'
     | '/s/$slug'
@@ -211,17 +262,22 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
     | '/auth'
     | '/hulp'
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/zoeken'
+    | '/_authenticated/admin'
+    | '/_authenticated/dashboard'
+    | '/_authenticated/nieuw'
     | '/api/health'
     | '/hulp_/sjablonen'
     | '/k/$code'
     | '/media/$'
     | '/s/$slug'
+    | '/_authenticated/beheer/$shopId'
     | '/s/$slug/zoeken'
     | '/s/$slug_/sitemap.xml'
     | '/s/$slug/'
@@ -231,6 +287,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   HulpRoute: typeof HulpRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -252,6 +309,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -296,6 +360,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ZoekenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/nieuw': {
+      id: '/_authenticated/nieuw'
+      path: '/nieuw'
+      fullPath: '/nieuw'
+      preLoaderRoute: typeof AuthenticatedNieuwRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/health': {
       id: '/api/health'
       path: '/api/health'
@@ -330,6 +415,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/s/$slug'
       preLoaderRoute: typeof SSlugRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/beheer/$shopId': {
+      id: '/_authenticated/beheer/$shopId'
+      path: '/beheer/$shopId'
+      fullPath: '/beheer/$shopId'
+      preLoaderRoute: typeof AuthenticatedBeheerShopIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/s/$slug/': {
       id: '/s/$slug/'
@@ -369,6 +461,23 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedNieuwRoute: typeof AuthenticatedNieuwRoute
+  AuthenticatedBeheerShopIdRoute: typeof AuthenticatedBeheerShopIdRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedNieuwRoute: AuthenticatedNieuwRoute,
+  AuthenticatedBeheerShopIdRoute: AuthenticatedBeheerShopIdRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 interface SSlugRouteChildren {
   SSlugZoekenRoute: typeof SSlugZoekenRoute
   SSlugIndexRoute: typeof SSlugIndexRoute
@@ -387,6 +496,7 @@ const SSlugRouteWithChildren = SSlugRoute._addFileChildren(SSlugRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   HulpRoute: HulpRoute,
   ResetPasswordRoute: ResetPasswordRoute,

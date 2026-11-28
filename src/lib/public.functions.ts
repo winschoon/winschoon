@@ -12,7 +12,7 @@ const PRODUCT_COLS =
 export type PublicShop = {
   id: string; slug: string; name: string; slogan: string | null; niche: string | null; about: string | null;
   language: string; theme: string; primary_color: string; accent_color: string; logo_svg: string | null;
-  logo_url: string | null; menu: string[]; features: Record<string, unknown>; contact_email: string | null; is_demo: boolean;
+  logo_url: string | null; menu: string[]; features: Record<string, boolean | string[]>; contact_email: string | null; is_demo: boolean;
 };
 export type PublicProduct = {
   id: string; shop_id: string; name: string; slug: string; description: string | null; price_cents: number;
@@ -22,7 +22,13 @@ export type NetworkHit = PublicProduct & { shop: { slug: string; name: string; p
 
 function toShop(r: Record<string, unknown>): PublicShop {
   const menu = Array.isArray(r["menu"]) ? (r["menu"] as unknown[]).filter((x): x is string => typeof x === "string") : [];
-  const features = r["features"] && typeof r["features"] === "object" ? (r["features"] as Record<string, unknown>) : {};
+  const features: Record<string, boolean | string[]> = {};
+  if (r["features"] && typeof r["features"] === "object") {
+    for (const [key, value] of Object.entries(r["features"])) {
+      if (typeof value === "boolean") features[key] = value;
+      else if (Array.isArray(value)) features[key] = value.filter((v): v is string => typeof v === "string");
+    }
+  }
   return { ...(r as unknown as PublicShop), menu, features };
 }
 

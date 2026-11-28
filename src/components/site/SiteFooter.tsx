@@ -13,7 +13,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-1">
           <Link to="/hulp" className="hover:underline">{t.help}</Link>
           <Link to="/hulp/sjablonen" className="hover:underline">{t.templates}</Link>
-          <Link to="/zoeken" className="hover:underline">{t.search}</Link>
+          <Link to="/zoeken" search={{ q: "" }} className="hover:underline">{t.search}</Link>
         </div>
         <div className="text-muted-foreground">
           <a href="mailto:shop@winschoon.com" className="hover:underline">shop@winschoon.com</a>
