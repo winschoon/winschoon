@@ -16,8 +16,26 @@ export const runCjNow=createServerFn({method:'POST'}).middleware([requireSupabas
 export const getCjAdmin=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
   const {data:admin}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});if(!admin)throw new Error('Geen toegang');
   const {supabaseAdmin:sb}=await import('@/integrations/supabase/client.server');
-  const [{data:runs},{data:runtime},{data:account}]=await Promise.all([context.supabase.from('cj_runs').select('*,shop:shops(name)').order('created_at',{ascending:false}).limit(100),sb.from('cj_runtime').select('paused_reason').eq('key','worker').single(),sb.from('cj_runtime').select('expires_at').eq('key','account').single()]);
-  return {runs:runs??[],paused:runtime?.paused_reason??null,connected:!!account?.expires_at,keySet:!!process.env['CJ_API_KEY']};
+  const [{data:runs},{data:runtime},{data:account},{data:rate},{data:shops},{data:retry}]=await Promise.all([context.supabase.from('cj_runs').select('*,shop:shops(name)').order('created_at',{ascending:false}).limit(300),sb.from('cj_runtime').select('paused_reason').eq('key','worker').single(),sb.from('cj_runtime').select('expires_at').eq('key','account').single(),sb.from('cj_exchange_rates').select('*').eq('pair','USD/EUR').maybeSingle(),context.supabase.from('shops').select('id,name').eq('is_demo',true).order('name'),sb.from('cj_request_state').select('retry_at').eq('key','account').single()]);
+  const {amsterdamDay}=await import('./cj');
+  const today=(runs??[]).filter(r=>r.kind==='import'&&amsterdamDay(new Date(r.created_at))===amsterdamDay());
+  const summary=(shops??[]).map(shop=>{const items=today.filter(r=>r.shop_id===shop.id);return {...shop,imported:items.reduce((n,r)=>n+r.imported,0),published:items.reduce((n,r)=>n+r.published,0),rejected:items.reduce((n,r)=>n+r.rejected,0),reasons:[...new Set(items.map(r=>r.reason).filter((r):r is string=>!!r))],pending:items.some(r=>['retry','running'].includes(r.status))};});
+  return {runs:runs??[],summary,rate:rate??null,retryAt:retry?.retry_at??null,paused:runtime?.paused_reason??null,connected:!!account?.expires_at,keySet:!!process.env['CJ_API_KEY']};
+});
+export const runAllCjNow=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
+  const {data:admin}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});if(!admin)throw new Error('Geen toegang');
+  const {supabaseAdmin:sb}=await import('@/integrations/supabase/client.server');
+  const {refreshCjExchangeRate}=await import('./cj-exchange.server');await refreshCjExchangeRate();
+  const {data:shops,error}=await context.supabase.from('shops').select('id').eq('owner_id',context.userId).eq('is_demo',true).limit(11);
+  if(error||shops?.length!==10)throw new Error('Precies tien oorspronkelijke winkels vereist');
+  const enabled=await sb.from('cj_settings').update({enabled:true,paused_reason:null}).in('shop_id',shops.map(s=>s.id));if(enabled.error)throw new Error('CJ activeren mislukt');
+  const {runCjImport}=await import('./cj-worker.server');
+  for(const shop of shops){
+    const {data:pending}=await sb.from('cj_runs').select('id').eq('shop_id',shop.id).eq('kind','import').in('status',['retry','running']).limit(1).maybeSingle();
+    if(!pending){const queued=await sb.from('cj_runs').insert({shop_id:shop.id,status:'retry',reason:'Eenmalige import ingepland'});if(queued.error)throw new Error('Import inplannen mislukt');}
+  }
+  for(const shop of shops)await runCjImport(shop.id);
+  return {queued:10};
 });
 export const connectCj=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
   const {data:admin}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});if(!admin)throw new Error('Geen toegang');

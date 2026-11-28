@@ -28,7 +28,7 @@ export async function refreshSupplierProducts(shopId:string,products:Product[]){
   if(price!==p.price_cents){const r=await sb.from('products').update({price_cents:price,cj_cost_cents:Math.round(variant.variantSellPrice*settings.usd_to_eur*100),cj_shipping_cents:Math.round(shipping*settings.usd_to_eur*100),cj_stock:warehouse.totalInventoryNum,active:false,quality_checked_at:null,quality_reason:'CJ-prijs gewijzigd; nieuwe kwaliteitsgoedkeuring vereist'}).eq('id',p.id);if(r.error)throw r.error;fixed++;flags.push({path:p.slug,reason:'Prijs bijgewerkt; product blijft concept tot nieuwe kwaliteitsgoedkeuring.'});}
   else {const r=await sb.from('products').update({cj_stock:warehouse.totalInventoryNum}).eq('id',p.id);if(r.error)throw r.error;}
  }
- }catch(e){const reason=e instanceof CjError?`CJ-controle gestopt (${e.status}/${e.cjCode})`:'CJ-antwoord niet bevestigd; geen prijs verzonnen.';flags.push({path:'CJ',reason});if(e instanceof CjError&&[401,402,403,429].includes(e.status))await sb.from('cj_runtime').update({paused_reason:reason,paused_until:e.status===429?new Date(Date.now()+3600000).toISOString():null}).eq('key','worker');}
+ }catch(e){const reason=e instanceof CjError?`CJ-controle gestopt (${e.status}/${e.cjCode})`:'CJ-antwoord niet bevestigd; geen prijs verzonnen.';flags.push({path:'CJ',reason});if(e instanceof CjError&&[401,402,403].includes(e.status))await sb.from('cj_runtime').update({paused_reason:reason,paused_until:null}).eq('key','worker');}
  return {fixed,flags};
  });
 }

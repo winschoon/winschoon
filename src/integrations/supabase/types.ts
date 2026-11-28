@@ -41,6 +41,30 @@ export type Database = {
         }
         Relationships: []
       }
+      cj_exchange_rates: {
+        Row: {
+          checked_at: string
+          last_error: string | null
+          pair: string
+          rate: number
+          source_date: string
+        }
+        Insert: {
+          checked_at?: string
+          last_error?: string | null
+          pair: string
+          rate: number
+          source_date: string
+        }
+        Update: {
+          checked_at?: string
+          last_error?: string | null
+          pair?: string
+          rate?: number
+          source_date?: string
+        }
+        Relationships: []
+      }
       cj_fulfillments: {
         Row: {
           attempted_at: string | null
@@ -140,6 +164,62 @@ export type Database = {
           },
         ]
       }
+      cj_request_jobs: {
+        Row: {
+          attempts: number
+          id: string
+          response: Json | null
+          retry_at: string | null
+          run_id: string
+          status: string
+        }
+        Insert: {
+          attempts?: number
+          id: string
+          response?: Json | null
+          retry_at?: string | null
+          run_id: string
+          status?: string
+        }
+        Update: {
+          attempts?: number
+          id?: string
+          response?: Json | null
+          retry_at?: string | null
+          run_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cj_request_jobs_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "cj_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cj_request_state: {
+        Row: {
+          failures: number
+          key: string
+          next_request_at: string
+          retry_at: string | null
+        }
+        Insert: {
+          failures?: number
+          key: string
+          next_request_at?: string
+          retry_at?: string | null
+        }
+        Update: {
+          failures?: number
+          key?: string
+          next_request_at?: string
+          retry_at?: string | null
+        }
+        Relationships: []
+      }
       cj_runs: {
         Row: {
           created_at: string
@@ -148,9 +228,11 @@ export type Database = {
           id: string
           imported: number
           kind: string
+          next_attempt_at: string | null
           published: number
           reason: string | null
           rejected: number
+          reservation_id: string | null
           shop_id: string | null
           status: string
         }
@@ -161,9 +243,11 @@ export type Database = {
           id?: string
           imported?: number
           kind?: string
+          next_attempt_at?: string | null
           published?: number
           reason?: string | null
           rejected?: number
+          reservation_id?: string | null
           shop_id?: string | null
           status?: string
         }
@@ -174,13 +258,22 @@ export type Database = {
           id?: string
           imported?: number
           kind?: string
+          next_attempt_at?: string | null
           published?: number
           reason?: string | null
           rejected?: number
+          reservation_id?: string | null
           shop_id?: string | null
           status?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "cj_runs_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "cj_imports"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "cj_runs_shop_id_fkey"
             columns: ["shop_id"]
@@ -1903,6 +1996,8 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      cj_request_backoff: { Args: { _seconds: number }; Returns: string }
+      cj_request_slot: { Args: never; Returns: string }
       claim_autopilot_job: {
         Args: { _job?: string; _lease: string; _scheduled?: boolean }
         Returns: string

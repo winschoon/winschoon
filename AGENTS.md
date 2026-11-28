@@ -44,6 +44,7 @@ use the editor.
 - Discounts, referral and post attribution are validated in the order trigger, never trusted from the browser; growth apps are per-shop rows in shop_apps.
 - Social video and photo posts render in the browser (canvas + MediaRecorder); the daily-posts cron only creates drafts, and publishing stays off until platform OAuth apps exist.
 - CJ integration lives in server-only helpers; encrypted token caching, database leases, daily item quotas and durable attempt records prevent duplicate imports and ambiguous order retries. Only server-verified payments may enqueue fulfillment; owner-entered paid status is not proof of payment.
+- CJ exchange rates use a daily verified ECB cache with last-known fallback; account-wide database request slots and 429 deadlines protect all invocations, and import response checkpoints resume the same candidate without replaying completed supplier calls.
 - CJ cron checks authenticate and validate before returning acceptance; use the hosting execution context for bounded background work so scheduler HTTP timeouts do not cancel supplier calls.
 - Physical publication requires server-verified exact CJ IDs and a passed quality check; product edits invalidate approval, and legacy demo listings remain sourcing drafts.
 - Completed CJ days create one durable social pair for the best approved new product; browser rendering supplies private photo/video files, while server jobs prepare captions and scheduling without pretending an offline browser rendered media.

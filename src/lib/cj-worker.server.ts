@@ -5,6 +5,7 @@ import { cjRequest, CjError, getCjToken, withCjLease } from './cj-api.server';
 import { rewriteCjProduct, CjQualityRefusal } from './cj-quality.server';
 import { GOOGLE_CATEGORY_IDS } from './google-taxonomy.server';
 import { slugify } from './format';
+import { refreshCjExchangeRate } from './cj-exchange.server';
 import type { Database } from '@/integrations/supabase/types';
 type Settings = Database['public']['Tables']['cj_settings']['Row'];
 const listingSchema = z.object({ content: z.array(z.object({ productList: z.array(z.object({ id: z.string(), nameEn: z.string(), bigImage: z.string().optional() }).passthrough()) })) });
@@ -31,45 +32,54 @@ function safeFailure(e: unknown) {
 }
 async function processImport(s: Settings, token: string) {
   const { supabaseAdmin: sb } = await import('@/integrations/supabase/client.server');
-  const { data: run, error: runError } = await sb.from('cj_runs').insert({ shop_id: s.shop_id }).select('id').single(); if (runError) throw new Error('Run log unavailable');
+  const { data: pending, error: pendingError } = await sb.from('cj_runs').select('*').eq('shop_id',s.shop_id).eq('kind','import').in('status',['retry','running']).order('created_at').limit(1).maybeSingle();
+  if(pendingError)throw new Error('Run queue unavailable');
+  if(pending?.next_attempt_at && Date.parse(pending.next_attempt_at)>Date.now())return;
+  const created = pending ? {data:pending,error:null} : await sb.from('cj_runs').insert({shop_id:s.shop_id}).select('*').single();
+  const run=created.data; if(created.error || !run)throw new Error('Run log unavailable');
   let imported = 0, published = 0, rejected = 0, reason: string | null = null;
-  let reservation: string | null = null;
+  let reservation: string | null = run.reservation_id;
+  const {data: resumed}=reservation?await sb.from('cj_imports').select('*').eq('id',reservation).single():{data:null};
+  const call=(path:string,body?:unknown)=>cjRequest(path,token,body,run.id);
+  let retryAt:string|null=null;
   let failed = false;
   let draftProductId: string | null = null;
   try {
     const { count, error: countError } = await sb.from('cj_imports').select('id', { count: 'exact', head: true }).eq('shop_id',s.shop_id).eq('import_day',amsterdamDay()).not('product_id','is',null); if (countError) throw new Error('Quota unavailable');
     const {count:attempts,error:attemptError}=await sb.from('cj_imports').select('id',{count:'exact',head:true}).eq('shop_id',s.shop_id).eq('import_day',amsterdamDay());if(attemptError)throw new Error('Attempt budget unavailable');
-    if (!remainingCjQuota(count ?? 0,s.daily_target) || (attempts??0)>=s.daily_target*3) { reason = `Dagdoel ${s.daily_target} of selectiebudget bereikt`; return; }
+    if (!resumed && (!remainingCjQuota(count ?? 0,s.daily_target) || (attempts??0)>=s.daily_target*3)) { reason = `Dagdoel ${s.daily_target} of selectiebudget bereikt`; return; }
     if (s.usd_to_eur <= 0) { reason = 'Stel eerst de USD/EUR-koers in'; return; }
-    const index = attempts ?? 0;
+    const index = Math.max(0,(attempts ?? 0)-(resumed?1:0));
     const query = new URLSearchParams({ page: String(1+Math.floor(index/20)), size: '20', startWarehouseInventory: String(s.min_stock), verifiedWarehouse: '1' });
     const keyword = s.keywords[index % Math.max(1,s.keywords.length)]; const category = s.category_ids[index % Math.max(1,s.category_ids.length)];
     if (keyword) query.set('keyWord',keyword); if (category) query.set('categoryId',category);
     if (!keyword && !category) { reason = 'Geen niche ingesteld'; return; }
     if (s.prefer_eu) query.set('countryCode',s.destination_country);
-    let listings = listingSchema.parse(await cjRequest('product/listV2?' + query,token)).content.flatMap(c => c.productList);
-    if (!listings.length && s.prefer_eu) { query.delete('countryCode'); listings = listingSchema.parse(await cjRequest('product/listV2?' + query,token)).content.flatMap(c => c.productList); }
+    let listings = listingSchema.parse(await call('product/listV2?' + query)).content.flatMap(c => c.productList);
+    if (!listings.length && s.prefer_eu) { query.delete('countryCode'); listings = listingSchema.parse(await call('product/listV2?' + query)).content.flatMap(c => c.productList); }
     const { data: old, error: oldError } = await sb.from('cj_imports').select('pid').eq('shop_id',s.shop_id).in('pid',listings.map(p => p.id)); if (oldError) throw new Error('Dedup unavailable');
-    const known = new Set((old ?? []).map(p => p.pid)); const candidate = listings.find(p => !known.has(p.id));
+    const known = new Set((old ?? []).map(p => p.pid)); const candidate = resumed ? listings.find(p=>p.id===resumed.pid) ?? {id:resumed.pid,nameEn:'CJ product'} : listings.find(p => !known.has(p.id));
     if (!candidate) { reason = 'Geen nieuwe passende producten gevonden'; return; }
-    const { data: reserved, error } = await sb.from('cj_imports').insert({ shop_id:s.shop_id,pid:candidate.id }).select('id').single(); if (error) throw new Error('Reservation failed'); reservation = reserved.id;
+    const reservedResult=resumed?{data:resumed,error:null}:await sb.from('cj_imports').insert({shop_id:s.shop_id,pid:candidate.id}).select('id').single();
+    const reserved=reservedResult.data;if(reservedResult.error||!reserved)throw new Error('Reservation failed');reservation=reserved.id;
+    const checkpoint=await sb.from('cj_runs').update({reservation_id:reservation,status:'running'}).eq('id',run.id);if(checkpoint.error)throw new Error('Candidate checkpoint failed');
     if (forbiddenClaims(candidate.nameEn)) { rejected++; reason = 'Verboden product of merkaanspraak'; await sb.from('cj_imports').update({ status:'rejected',reason }).eq('id',reserved.id); return; }
-    const detail = detailSchema.parse(await cjRequest('product/query?pid=' + encodeURIComponent(candidate.id),token));
+    const detail = detailSchema.parse(await call('product/query?pid=' + encodeURIComponent(candidate.id)));
     if (forbiddenClaims(JSON.stringify(detail))) { rejected++; reason='Verboden product of merkaanspraak'; await sb.from('cj_imports').update({status:'rejected',reason}).eq('id',reserved.id); return; }
     const variant = detail.variants.find(v => v.variantSellPrice > 0); if (!variant) throw new Error('No priced variant');
-    const stock = stocksSchema.parse(await cjRequest('product/stock/queryByVid?vid=' + encodeURIComponent(variant.vid),token));
+    const stock = stocksSchema.parse(await call('product/stock/queryByVid?vid=' + encodeURIComponent(variant.vid)));
     const eligible = stock.filter(w => w.totalInventoryNum >= s.min_stock);
     const warehouse = (s.prefer_eu ? eligible.find(w => EU_COUNTRIES.has(w.countryCode)) : undefined) ?? eligible[0];
     if (!warehouse) { rejected++; reason = 'Onvoldoende voorraad'; await sb.from('cj_imports').update({ status:'rejected',reason }).eq('id',reserved.id); return; }
-    const freight = freightSchema.parse(await cjRequest('logistic/freightCalculate',token,{ startCountryCode:warehouse.countryCode,endCountryCode:s.destination_country,products:[{ vid:variant.vid,quantity:1 }] }));
+    const freight = freightSchema.parse(await call('logistic/freightCalculate',{ startCountryCode:warehouse.countryCode,endCountryCode:s.destination_country,products:[{ vid:variant.vid,quantity:1 }] }));
     const quote = freight.filter(q => { const d = daysOf(q.logisticAging); return d !== null && d <= s.max_delivery_days; }).sort((a,b) => a.logisticPrice-b.logisticPrice)[0];
     if (!quote) { rejected++; reason = 'Geen geschikte levertijd'; await sb.from('cj_imports').update({ status:'rejected',reason }).eq('id',reserved.id); return; }
     const days = daysOf(quote.logisticAging);
     const shipping = quote.totalPostageFee ?? (quote.logisticPrice + (quote.taxesFee ?? 0) + (quote.clearanceOperationFee ?? 0));
     const price = cjPrice(variant.variantSellPrice,shipping,s.usd_to_eur,s.margin_multiplier);
     const images = [...new Set([variant.variantImage,detail.productImage,...(detail.productImageSet ?? []),candidate.bigImage].filter((v):v is string => typeof v === 'string' && imageAllowed(v)))].slice(0,5);
-    draftProductId=crypto.randomUUID();
-    const initial=await sb.from('products').insert({id:draftProductId,shop_id:s.shop_id,name:candidate.nameEn.slice(0,200),slug:(slugify(candidate.nameEn).slice(0,60)||'cj-product')+'-'+draftProductId.slice(0,8),description:(detail.description??'').replace(/<[^>]*>/g,'').slice(0,2000),price_cents:price,active:false,supplier:'CJ Dropshipping',cj_product_id:candidate.id,cj_variant_id:variant.vid,cj_verified_at:new Date().toISOString(),cj_cost_cents:Math.round(variant.variantSellPrice*s.usd_to_eur*100),cj_shipping_cents:Math.round(shipping*s.usd_to_eur*100),cj_stock:warehouse.totalInventoryNum,cj_origin:warehouse.countryCode,cj_destination:s.destination_country,cj_logistic:quote.logisticName,delivery_days:days,quality_reason:'AI-kwaliteitscontrole nog niet voltooid'});
+    draftProductId=resumed?.product_id??crypto.randomUUID();
+    const initial=resumed?.product_id?{error:null}:await sb.from('products').insert({id:draftProductId,shop_id:s.shop_id,name:candidate.nameEn.slice(0,200),slug:(slugify(candidate.nameEn).slice(0,60)||'cj-product')+'-'+draftProductId.slice(0,8),description:(detail.description??'').replace(/<[^>]*>/g,'').slice(0,2000),price_cents:price,active:false,supplier:'CJ Dropshipping',cj_product_id:candidate.id,cj_variant_id:variant.vid,cj_verified_at:new Date().toISOString(),cj_cost_cents:Math.round(variant.variantSellPrice*s.usd_to_eur*100),cj_shipping_cents:Math.round(shipping*s.usd_to_eur*100),cj_stock:warehouse.totalInventoryNum,cj_origin:warehouse.countryCode,cj_destination:s.destination_country,cj_logistic:quote.logisticName,delivery_days:days,quality_reason:'AI-kwaliteitscontrole nog niet voltooid'});
     if(initial.error)throw new Error('Draft save failed');imported++;
     await sb.from('cj_imports').update({product_id:draftProductId,vid:variant.vid,status:'draft'}).eq('id',reserved.id);
     const { data: shop } = await sb.from('shops').select('language').eq('id',s.shop_id).single(); if (!shop) throw new Error('Shop not found');
@@ -87,33 +97,45 @@ async function processImport(s: Settings, token: string) {
     const completed = await sb.from('cj_imports').update({ vid:variant.vid,product_id:productId,status:published ? 'published' : 'draft',reason }).eq('id',reserved.id); if (completed.error) throw new Error('Progress save failed');
   } catch(e) {
     failed = true;
-    reason = safeFailure(e);
+    retryAt=e instanceof CjError && e.status===429 ? e.retryAt ?? new Date(Date.now()+2000).toISOString() : null;
+    reason = retryAt ? `CJ-limiet; hervat vanaf opgeslagen stap na ${retryAt}` : safeFailure(e);
     if(draftProductId)await sb.from('products').update({quality_reason:reason,active:false}).eq('id',draftProductId);
-    if (reservation) await sb.from('cj_imports').update({ status:'error',reason }).eq('id',reservation);
+    if (reservation) await sb.from('cj_imports').update({ status:retryAt?'retry':'error',reason }).eq('id',reservation);
     const terminalAi = e instanceof GatewayError || e instanceof CjQualityRefusal;
-    const terminalCj = e instanceof CjError && [401,402,403,429].includes(e.status);
+    const terminalCj = e instanceof CjError && [401,402,403].includes(e.status);
     if (terminalAi || terminalCj) { const rateLimited=(e instanceof CjError && e.status===429)||(e instanceof GatewayError && e.httpStatus===429); await sb.from('cj_runtime').update({ paused_reason:reason,paused_until:rateLimited?new Date(Date.now()+3600000).toISOString():null }).eq('key','worker'); await sb.from('cj_settings').update({ paused_reason:reason }).eq('shop_id',s.shop_id); }
     await sb.from('cj_runs').update({ status:'error',errors:1,reason,imported,published,rejected,finished_at:new Date().toISOString() }).eq('id',run.id);
     return;
   } finally {
-    await sb.from('cj_runs').update({ status:failed ? 'error' : 'completed',errors:failed ? 1 : 0,imported,published,rejected,reason,finished_at:new Date().toISOString() }).eq('id',run.id);
+    await sb.from('cj_runs').update({ status:retryAt?'retry':failed?'error':'completed',next_attempt_at:retryAt,errors:failed&&!retryAt?1:0,imported,published,rejected,reason,finished_at:retryAt?null:new Date().toISOString() }).eq('id',run.id);
     const queued=await sb.rpc('cj_finalize_batches');if(queued.error)await sb.from('cj_runs').insert({shop_id:s.shop_id,kind:'social',status:'error',errors:1,reason:'Dagimport klaar maar sociale planning niet opgeslagen',finished_at:new Date().toISOString()});
   }
 }
 export async function runCjImport(shopId?: string) {
   return withCjLease(async () => {
     const { supabaseAdmin: sb } = await import('@/integrations/supabase/client.server');
+    await refreshCjExchangeRate();
     const { data: runtime } = await sb.from('cj_runtime').select('paused_reason,paused_until').eq('key','worker').single();
     if(runtime?.paused_reason){
       if(!runtime.paused_until || Date.parse(runtime.paused_until)>Date.now())return {paused:runtime.paused_reason};
       await sb.from('cj_runtime').update({paused_reason:null,paused_until:null}).eq('key','worker');await sb.from('cj_settings').update({paused_reason:null}).eq('paused_reason',runtime.paused_reason);
     }
-    await sb.from('cj_runs').update({status:'interrupted',errors:1,reason:'Onderbroken controle; reeds gereserveerde producten worden niet opnieuw verwerkt',finished_at:new Date().toISOString()}).eq('status','running').lt('created_at',new Date(Date.now()-900000).toISOString());
-    const result=shopId?await sb.from('cj_settings').select('*').eq('shop_id',shopId).eq('enabled',true).is('paused_reason',null).limit(1):await sb.rpc('cj_next_import_shop');
+    await sb.from('cj_runs').update({status:'retry',reason:'Onderbroken import hervat vanaf opgeslagen CJ-stap'}).eq('kind','import').eq('status','running').lt('created_at',new Date(Date.now()-900000).toISOString());
+    const {data:waiting}=shopId?{data:null}:await sb.from('cj_runs').select('shop_id').eq('kind','import').eq('status','retry').or(`next_attempt_at.is.null,next_attempt_at.lte.${new Date().toISOString()}`).order('created_at').limit(1).maybeSingle();
+    const selectedShop=shopId??waiting?.shop_id;
+    const result=selectedShop?await sb.from('cj_settings').select('*').eq('shop_id',selectedShop).eq('enabled',true).is('paused_reason',null).limit(1):await sb.rpc('cj_next_import_shop');
     if(result.error)throw new Error('CJ settings unavailable');const s=result.data?.[0];if(!s)return {idle:true};
     // Rotate fairly through enabled shops; each run processes just one candidate.
     await sb.from('cj_settings').update({ updated_at:new Date().toISOString() }).eq('shop_id',s.shop_id);
-    try { await processImport(s,await getCjToken()); } catch(e) { const reason=safeFailure(e); await sb.from('cj_runtime').update({ paused_reason:reason }).eq('key','worker'); await sb.from('cj_runs').insert({ shop_id:s.shop_id,status:'error',errors:1,reason,finished_at:new Date().toISOString() }); }
+    try { await processImport(s,await getCjToken()); } catch(e) {
+      const reason=safeFailure(e);
+      if(e instanceof CjError&&e.status===429){
+        await sb.from('cj_runs').update({status:'retry',next_attempt_at:e.retryAt,reason:`CJ-limiet; hervat na ${e.retryAt??'herstel'}`}).eq('shop_id',s.shop_id).eq('kind','import').in('status',['retry','running']);
+      }else{
+        await sb.from('cj_runtime').update({paused_reason:reason,paused_until:null}).eq('key','worker');
+        await sb.from('cj_runs').insert({shop_id:s.shop_id,status:'error',errors:1,reason,finished_at:new Date().toISOString()});
+      }
+    }
     return { processed:true };
   });
 }

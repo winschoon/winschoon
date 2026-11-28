@@ -1,4 +1,7 @@
 # WINSCHOON
+- [x] CJ priority fix: verified ECB USD/EUR 0.91266 (source 2026-11-27), Amsterdam-daily refresh and last-known fallback, private durable account-wide 1/sec slots and exponential 429 deadlines, saved candidate/request checkpoints and due-job priority.
+- [x] Enabled all ten original shops and completed real supplier checks: 0 retained imports, 0 published, 11 rejected (one each; Weekvonkje two across verification), 55 completed supplier checkpoints. Delivery/brand/health-claim reasons read back in /admin; 20 focused tests pass.
+- [ ] Publish CJ callback changes so scheduled runs use the new ECB cache/recovery logic; existing five-minute schedule is preserved, no extra recurring jobs added. Approved physical products remain pending future suitable candidates; rating evidence is still mandatory.
 - [x] Cloud, tenant schema, RLS, and 10 demo shops with 8 products each
 - [x] Public shop, product, page, network search, SEO and health routes
 - [x] Email/password and social auth, recovery page; signed-in dashboard and logout verified with a temporary test account

@@ -1,0 +1,1 @@
+REVOKE ALL ON public.cj_exchange_rates FROM anon,authenticated; GRANT SELECT ON public.cj_exchange_rates TO authenticated; GRANT ALL ON public.cj_exchange_rates TO service_role; REVOKE ALL ON public.cj_request_state,public.cj_request_jobs FROM anon,authenticated; GRANT ALL ON public.cj_request_state,public.cj_request_jobs TO service_role;

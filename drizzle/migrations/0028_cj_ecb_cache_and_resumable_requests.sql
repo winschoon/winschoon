@@ -1,0 +1,17 @@
+CREATE TABLE public.cj_exchange_rates (pair text PRIMARY KEY CHECK(pair='USD/EUR'), rate numeric NOT NULL CHECK(rate>0), source_date date NOT NULL, checked_at timestamptz NOT NULL DEFAULT now(), last_error text);
+GRANT SELECT ON public.cj_exchange_rates TO authenticated; GRANT ALL ON public.cj_exchange_rates TO service_role;
+ALTER TABLE public.cj_exchange_rates ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Admin reads ECB rates" ON public.cj_exchange_rates FOR SELECT TO authenticated USING(public.has_role(auth.uid(),'admin'));
+CREATE TABLE public.cj_request_state (key text PRIMARY KEY CHECK(key='account'), next_request_at timestamptz NOT NULL DEFAULT now(), retry_at timestamptz, failures integer NOT NULL DEFAULT 0);
+GRANT ALL ON public.cj_request_state TO service_role;
+ALTER TABLE public.cj_request_state ENABLE ROW LEVEL SECURITY;
+INSERT INTO public.cj_request_state(key) VALUES('account');
+CREATE TABLE public.cj_request_jobs (id text PRIMARY KEY, run_id uuid NOT NULL REFERENCES public.cj_runs(id), response jsonb, status text NOT NULL DEFAULT 'pending', retry_at timestamptz, attempts integer NOT NULL DEFAULT 0);
+GRANT ALL ON public.cj_request_jobs TO service_role;
+ALTER TABLE public.cj_request_jobs ENABLE ROW LEVEL SECURITY;
+CREATE INDEX cj_request_jobs_run ON public.cj_request_jobs(run_id);
+ALTER TABLE public.cj_runs ADD COLUMN reservation_id uuid REFERENCES public.cj_imports(id), ADD COLUMN next_attempt_at timestamptz;
+CREATE OR REPLACE FUNCTION public.cj_request_slot() RETURNS timestamptz LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE s public.cj_request_state; t timestamptz; BEGIN SELECT * INTO s FROM public.cj_request_state WHERE key='account' FOR UPDATE; IF s.retry_at>clock_timestamp() THEN RETURN s.retry_at; END IF; t:=greatest(clock_timestamp(),s.next_request_at); UPDATE public.cj_request_state SET next_request_at=t+interval '1 second' WHERE key='account'; RETURN t; END $$;
+REVOKE ALL ON FUNCTION public.cj_request_slot() FROM PUBLIC,anon,authenticated; GRANT EXECUTE ON FUNCTION public.cj_request_slot() TO service_role;
+CREATE OR REPLACE FUNCTION public.cj_request_backoff(_seconds integer) RETURNS timestamptz LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE s public.cj_request_state; t timestamptz; BEGIN SELECT * INTO s FROM public.cj_request_state WHERE key='account' FOR UPDATE; t:=clock_timestamp()+make_interval(secs=>greatest(coalesce(_seconds,0),least(3600, power(2,least(s.failures+1,12))::integer))); UPDATE public.cj_request_state SET failures=failures+1,retry_at=t,next_request_at=t WHERE key='account'; RETURN t; END $$;
+REVOKE ALL ON FUNCTION public.cj_request_backoff(integer) FROM PUBLIC,anon,authenticated; GRANT EXECUTE ON FUNCTION public.cj_request_backoff(integer) TO service_role;

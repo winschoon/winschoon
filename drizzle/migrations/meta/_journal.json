@@ -197,6 +197,20 @@
       "when": 1795868061867,
       "tag": "0027_stop_autopilot_on_shop_transfer",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1795868254112,
+      "tag": "0028_cj_ecb_cache_and_resumable_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1795868706639,
+      "tag": "0029_cj_queue_explicit_private_grants",
+      "breakpoints": true
     }
   ]
 }
