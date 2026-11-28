@@ -63,3 +63,8 @@ use the editor.
 - Hourly doctor and weekly SEO use bounded per-shop period claims plus a shared database lease and permanent AI-error pauses; confirmed missing images/stock or changed supplier prices leave physical products unpublished until reapproval.
 - Scheduled routes use the hosting request's waitUntil method when available; synchronous awaiting is only the local-development fallback.
 - Page guides store plain text, validated FAQ data and shop-scoped product IDs; public leaf heads render visible FAQs and SEO fields without privileged content.
+
+- Scaling uses server-evaluated seven-day Amsterdam evidence for exactly ten previous-batch shops; real provider publication receipts are privileged-only so manually marked posts cannot pass the gate.
+- A manual request reserves exactly ten slots under a database lock; the explicit preparation loop is bounded to ten and serializes server AI with durable progress and pause-on-error. Browser canvas prepares the approved 512px logo; a temporary SQL-only hourly job inserts one prepared shop every two hours and unschedules itself after ten, without ever creating another batch.
+
+- Existing staggered doctor/SEO callbacks include completed batch descendants sharing the original slot, with a fixed family cap; newly created shops receive daily quality checks without activating a new scaling batch.

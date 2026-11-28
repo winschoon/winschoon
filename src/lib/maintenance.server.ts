@@ -27,6 +27,7 @@ async function doctor(shop:Shop){
  for(const url of [...links].slice(0,8)){const r=await fetchCheck(url);checked++;if(r.status<200||r.status>=300)flags.push({path:new URL(url).pathname,reason:`Interne link niet bereikbaar (${r.status||'timeout'}).`});}
  const {data:products,error}=await sb.from('products').select('*').eq('shop_id',shop.id).eq('active',true).order('doctor_checked_at',{ascending:true,nullsFirst:true}).order('id').limit(20);if(error)throw error;
  for(let i=0;i<(products?.length??0);i+=4){await Promise.all((products??[]).slice(i,i+4).map(async p=>{
+ const pageResult=await fetchCheck(base+'/p/'+p.slug);checked++;if(confirmedBroken(pageResult.status)){const hidden=await sb.from('products').update({active:false,quality_reason:'Productpagina is verwijderd',quality_checked_at:null}).eq('id',p.id);if(hidden.error)throw hidden.error;fixed++;flags.push({path:p.slug,reason:'Defecte productpagina verborgen.'});return;}
  checked++;const issue=p.price_cents<=0?'Prijs moet groter zijn dan nul':!p.is_digital&&(!p.cj_product_id||!p.cj_variant_id)?'Exacte CJ-koppeling ontbreekt':null;
  if(issue){const r=await sb.from('products').update({active:false,quality_reason:issue,quality_checked_at:null,doctor_checked_at:new Date().toISOString()}).eq('id',p.id);if(r.error)throw r.error;fixed++;flags.push({path:p.slug,reason:issue+'; product verborgen.'});return;}
  let imageStatus:number|null=null;if(p.image_url){const url=new URL(p.image_url,new URL(base).origin);if(url.protocol==='https:'&&url.origin===new URL(base).origin){const r=await fetchCheck(url.href);imageStatus=r.status;checked++;}else flags.push({path:p.slug,reason:'Externe foto vereist handmatige controle.'});}else imageStatus=404;
@@ -42,15 +43,15 @@ async function doctor(shop:Shop){
 }
 async function weeklySeo(shop:Shop){
  const {supabaseAdmin:sb}=await import('@/integrations/supabase/client.server');
- const [products,views]=await Promise.all([sb.from('products').select('id,name,slug,description').eq('shop_id',shop.id).eq('active',true).order('id').limit(200),sb.from('page_views').select('pathname').eq('shop_id',shop.id).gte('created_at',new Date(Date.now()-90*86400000).toISOString()).order('created_at',{ascending:false}).limit(10000)]);if(products.error||views.error)throw new Error('SEO-bronnen niet beschikbaar');
+ const [products,pages,views]=await Promise.all([sb.from('products').select('id,name,slug,description').eq('shop_id',shop.id).eq('active',true).order('id').limit(200),sb.from('pages').select('id,title,slug,body').eq('shop_id',shop.id).order('id').limit(100),sb.from('page_views').select('pathname').eq('shop_id',shop.id).gte('created_at',new Date(Date.now()-90*86400000).toISOString()).order('created_at',{ascending:false}).limit(10000)]);if(products.error||pages.error||views.error)throw new Error('SEO-bronnen niet beschikbaar');
  const traffic=new Map<string,number>();for(const v of views.data??[])traffic.set(v.pathname,(traffic.get(v.pathname)??0)+1);
- const weak=(products.data??[]).map(p=>({...p,views:traffic.get(`/s/${shop.slug}/p/${p.slug}`)??0})).sort((a,b)=>a.views-b.views).slice(0,2);
-
+ const candidates=[...(products.data??[]).map(p=>({...p,kind:'product',views:traffic.get(`/s/${shop.slug}/p/${p.slug}`)??0})),...(pages.data??[]).filter(p=>!['privacybeleid','algemene-voorwaarden','retourbeleid'].includes(p.slug)).map(p=>({id:p.id,name:p.title,slug:p.slug,description:p.body,kind:'page',views:traffic.get(`/s/${shop.slug}/pagina/${p.slug}`)??0}))];
+ const weak=candidates.sort((a,b)=>a.views-b.views).slice(0,2);
  const ai=await generateMaintenanceContent({kind:'seo',language:shop.language,shop:{name:shop.name,niche:shop.niche},products:weak});let fixed=0;
- for(const p of ai.products){if(!weak.some(x=>x.id===p.id))throw new Error('AI_UNKNOWN_PRODUCT');const r=await sb.from('products').update({seo_title:p.title,seo_description:p.meta}).eq('id',p.id).eq('shop_id',shop.id);if(r.error)throw r.error;fixed++;}
+ for(const p of ai.products){const source=weak.find(x=>x.id===p.id);if(!source)throw new Error('AI_UNKNOWN_PRODUCT');const r=source.kind==='product'?await sb.from('products').update({seo_title:p.title,seo_description:p.meta}).eq('id',p.id).eq('shop_id',shop.id):await sb.from('pages').update({title:p.title,seo_description:p.meta}).eq('id',p.id).eq('shop_id',shop.id);if(r.error)throw r.error;fixed++;}
  if(!ai.article.title||!ai.article.body||!ai.article.slug)throw new Error('AI_INCOMPLETE_ARTICLE');
  const slug=`gids-${maintenancePeriod('seo')}-${ai.article.slug}`.slice(0,80);
- const r=await sb.from('pages').upsert({shop_id:shop.id,slug,title:ai.article.title,body:ai.article.body,seo_description:ai.article.meta,faq:ai.article.faq,related_product_ids:weak.map(p=>p.id)},{onConflict:'shop_id,slug'});if(r.error)throw r.error;fixed++;
+ const r=await sb.from('pages').upsert({shop_id:shop.id,slug,title:ai.article.title,body:ai.article.body,seo_description:ai.article.meta,faq:ai.article.faq,related_product_ids:(products.data??[]).slice(0,4).map(p=>p.id)},{onConflict:'shop_id,slug'});if(r.error)throw r.error;fixed++;
  return {fixed,checked:weak.length,flags:(views.data?.length??0)>=10000?[{path:'SEO',reason:'Analyse gebruikt de meest recente 10.000 paginaweergaven.'}]:[]};
 }
 export async function runMaintenance(kind:'doctor'|'seo',shopId:string){

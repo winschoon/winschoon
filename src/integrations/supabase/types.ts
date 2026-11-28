@@ -938,6 +938,103 @@ export type Database = {
           },
         ]
       }
+      shop_batch_items: {
+        Row: {
+          batch_id: string
+          content: Json | null
+          due_at: string
+          id: string
+          planned_shop_id: string
+          reason: string | null
+          shop_id: string | null
+          slot: number
+          source_shop_id: string
+          status: string
+        }
+        Insert: {
+          batch_id: string
+          content?: Json | null
+          due_at: string
+          id?: string
+          planned_shop_id?: string
+          reason?: string | null
+          shop_id?: string | null
+          slot: number
+          source_shop_id: string
+          status?: string
+        }
+        Update: {
+          batch_id?: string
+          content?: Json | null
+          due_at?: string
+          id?: string
+          planned_shop_id?: string
+          reason?: string | null
+          shop_id?: string | null
+          slot?: number
+          source_shop_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_batch_items_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "shop_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_batch_items_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: true
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_batch_items_source_shop_id_fkey"
+            columns: ["source_shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_batches: {
+        Row: {
+          finished_at: string | null
+          id: string
+          lease_owner: string | null
+          lease_until: string | null
+          number: number
+          paused_reason: string | null
+          requested_at: string
+          requested_by: string
+          status: string
+        }
+        Insert: {
+          finished_at?: string | null
+          id?: string
+          lease_owner?: string | null
+          lease_until?: string | null
+          number: number
+          paused_reason?: string | null
+          requested_at?: string
+          requested_by: string
+          status?: string
+        }
+        Update: {
+          finished_at?: string | null
+          id?: string
+          lease_owner?: string | null
+          lease_until?: string | null
+          number?: number
+          paused_reason?: string | null
+          requested_at?: string
+          requested_by?: string
+          status?: string
+        }
+        Relationships: []
+      }
       shop_enquiries: {
         Row: {
           buyer_email: string
@@ -1431,6 +1528,51 @@ export type Database = {
           },
         ]
       }
+      social_publish_receipts: {
+        Row: {
+          channel: string
+          id: string
+          post_id: string
+          provider_post_id: string
+          published_at: string
+          shop_id: string
+          verified_at: string
+        }
+        Insert: {
+          channel: string
+          id?: string
+          post_id: string
+          provider_post_id: string
+          published_at: string
+          shop_id: string
+          verified_at?: string
+        }
+        Update: {
+          channel?: string
+          id?: string
+          post_id?: string
+          provider_post_id?: string
+          published_at?: string
+          shop_id?: string
+          verified_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_publish_receipts_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "social_posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "social_publish_receipts_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       support_messages: {
         Row: {
           created_at: string
@@ -1501,10 +1643,15 @@ export type Database = {
         Args: { _kind: string; _owner: string }
         Returns: boolean
       }
+      apply_prepared_shop_batch: {
+        Args: { _batch: string }
+        Returns: undefined
+      }
       approve_shop_transfer: {
         Args: { _approver: string; _transfer: string }
         Returns: string
       }
+      batch_health_evidence: { Args: { _batch: string }; Returns: Json }
       can_edit_shop: { Args: { _shop: string }; Returns: boolean }
       can_view_shop: { Args: { _shop: string }; Returns: boolean }
       cancel_shop_transfer: { Args: { _transfer: string }; Returns: undefined }
@@ -1546,6 +1693,10 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      claim_batch_preparation: {
+        Args: { _batch: string; _owner: string }
+        Returns: string
       }
       contact_shop_seller: {
         Args: { _listing: string; _message: string }
@@ -1589,6 +1740,7 @@ export type Database = {
         Args: { _email: string; _listing: string }
         Returns: string
       }
+      request_ten_shop_batch: { Args: never; Returns: string }
       resolve_short_link: {
         Args: { _code: string }
         Returns: {
@@ -1604,6 +1756,11 @@ export type Database = {
           _summary: string
         }
         Returns: string
+      }
+      scaling_overview: { Args: never; Returns: Json }
+      schedule_prepared_shop_batch: {
+        Args: { _batch: string }
+        Returns: undefined
       }
       shop_access_role: { Args: { _shop: string }; Returns: string }
       shop_quality_metrics: { Args: { _shop?: string }; Returns: Json }

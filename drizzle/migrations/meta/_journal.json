@@ -127,6 +127,34 @@
       "when": 1795858993352,
       "tag": "0017_valid_catalogue_read_scope",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795859379496,
+      "tag": "0018_manual_shop_batch_records",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795859402726,
+      "tag": "0019_seven_day_manual_batch_gate",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795859436219,
+      "tag": "0020_bounded_prepared_batch_creation",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1795859475389,
+      "tag": "0021_batch_preparation_claims",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,17 @@
+CREATE TABLE public.social_publish_receipts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), shop_id uuid NOT NULL REFERENCES public.shops(id), post_id uuid NOT NULL REFERENCES public.social_posts(id), channel text NOT NULL CHECK(channel IN ('facebook','instagram','youtube','pinterest','google')), provider_post_id text NOT NULL CHECK(length(provider_post_id)>0), published_at timestamptz NOT NULL, verified_at timestamptz NOT NULL DEFAULT now(), UNIQUE(channel,provider_post_id));
+GRANT SELECT ON public.social_publish_receipts TO authenticated; GRANT ALL ON public.social_publish_receipts TO service_role;
+ALTER TABLE public.social_publish_receipts ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Owners read publication receipts" ON public.social_publish_receipts FOR SELECT TO authenticated USING(public.can_view_shop(shop_id) OR public.has_role(auth.uid(),'admin'));
+CREATE FUNCTION public.guard_social_receipt() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN IF NOT EXISTS(SELECT 1 FROM public.social_posts WHERE id=NEW.post_id AND shop_id=NEW.shop_id) THEN RAISE EXCEPTION 'Post shop mismatch'; END IF; RETURN NEW; END $$;
+CREATE TRIGGER social_receipt_shop BEFORE INSERT OR UPDATE ON public.social_publish_receipts FOR EACH ROW EXECUTE FUNCTION public.guard_social_receipt();
+CREATE TABLE public.shop_batches (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), number integer NOT NULL UNIQUE, requested_by uuid NOT NULL, status text NOT NULL DEFAULT 'preparing' CHECK(status IN ('preparing','creating','waiting_gate','paused')), requested_at timestamptz NOT NULL DEFAULT now(), finished_at timestamptz, paused_reason text, lease_owner uuid, lease_until timestamptz);
+GRANT SELECT ON public.shop_batches TO authenticated; GRANT ALL ON public.shop_batches TO service_role;
+ALTER TABLE public.shop_batches ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Platform reads batches" ON public.shop_batches FOR SELECT TO authenticated USING(public.has_role(auth.uid(),'admin'));
+CREATE UNIQUE INDEX one_active_shop_batch ON public.shop_batches((true)) WHERE status IN ('preparing','creating','paused');
+CREATE TABLE public.shop_batch_items (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), batch_id uuid NOT NULL REFERENCES public.shop_batches(id), slot integer NOT NULL CHECK(slot BETWEEN 1 AND 10), shop_id uuid UNIQUE REFERENCES public.shops(id), source_shop_id uuid NOT NULL REFERENCES public.shops(id), planned_shop_id uuid NOT NULL UNIQUE DEFAULT gen_random_uuid(), due_at timestamptz NOT NULL, status text NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','generating','prepared','completed','error')), content jsonb, reason text, UNIQUE(batch_id,slot));
+GRANT SELECT ON public.shop_batch_items TO authenticated; GRANT ALL ON public.shop_batch_items TO service_role;
+ALTER TABLE public.shop_batch_items ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Platform reads batch slots" ON public.shop_batch_items FOR SELECT TO authenticated USING(public.has_role(auth.uid(),'admin'));
+INSERT INTO public.shop_batches(number,requested_by,status,finished_at) SELECT 1,id,'waiting_gate',now() FROM auth.users WHERE lower(email)='shop@winschoon.com' AND email_confirmed_at IS NOT NULL;
+INSERT INTO public.shop_batch_items(batch_id,slot,shop_id,source_shop_id,due_at,status) SELECT b.id,row_number() OVER(ORDER BY s.id),s.id,s.id,now(),'completed' FROM public.shop_batches b CROSS JOIN public.shops s WHERE b.number=1 AND s.is_demo;

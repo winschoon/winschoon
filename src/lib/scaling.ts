@@ -1,0 +1,7 @@
+import {z} from 'zod';
+export const BATCH_SIZE=10;
+export const HEALTH_DAYS=7;
+export const batchSchema=z.object({id:z.string().uuid(),number:z.number(),status:z.enum(['preparing','creating','waiting_gate','paused']),created:z.string(),paused_reason:z.string().nullable(),completed:z.number(),visitors:z.number(),sales:z.number(),revenue:z.number(),health:z.object({ready:z.boolean(),health_score:z.number(),shops:z.array(z.object({shop_id:z.string(),name:z.string(),score:z.number(),green_days:z.number()})),missing:z.object({pages:z.number(),doctor:z.number(),imports:z.number(),posts:z.number()})})});
+export function canStartBatch(batch:{status:string;completed:number;health:{ready:boolean}}|undefined){return !!batch&&batch.status==='waiting_gate'&&batch.completed===BATCH_SIZE&&batch.health.ready;}
+export function batchSlotHours(slot:number){if(!Number.isInteger(slot)||slot<1||slot>BATCH_SIZE)throw new Error('Batch slot must be 1–10');return (slot-1)*2;}
+export const preparedIdentity=z.object({name:z.string().min(2).max(60),slug:z.string().min(2).max(60),slogan:z.string().max(200),about:z.string().max(4000),primary:z.string().regex(/^#[a-fA-F0-9]{6}$/),accent:z.string().regex(/^#[a-fA-F0-9]{6}$/),menu:z.array(z.string().max(40)).max(12),logo_svg:z.string(),vectors:z.object({markLight:z.string(),markDark:z.string(),lockupLight:z.string(),lockupDark:z.string()}),pages:z.array(z.object({slug:z.string(),title:z.string(),body:z.string()}))});

@@ -87,7 +87,7 @@
 - [ ] Connect publishing/ad services; unavailable channels must never pretend to publish
 
 ## Rounds 14b–16 – held until rounds 13/14
-- [ ] Round 14b: no automatic extra shops; admin “Start opschalen naar 100” opt-in, then ten shops/day
+- [ ] Round 14b scaling superseded by the revised manual ten-shop batch gate below
 - [ ] Round 14b: suggested price from real 90-day net profit (base + 12× average monthly net profit); retain top 20%, hide from /markt, sale listing cards
 - [ ] Round 15: per-channel UTM attribution, visitors/sales/buyer enquiries/cost, weekly effort allocation and admin rankings
 - [ ] Round 15: copyable Flippa/Acquire.com/Empire Flippers/Dutch listing packages and checklist
@@ -100,9 +100,18 @@
 - Google provider is enabled; actual Google consent/identity-linking requires the account holder and was not exercised by the secure session check.
 
 ## Round 12 – security, maintenance and marketplace
-- [ ] Review catalogue access and restrict writes without breaking public library
-- [ ] Enable ten CJ shops with validated prerequisites and run once; report honest results
-- [ ] Hourly bounded doctor: check/repair shops, supplier inventory/prices, feeds and SEO; private red flags
-- [ ] Weekly durable AI SEO improvements, related links and helpful guide with FAQ schema
-- [ ] Public /markt with real 90-day metrics, owner listings/enquiries and platform-approved buyer transfer
-- [ ] Verify security, automation results and marketplace owner/public flows
+- [x] Catalogue access restricted to valid entries; visitor writes revoked; basic security re-scan clean
+- [ ] Enable ten CJ shops and live import — blocked by missing user-confirmed USD/EUR rate and existing CJ rate-limit pause; ten niche settings and blocked activation logs are saved, no imports claimed
+- [x] Hourly bounded doctor and private red flags; ten staggered hourly callbacks configured, same-origin redirects checked, supplier stock/price repair code in place
+- [ ] Activate published doctor/SEO callbacks — publish required; actual CJ stock/price updates await verified mapped live products
+- [x] Ten weekly SEO callbacks, durable AI period claims and pauses, weak page/product SEO fields, guides with visible FAQs and internal links; real Weekvonkje guide generated and read back
+- [x] Public /markt, real 90-day aggregate metrics, primary-owner listings, verified-user enquiries, seller request/buyer acceptance/platform-approved transfer implemented
+- [ ] Buyer enquiry and actual transfer end-to-end verification — temporary buyer-account creation was interrupted before approval; no shop transferred
+- [x] Basic security scan clean; real owner listing/public stats readback/withdrawal and signed-out contact gate passed; temporary listing removed; live doctor and weekly SEO results read back
+
+## Revised scaling – overrides rounds 13/14/14b
+- [x] Admin “Volgende 10 winkels maken”; current disabled button and independent server denial verified
+- [x] Locked ten-slot manual reservation, serial durable AI identity preparation and 512px logo rendering; one prepared shop per two hours via temporary SQL schedule, stops after ten
+- [ ] Actual gated batch creation — intentionally not executed: current shops lack seven full healthy days, daily imports and verified social publishing; no additional shops created
+- [x] Server gate: seven completed Amsterdam days for all ten shops, healthy pages, every hourly doctor green, verified exact CJ daily imports and privileged social publication receipts
+- [x] Batch status/health/real visitors/paid sales/revenue and per-shop missing evidence displayed; current ten shops remain batch one, zero growth triggered; 32 focused tests passed
