@@ -82,3 +82,10 @@
 - [ ] Photo/carousel/15–30s captioned vertical creatives with logo/price/CTA
 - [ ] Paid ads off by default, explicit owner confirmation form and provider-verified caps/stop/spend
 - [ ] Connect publishing/ad services; unavailable channels must never pretend to publish
+
+## Rounds 14b–16 – held until rounds 13/14
+- [ ] Round 14b: no automatic extra shops; admin “Start opschalen naar 100” opt-in, then ten shops/day
+- [ ] Round 14b: suggested price from real 90-day net profit (base + 12× average monthly net profit); retain top 20%, hide from /markt, sale listing cards
+- [ ] Round 15: per-channel UTM attribution, visitors/sales/buyer enquiries/cost, weekly effort allocation and admin rankings
+- [ ] Round 15: copyable Flippa/Acquire.com/Empire Flippers/Dutch listing packages and checklist
+- [ ] Round 16 implementation held until rounds 13/14 are supplied and completed; no campaigns or scaling activated
