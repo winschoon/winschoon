@@ -12,6 +12,7 @@ export function SiteFooter() {
           <p className="mt-2 text-muted-foreground">{t.footerNote}</p>
         </div>
         <div className="flex flex-col gap-1">
+          <Link to="/markt" className="hover:underline">Webshops te koop</Link>
           <Link to="/hulp" className="hover:underline">{t.help}</Link>
           <Link to="/hulp/sjablonen" className="hover:underline">{t.templates}</Link>
           <Link to="/zoeken" search={{ q: "" }} className="hover:underline">{t.search}</Link>

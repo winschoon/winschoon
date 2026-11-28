@@ -57,3 +57,9 @@ use the editor.
 - Per-shop team roles come from protected shop_team rows: owners manage teams/settings, editors edit content/orders/media, viewers read only; verified-email invitation acceptance and primary-ownership/tenant-assignment guards prevent escalation.
 
 - Managed social sign-in returns to the public /auth page and navigates only after a validated session; this avoids protected-route callback races and preserves provider identity linking.
+
+- Marketplace metrics expose only per-listed-shop aggregates for Amsterdam 90-day windows; sellers cannot write statistics, and enquiries require verified sign-in to limit spam.
+- Transfers require primary-seller request, verified-buyer acceptance and verified-platform-owner approval in one privileged transaction; revoke teams and disable supplier/social automation on transfer to prevent old-account actions.
+- Hourly doctor and weekly SEO use bounded per-shop period claims plus a shared database lease and permanent AI-error pauses; confirmed missing images/stock or changed supplier prices leave physical products unpublished until reapproval.
+- Scheduled routes use the hosting request's waitUntil method when available; synchronous awaiting is only the local-development fallback.
+- Page guides store plain text, validated FAQ data and shop-scoped product IDs; public leaf heads render visible FAQs and SEO fields without privileged content.

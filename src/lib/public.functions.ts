@@ -9,7 +9,7 @@ import { logoPack, type LogoPack } from './logo';
 const SHOP_COLS =
   "id, slug, name, slogan, niche, about, language, theme, primary_color, accent_color, logo_svg, logo_url, logo_variants, menu, features, contact_email, is_demo, requested_domain, verified_domain, google_verification, title_template, banner_url";
 const PRODUCT_COLS =
-  "id, shop_id, name, slug, description, price_cents, image_url, category, is_digital, is_affiliate, affiliate_url";
+  "id, shop_id, name, slug, description, price_cents, image_url, image_alt, seo_title, seo_description, category, is_digital, is_affiliate, affiliate_url";
 
 export type PublicShop = {
   logo_variants: LogoPack | null;
@@ -19,7 +19,7 @@ export type PublicShop = {
 };
 export type PublicProduct = {
   id: string; shop_id: string; name: string; slug: string; description: string | null; price_cents: number;
-  image_url: string | null; category: string | null; is_digital: boolean; is_affiliate: boolean; affiliate_url: string | null;
+  image_alt?: string | null; seo_title?: string | null; seo_description?: string | null; image_url: string | null; category: string | null; is_digital: boolean; is_affiliate: boolean; affiliate_url: string | null;
 };
 export type LibraryHit = { id: string; title: string; handle: string; product_type: string; original_price: number };
 export type NetworkHit = PublicProduct & { shop: { slug: string; name: string; primary_color: string } };
@@ -65,7 +65,7 @@ export const getShop = createServerFn({ method: "GET" })
 export const getPage = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ shopId: z.string().uuid(), slug: z.string().max(80) }).parse(d))
   .handler(async ({ data }) => {
-    const { data: page } = await publicClient().from("pages").select("slug, title, body").eq("shop_id", data.shopId).eq("slug", data.slug).maybeSingle();
+    const { data: page } = await publicClient().from("pages").select("slug, title, body, seo_description, faq, related_product_ids").eq("shop_id", data.shopId).eq("slug", data.slug).maybeSingle();
     if (!page) throw notFound();
     return page;
   });

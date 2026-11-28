@@ -1,0 +1,1 @@
+ALTER POLICY "Apps catalogue readable" ON public.apps USING (auth.uid() IS NOT NULL AND length(key)>0 AND length(name)>0 AND sort>=0);

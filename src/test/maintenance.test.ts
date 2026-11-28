@@ -1,0 +1,13 @@
+import {describe,it,expect} from 'vitest';
+import {confirmedBroken,maintenancePeriod,safeShopUrl,faqJsonLd} from '@/lib/maintenance';
+import {canApproveTransfer,listingInput,shopAgeDays} from '@/lib/marketplace';
+describe('Shop doctor and marketplace rules',()=>{
+ it('unpublishes only confirmed missing resources, not transient errors',()=>{expect(confirmedBroken(404)).toBe(true);expect(confirmedBroken(410)).toBe(true);expect(confirmedBroken(503)).toBe(false);expect(confirmedBroken(0)).toBe(false);});
+ it('hourly claims share one period and move at the next hour',()=>{expect(maintenancePeriod('doctor',new Date('2026-11-28T09:10:00Z'))).toBe('2026-11-28T09');expect(maintenancePeriod('doctor',new Date('2026-11-28T10:00:00Z'))).toBe('2026-11-28T10');});
+ it('weekly SEO produces at most one period per Monday-to-Sunday week',()=>{expect(maintenancePeriod('seo',new Date('2026-11-28T09:10:00Z'))).toBe('2026-11-23');expect(maintenancePeriod('seo',new Date('2026-11-29T20:00:00Z'))).toBe('2026-11-23');expect(maintenancePeriod('seo',new Date('2026-11-30T00:00:00Z'))).toBe('2026-11-30');});
+ it('only same-shop HTTPS links are automatically checked',()=>{const base='https://winschoon.lovable.app/s/boekenbaai';expect(safeShopUrl('/s/boekenbaai/p/book-light',base)).toBe(base+'/p/book-light');expect(safeShopUrl('http://127.0.0.1/secret',base)).toBeNull();expect(safeShopUrl('/s/another-shop/p/x',base)).toBeNull();});
+ it('transfer approval requires buyer acceptance and an identified buyer',()=>{expect(canApproveTransfer('accepted','buyer-id')).toBe(true);expect(canApproveTransfer('requested','buyer-id')).toBe(false);expect(canApproveTransfer('accepted',null)).toBe(false);});
+ it('asking price is positive and limited; revenue is not a seller input',()=>{const input={shopId:'58016efb-ee3f-4b7b-a937-1d5d681462a1',price:50000,summary:'Reading accessories shop',listed:true};expect(listingInput.parse(input).price).toBe(50000);expect(listingInput.safeParse({...input,price:0}).success).toBe(false);expect(listingInput.safeParse({...input,price:1_000_000_001}).success).toBe(false);expect(listingInput.parse({...input,revenue_90:999999})).not.toHaveProperty('revenue_90');});
+ it('shop age uses actual creation date',()=>{expect(shopAgeDays('2026-08-30T00:00:00Z',new Date('2026-11-28T00:00:00Z'))).toBe(90);});
+ it('FAQ schema corresponds to supplied questions and answers',()=>{const schema=faqJsonLd([{question:'Hoe kies ik een leeslamp?',answer:'Kies verstelbaar licht voor je leesplek.'}]);expect(schema.mainEntity[0]?.acceptedAnswer.text).toBe('Kies verstelbaar licht voor je leesplek.');});
+});

@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as HulpRouteImport } from './routes/hulp'
+import { Route as MarktRouteImport } from './routes/markt'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -27,6 +28,7 @@ import { Route as MediaSplatRouteImport } from './routes/media.$'
 import { Route as SSlugRouteImport } from './routes/s.$slug'
 import { Route as AuthenticatedAdminLiveRouteImport } from './routes/_authenticated/admin_.live'
 import { Route as AuthenticatedBeheerShopIdRouteImport } from './routes/_authenticated/beheer.$shopId'
+import { Route as AuthenticatedMarktBeheerRouteImport } from './routes/_authenticated/markt_.beheer'
 import { Route as SSlugIndexRouteImport } from './routes/s.$slug.index'
 import { Route as SSlugZoekenRouteImport } from './routes/s.$slug.zoeken'
 import { Route as SSlugFaviconDotsvgRouteImport } from './routes/s.$slug_.favicon[.]svg'
@@ -38,6 +40,7 @@ import { Route as SSlugRobotsDottxtRouteImport } from './routes/s.$slug_.robots[
 import { Route as SSlugSitemapDotxmlRouteImport } from './routes/s.$slug_.sitemap[.]xml'
 import { Route as ApiPublicJobsCjAutopilotRouteImport } from './routes/api/public/jobs/cj-autopilot'
 import { Route as ApiPublicJobsDailyPostsRouteImport } from './routes/api/public/jobs/daily-posts'
+import { Route as ApiPublicJobsShopDoctorRouteImport } from './routes/api/public/jobs/shop-doctor'
 import { Route as ApiPublicJobsShopQualityRouteImport } from './routes/api/public/jobs/shop-quality'
 import { Route as ApiPublicLibraryImageIdRouteImport } from './routes/api/public/library-image/$id'
 import { Route as SSlugBibliotheekHandleRouteImport } from './routes/s.$slug.bibliotheek.$handle'
@@ -63,6 +66,11 @@ const AuthRoute = AuthRouteImport.update({
 const HulpRoute = HulpRouteImport.update({
   id: '/hulp',
   path: '/hulp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarktRoute = MarktRouteImport.update({
+  id: '/markt',
+  path: '/markt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -136,6 +144,12 @@ const AuthenticatedBeheerShopIdRoute =
     path: '/beheer/$shopId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMarktBeheerRoute =
+  AuthenticatedMarktBeheerRouteImport.update({
+    id: '/markt_/beheer',
+    path: '/markt/beheer',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const SSlugIndexRoute = SSlugIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -192,6 +206,11 @@ const ApiPublicJobsDailyPostsRoute = ApiPublicJobsDailyPostsRouteImport.update({
   path: '/api/public/jobs/daily-posts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicJobsShopDoctorRoute = ApiPublicJobsShopDoctorRouteImport.update({
+  id: '/api/public/jobs/shop-doctor',
+  path: '/api/public/jobs/shop-doctor',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicJobsShopQualityRoute =
   ApiPublicJobsShopQualityRouteImport.update({
     id: '/api/public/jobs/shop-quality',
@@ -235,6 +254,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/hulp': typeof HulpRoute
+  '/markt': typeof MarktRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -249,6 +269,7 @@ export interface FileRoutesByFullPath {
   '/s/$slug': typeof SSlugRouteWithChildren
   '/admin/live': typeof AuthenticatedAdminLiveRoute
   '/beheer/$shopId': typeof AuthenticatedBeheerShopIdRoute
+  '/markt/beheer': typeof AuthenticatedMarktBeheerRoute
   '/s/$slug/zoeken': typeof SSlugZoekenRoute
   '/s/$slug/favicon.svg': typeof SSlugFaviconDotsvgRoute
   '/s/$slug/feed.xml': typeof SSlugFeedDotxmlRoute
@@ -260,6 +281,7 @@ export interface FileRoutesByFullPath {
   '/s/$slug/': typeof SSlugIndexRoute
   '/api/public/jobs/cj-autopilot': typeof ApiPublicJobsCjAutopilotRoute
   '/api/public/jobs/daily-posts': typeof ApiPublicJobsDailyPostsRoute
+  '/api/public/jobs/shop-doctor': typeof ApiPublicJobsShopDoctorRoute
   '/api/public/jobs/shop-quality': typeof ApiPublicJobsShopQualityRoute
   '/api/public/library-image/$id': typeof ApiPublicLibraryImageIdRoute
   '/s/$slug/bibliotheek/$handle': typeof SSlugBibliotheekHandleRouteWithChildren
@@ -272,6 +294,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/hulp': typeof HulpRoute
+  '/markt': typeof MarktRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -285,6 +308,7 @@ export interface FileRoutesByTo {
   '/media/$': typeof MediaSplatRoute
   '/admin/live': typeof AuthenticatedAdminLiveRoute
   '/beheer/$shopId': typeof AuthenticatedBeheerShopIdRoute
+  '/markt/beheer': typeof AuthenticatedMarktBeheerRoute
   '/s/$slug/zoeken': typeof SSlugZoekenRoute
   '/s/$slug/favicon.svg': typeof SSlugFaviconDotsvgRoute
   '/s/$slug/feed.xml': typeof SSlugFeedDotxmlRoute
@@ -296,6 +320,7 @@ export interface FileRoutesByTo {
   '/s/$slug': typeof SSlugIndexRoute
   '/api/public/jobs/cj-autopilot': typeof ApiPublicJobsCjAutopilotRoute
   '/api/public/jobs/daily-posts': typeof ApiPublicJobsDailyPostsRoute
+  '/api/public/jobs/shop-doctor': typeof ApiPublicJobsShopDoctorRoute
   '/api/public/jobs/shop-quality': typeof ApiPublicJobsShopQualityRoute
   '/api/public/library-image/$id': typeof ApiPublicLibraryImageIdRoute
   '/s/$slug/p/$product': typeof SSlugPProductRoute
@@ -309,6 +334,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/hulp': typeof HulpRoute
+  '/markt': typeof MarktRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -323,6 +349,7 @@ export interface FileRoutesById {
   '/s/$slug': typeof SSlugRouteWithChildren
   '/_authenticated/admin_/live': typeof AuthenticatedAdminLiveRoute
   '/_authenticated/beheer/$shopId': typeof AuthenticatedBeheerShopIdRoute
+  '/_authenticated/markt_/beheer': typeof AuthenticatedMarktBeheerRoute
   '/s/$slug/zoeken': typeof SSlugZoekenRoute
   '/s/$slug_/favicon.svg': typeof SSlugFaviconDotsvgRoute
   '/s/$slug_/feed.xml': typeof SSlugFeedDotxmlRoute
@@ -334,6 +361,7 @@ export interface FileRoutesById {
   '/s/$slug/': typeof SSlugIndexRoute
   '/api/public/jobs/cj-autopilot': typeof ApiPublicJobsCjAutopilotRoute
   '/api/public/jobs/daily-posts': typeof ApiPublicJobsDailyPostsRoute
+  '/api/public/jobs/shop-doctor': typeof ApiPublicJobsShopDoctorRoute
   '/api/public/jobs/shop-quality': typeof ApiPublicJobsShopQualityRoute
   '/api/public/library-image/$id': typeof ApiPublicLibraryImageIdRoute
   '/s/$slug/bibliotheek/$handle': typeof SSlugBibliotheekHandleRouteWithChildren
@@ -348,6 +376,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/hulp'
+    | '/markt'
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -362,6 +391,7 @@ export interface FileRouteTypes {
     | '/s/$slug'
     | '/admin/live'
     | '/beheer/$shopId'
+    | '/markt/beheer'
     | '/s/$slug/zoeken'
     | '/s/$slug/favicon.svg'
     | '/s/$slug/feed.xml'
@@ -373,6 +403,7 @@ export interface FileRouteTypes {
     | '/s/$slug/'
     | '/api/public/jobs/cj-autopilot'
     | '/api/public/jobs/daily-posts'
+    | '/api/public/jobs/shop-doctor'
     | '/api/public/jobs/shop-quality'
     | '/api/public/library-image/$id'
     | '/s/$slug/bibliotheek/$handle'
@@ -385,6 +416,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/hulp'
+    | '/markt'
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -398,6 +430,7 @@ export interface FileRouteTypes {
     | '/media/$'
     | '/admin/live'
     | '/beheer/$shopId'
+    | '/markt/beheer'
     | '/s/$slug/zoeken'
     | '/s/$slug/favicon.svg'
     | '/s/$slug/feed.xml'
@@ -409,6 +442,7 @@ export interface FileRouteTypes {
     | '/s/$slug'
     | '/api/public/jobs/cj-autopilot'
     | '/api/public/jobs/daily-posts'
+    | '/api/public/jobs/shop-doctor'
     | '/api/public/jobs/shop-quality'
     | '/api/public/library-image/$id'
     | '/s/$slug/p/$product'
@@ -421,6 +455,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/hulp'
+    | '/markt'
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -435,6 +470,7 @@ export interface FileRouteTypes {
     | '/s/$slug'
     | '/_authenticated/admin_/live'
     | '/_authenticated/beheer/$shopId'
+    | '/_authenticated/markt_/beheer'
     | '/s/$slug/zoeken'
     | '/s/$slug_/favicon.svg'
     | '/s/$slug_/feed.xml'
@@ -446,6 +482,7 @@ export interface FileRouteTypes {
     | '/s/$slug/'
     | '/api/public/jobs/cj-autopilot'
     | '/api/public/jobs/daily-posts'
+    | '/api/public/jobs/shop-doctor'
     | '/api/public/jobs/shop-quality'
     | '/api/public/library-image/$id'
     | '/s/$slug/bibliotheek/$handle'
@@ -460,6 +497,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   HulpRoute: typeof HulpRoute
+  MarktRoute: typeof MarktRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -478,6 +516,7 @@ export interface RootRouteChildren {
   SSlugSitemapDotxmlRoute: typeof SSlugSitemapDotxmlRoute
   ApiPublicJobsCjAutopilotRoute: typeof ApiPublicJobsCjAutopilotRoute
   ApiPublicJobsDailyPostsRoute: typeof ApiPublicJobsDailyPostsRoute
+  ApiPublicJobsShopDoctorRoute: typeof ApiPublicJobsShopDoctorRoute
   ApiPublicJobsShopQualityRoute: typeof ApiPublicJobsShopQualityRoute
   ApiPublicLibraryImageIdRoute: typeof ApiPublicLibraryImageIdRoute
 }
@@ -510,6 +549,13 @@ declare module '@tanstack/react-router' {
       path: '/hulp'
       fullPath: '/hulp'
       preLoaderRoute: typeof HulpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/markt': {
+      id: '/markt'
+      path: '/markt'
+      fullPath: '/markt'
+      preLoaderRoute: typeof MarktRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -610,6 +656,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBeheerShopIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/markt_/beheer': {
+      id: '/_authenticated/markt_/beheer'
+      path: '/markt/beheer'
+      fullPath: '/markt/beheer'
+      preLoaderRoute: typeof AuthenticatedMarktBeheerRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/s/$slug/': {
       id: '/s/$slug/'
       path: '/'
@@ -687,6 +740,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJobsDailyPostsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/shop-doctor': {
+      id: '/api/public/jobs/shop-doctor'
+      path: '/api/public/jobs/shop-doctor'
+      fullPath: '/api/public/jobs/shop-doctor'
+      preLoaderRoute: typeof ApiPublicJobsShopDoctorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/shop-quality': {
       id: '/api/public/jobs/shop-quality'
       path: '/api/public/jobs/shop-quality'
@@ -745,6 +805,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedNieuwRoute: typeof AuthenticatedNieuwRoute
   AuthenticatedAdminLiveRoute: typeof AuthenticatedAdminLiveRoute
   AuthenticatedBeheerShopIdRoute: typeof AuthenticatedBeheerShopIdRoute
+  AuthenticatedMarktBeheerRoute: typeof AuthenticatedMarktBeheerRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -753,6 +814,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedNieuwRoute: AuthenticatedNieuwRoute,
   AuthenticatedAdminLiveRoute: AuthenticatedAdminLiveRoute,
   AuthenticatedBeheerShopIdRoute: AuthenticatedBeheerShopIdRoute,
+  AuthenticatedMarktBeheerRoute: AuthenticatedMarktBeheerRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -797,6 +859,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   HulpRoute: HulpRoute,
+  MarktRoute: MarktRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
@@ -815,6 +878,7 @@ const rootRouteChildren: RootRouteChildren = {
   SSlugSitemapDotxmlRoute: SSlugSitemapDotxmlRoute,
   ApiPublicJobsCjAutopilotRoute: ApiPublicJobsCjAutopilotRoute,
   ApiPublicJobsDailyPostsRoute: ApiPublicJobsDailyPostsRoute,
+  ApiPublicJobsShopDoctorRoute: ApiPublicJobsShopDoctorRoute,
   ApiPublicJobsShopQualityRoute: ApiPublicJobsShopQualityRoute,
   ApiPublicLibraryImageIdRoute: ApiPublicLibraryImageIdRoute,
 }

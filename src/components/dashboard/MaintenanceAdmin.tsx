@@ -1,0 +1,16 @@
+import {useState} from 'react';
+import {useMutation,useSuspenseQuery,useQueryClient} from '@tanstack/react-query';
+import {useServerFn} from '@tanstack/react-start';
+import {Activity,Play,AlertTriangle} from 'lucide-react';
+import {toast} from 'sonner';
+import {Button} from '@/components/ui/button';
+import {maintenanceAdminQuery} from '@/lib/maintenance-queries';
+import {runMaintenanceNow,resumeMaintenance} from '@/lib/maintenance.functions';
+import {flagSchema} from '@/lib/maintenance';
+import {z} from 'zod';
+export function MaintenanceAdmin(){
+ const {data}=useSuspenseQuery(maintenanceAdminQuery);const [shopId,setShopId]=useState('');const qc=useQueryClient();const refresh=()=>qc.invalidateQueries({queryKey:['maintenance-admin']});
+ const run=useMutation({mutationFn:useServerFn(runMaintenanceNow),onSuccess:()=>{toast('Controle uitgevoerd; bekijk het opgeslagen resultaat.');void refresh();},onError:e=>toast.error(e.message)});
+ const resume=useMutation({mutationFn:useServerFn(resumeMaintenance),onSuccess:refresh,onError:e=>toast.error(e.message)});
+ return <section className="mt-10 border-y border-border py-6"><div className="flex flex-wrap justify-between gap-4"><h2 className="flex items-center gap-2 text-2xl font-bold"><Activity/>Winkeldokter & SEO</h2><div className="flex flex-wrap gap-2"><select aria-label="Winkel voor onderhoud" value={shopId||data.shops[0]?.id||''} onChange={e=>setShopId(e.target.value)} className="h-10 rounded-md border border-input bg-background px-3">{data.shops.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select>{(['doctor','seo'] as const).map(kind=><Button key={kind} variant="outline" disabled={run.isPending} onClick={()=>{const id=shopId||data.shops[0]?.id;if(id)run.mutate({data:{kind,shopId:id}});}}><Play/>{kind==='doctor'?'Controleer nu':'SEO deze week'}</Button>)}</div></div><p className="mt-3 text-sm text-muted-foreground">Uurlijkse controles · wekelijkse gidsen · sitemap en feed worden live opgebouwd. Google ondersteunt sitemap-pings niet meer.</p>{data.state.filter(s=>s.paused_reason).map(s=><div key={s.kind} className="mt-4 flex flex-wrap items-center justify-between gap-3 text-destructive"><p><AlertTriangle className="me-2 inline h-4 w-4"/>{s.kind}: {s.paused_reason}</p><Button size="sm" variant="outline" disabled={resume.isPending} onClick={()=>resume.mutate({data:{kind:s.kind==='doctor'?'doctor':'seo'}})}>Hervatten na herstel</Button></div>)}<div className="mt-5 overflow-x-auto"><table className="data-table"><thead><tr><th>Winkel</th><th>Controle</th><th>Datum</th><th>Status</th><th>Hersteld</th><th>Rode vlaggen</th></tr></thead><tbody>{data.runs.map(r=>{const parsed=z.array(flagSchema).safeParse(r.flags);return <tr key={r.id}><td>{r.shop?.name??'—'}</td><td>{r.kind}</td><td>{new Date(r.started_at).toLocaleString('nl-NL')}</td><td className={['error','flagged','paused'].includes(r.status)?'text-destructive':''}>{r.status}</td><td>{r.fixed} / {r.checked}</td><td className="max-w-sm">{parsed.success?parsed.data.map((f,i)=><p key={i} className="text-sm text-destructive">{f.path}: {f.reason}</p>):'—'}</td></tr>;})}</tbody></table>{!data.runs.length&&<p className="py-4 text-muted-foreground">Nog geen controles.</p>}</div></section>;
+}

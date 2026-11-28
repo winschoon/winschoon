@@ -98,3 +98,11 @@
 - [x] Verify existing verified-email admin assignment and all ten owner shops
 - [x] Desktop/mobile Google-first login/signup, secondary email form, signed-in owner redirect, ten shop management links and admin access verified; shop access tests passed
 - Google provider is enabled; actual Google consent/identity-linking requires the account holder and was not exercised by the secure session check.
+
+## Round 12 – security, maintenance and marketplace
+- [ ] Review catalogue access and restrict writes without breaking public library
+- [ ] Enable ten CJ shops with validated prerequisites and run once; report honest results
+- [ ] Hourly bounded doctor: check/repair shops, supplier inventory/prices, feeds and SEO; private red flags
+- [ ] Weekly durable AI SEO improvements, related links and helpful guide with FAQ schema
+- [ ] Public /markt with real 90-day metrics, owner listings/enquiries and platform-approved buyer transfer
+- [ ] Verify security, automation results and marketplace owner/public flows

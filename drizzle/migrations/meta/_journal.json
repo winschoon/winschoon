@@ -113,6 +113,20 @@
       "when": 1795857502967,
       "tag": "0015_shop_team_and_owner_isolation",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795858647462,
+      "tag": "0016_shop_marketplace_and_maintenance",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795858993352,
+      "tag": "0017_valid_catalogue_read_scope",
+      "breakpoints": true
     }
   ]
 }

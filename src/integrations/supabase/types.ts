@@ -552,7 +552,10 @@ export type Database = {
         Row: {
           body: string
           created_at: string
+          faq: Json
           id: string
+          related_product_ids: string[]
+          seo_description: string | null
           shop_id: string
           slug: string
           title: string
@@ -560,7 +563,10 @@ export type Database = {
         Insert: {
           body?: string
           created_at?: string
+          faq?: Json
           id?: string
+          related_product_ids?: string[]
+          seo_description?: string | null
           shop_id: string
           slug: string
           title: string
@@ -568,7 +574,10 @@ export type Database = {
         Update: {
           body?: string
           created_at?: string
+          faq?: Json
           id?: string
+          related_product_ids?: string[]
+          seo_description?: string | null
           shop_id?: string
           slug?: string
           title?: string
@@ -640,10 +649,12 @@ export type Database = {
           delivery_days: number | null
           description: string | null
           digital_format: string
+          doctor_checked_at: string | null
           download_url: string | null
           google_product_category: string | null
           gtin: string | null
           id: string
+          image_alt: string | null
           image_url: string | null
           is_affiliate: boolean
           is_digital: boolean
@@ -652,6 +663,8 @@ export type Database = {
           quality_checked_at: string | null
           quality_reason: string | null
           reading_content: string
+          seo_description: string | null
+          seo_title: string | null
           shop_id: string
           slug: string
           supplier: string | null
@@ -676,10 +689,12 @@ export type Database = {
           delivery_days?: number | null
           description?: string | null
           digital_format?: string
+          doctor_checked_at?: string | null
           download_url?: string | null
           google_product_category?: string | null
           gtin?: string | null
           id?: string
+          image_alt?: string | null
           image_url?: string | null
           is_affiliate?: boolean
           is_digital?: boolean
@@ -688,6 +703,8 @@ export type Database = {
           quality_checked_at?: string | null
           quality_reason?: string | null
           reading_content?: string
+          seo_description?: string | null
+          seo_title?: string | null
           shop_id: string
           slug: string
           supplier?: string | null
@@ -712,10 +729,12 @@ export type Database = {
           delivery_days?: number | null
           description?: string | null
           digital_format?: string
+          doctor_checked_at?: string | null
           download_url?: string | null
           google_product_category?: string | null
           gtin?: string | null
           id?: string
+          image_alt?: string | null
           image_url?: string | null
           is_affiliate?: boolean
           is_digital?: boolean
@@ -724,6 +743,8 @@ export type Database = {
           quality_checked_at?: string | null
           quality_reason?: string | null
           reading_content?: string
+          seo_description?: string | null
+          seo_title?: string | null
           shop_id?: string
           slug?: string
           supplier?: string | null
@@ -917,6 +938,159 @@ export type Database = {
           },
         ]
       }
+      shop_enquiries: {
+        Row: {
+          buyer_email: string
+          buyer_id: string
+          created_at: string
+          id: string
+          listing_id: string
+          message: string
+          seller_id: string
+          status: string
+        }
+        Insert: {
+          buyer_email: string
+          buyer_id: string
+          created_at?: string
+          id?: string
+          listing_id: string
+          message: string
+          seller_id: string
+          status?: string
+        }
+        Update: {
+          buyer_email?: string
+          buyer_id?: string
+          created_at?: string
+          id?: string
+          listing_id?: string
+          message?: string
+          seller_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_enquiries_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "shop_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_job_runs: {
+        Row: {
+          checked: number
+          finished_at: string | null
+          fixed: number
+          flags: Json
+          id: string
+          kind: string
+          period: string
+          shop_id: string
+          started_at: string
+          status: string
+        }
+        Insert: {
+          checked?: number
+          finished_at?: string | null
+          fixed?: number
+          flags?: Json
+          id?: string
+          kind: string
+          period: string
+          shop_id: string
+          started_at?: string
+          status?: string
+        }
+        Update: {
+          checked?: number
+          finished_at?: string | null
+          fixed?: number
+          flags?: Json
+          id?: string
+          kind?: string
+          period?: string
+          shop_id?: string
+          started_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_job_runs_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_job_state: {
+        Row: {
+          kind: string
+          lease_owner: string | null
+          lease_until: string | null
+          paused_reason: string | null
+          updated_at: string
+        }
+        Insert: {
+          kind: string
+          lease_owner?: string | null
+          lease_until?: string | null
+          paused_reason?: string | null
+          updated_at?: string
+        }
+        Update: {
+          kind?: string
+          lease_owner?: string | null
+          lease_until?: string | null
+          paused_reason?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      shop_listings: {
+        Row: {
+          asking_price_cents: number
+          created_at: string
+          id: string
+          seller_id: string
+          shop_id: string
+          status: string
+          summary: string
+          updated_at: string
+        }
+        Insert: {
+          asking_price_cents: number
+          created_at?: string
+          id?: string
+          seller_id: string
+          shop_id: string
+          status?: string
+          summary?: string
+          updated_at?: string
+        }
+        Update: {
+          asking_price_cents?: number
+          created_at?: string
+          id?: string
+          seller_id?: string
+          shop_id?: string
+          status?: string
+          summary?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_listings_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: true
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shop_quality_checks: {
         Row: {
           accessibility: number | null
@@ -1007,6 +1181,60 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "shop_team_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_transfers: {
+        Row: {
+          approved_by: string | null
+          buyer_email: string
+          buyer_id: string | null
+          completed_at: string | null
+          created_at: string
+          id: string
+          listing_id: string
+          seller_id: string
+          shop_id: string
+          status: string
+        }
+        Insert: {
+          approved_by?: string | null
+          buyer_email: string
+          buyer_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          listing_id: string
+          seller_id: string
+          shop_id: string
+          status?: string
+        }
+        Update: {
+          approved_by?: string | null
+          buyer_email?: string
+          buyer_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          listing_id?: string
+          seller_id?: string
+          shop_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_transfers_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "shop_listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shop_transfers_shop_id_fkey"
             columns: ["shop_id"]
             isOneToOne: false
             referencedRelation: "shops"
@@ -1268,8 +1496,18 @@ export type Database = {
     }
     Functions: {
       accept_shop_team: { Args: { _invite: string }; Returns: string }
+      accept_shop_transfer: { Args: { _transfer: string }; Returns: undefined }
+      acquire_shop_job: {
+        Args: { _kind: string; _owner: string }
+        Returns: boolean
+      }
+      approve_shop_transfer: {
+        Args: { _approver: string; _transfer: string }
+        Returns: string
+      }
       can_edit_shop: { Args: { _shop: string }; Returns: boolean }
       can_view_shop: { Args: { _shop: string }; Returns: boolean }
+      cancel_shop_transfer: { Args: { _transfer: string }; Returns: undefined }
       change_shop_team: {
         Args: { _member: string; _role?: string }
         Returns: undefined
@@ -1309,6 +1547,10 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      contact_shop_seller: {
+        Args: { _listing: string; _message: string }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1338,9 +1580,14 @@ export type Database = {
           visitors_today: number
         }[]
       }
+      market_shop_metrics: { Args: { _listing?: string }; Returns: Json }
       record_shop_activity: {
         Args: { _kind: string; _path: string; _shop: string; _visitor: string }
         Returns: undefined
+      }
+      request_shop_transfer: {
+        Args: { _email: string; _listing: string }
+        Returns: string
       }
       resolve_short_link: {
         Args: { _code: string }
@@ -1348,6 +1595,15 @@ export type Database = {
           product_slug: string
           shop_slug: string
         }[]
+      }
+      save_shop_listing: {
+        Args: {
+          _listed: boolean
+          _price: number
+          _shop: string
+          _summary: string
+        }
+        Returns: string
       }
       shop_access_role: { Args: { _shop: string }; Returns: string }
       shop_quality_metrics: { Args: { _shop?: string }; Returns: Json }

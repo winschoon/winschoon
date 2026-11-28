@@ -15,7 +15,7 @@ function daysOf(value: string) { const values = value.match(/\d+/g)?.map(Number)
 function imageAllowed(value: string) { try { const u = new URL(value); return u.protocol === 'https:' && (u.hostname.endsWith('.aliyuncs.com') || u.hostname === 'cjdropshipping.com' || u.hostname.endsWith('.cjdropshipping.com')); } catch { return false; } }
 async function storeImage(url: string, shopId: string) {
   if (!imageAllowed(url)) return null;
-  const res = await fetch(url, { redirect: 'error' }); if (!res.ok) return null;
+  const res = await fetch(url, { redirect: 'manual' }); if (!res.ok) return null;
   const mime = res.headers.get('content-type')?.split(';')[0] ?? ''; if (!['image/jpeg','image/png','image/webp'].includes(mime)) return null;
   if (Number(res.headers.get('content-length')) > 5000000) return null;
   const bytes = new Uint8Array(await res.arrayBuffer()); if (bytes.length > 5000000) return null;

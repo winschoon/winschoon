@@ -1,0 +1,4 @@
+import {createFileRoute} from '@tanstack/react-router';
+import {marketplaceQuery} from '@/lib/marketplace-queries';
+import {Marketplace} from '@/components/marketplace/Marketplace';
+export const Route=createFileRoute('/markt')({loader:({context})=>context.queryClient.ensureQueryData(marketplaceQuery),head:()=>({meta:[{title:'Webshops te koop | WINSCHOON Markt'},{name:'description',content:'Ontdek draaiende webshops met echte bezoekers- en omzetcijfers. Vraag de verkoper meer informatie en draag veilig over na goedkeuring.'},{property:'og:title',content:'WINSCHOON Markt — Webshops te koop'},{property:'og:description',content:'Webshops kopen en verkopen met echte 90-dagencijfers en goedgekeurde overdracht.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}]}),component:Marketplace});

@@ -1,0 +1,4 @@
+import {createFileRoute} from '@tanstack/react-router';
+import {marketAccountQuery} from '@/lib/marketplace-queries';
+import {MarketAccount} from '@/components/marketplace/MarketAccount';
+export const Route=createFileRoute('/_authenticated/markt_/beheer')({loader:({context})=>context.queryClient.ensureQueryData(marketAccountQuery),head:()=>({meta:[{title:'Mijn marktaanbod en overdrachten | WINSCHOON'},{name:'description',content:'Beheer je webshopaanbod, verkoopaanvragen en veilige overdrachten.'},{property:'og:title',content:'Mijn WINSCHOON marktaanbod'},{property:'og:description',content:'Privéoverzicht van aanbod, aanvragen en goedgekeurde overdrachten.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'},{name:'robots',content:'noindex'}]}),component:MarketAccount});

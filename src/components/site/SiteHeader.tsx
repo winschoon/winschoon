@@ -14,6 +14,7 @@ export function SiteHeader() {
           <BrandLogo className="h-10 w-48" />
         </Link>
         <nav className="flex min-w-0 items-center gap-2 text-sm">
+          <Link to="/markt" className="rounded-full px-2 py-1.5 hover:bg-secondary">Markt</Link>
           <Link to="/hulp" className="hidden rounded-full px-3 py-1.5 hover:bg-secondary sm:inline">{t.help}</Link>
           <LangSwitcher />
           {user ? (

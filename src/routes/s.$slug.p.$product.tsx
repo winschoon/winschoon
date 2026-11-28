@@ -31,16 +31,16 @@ export const Route = createFileRoute("/s/$slug/p/$product")({
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Product - WINSCHOON" }, { name: "robots", content: "noindex" }] };
     const p = loaderData.product;
-    const desc = p.description ?? p.name;
+    const desc = p.seo_description || p.description || p.name;
     const img = p.image_url && /^https:\/\//.test(p.image_url) ? p.image_url : null;
-    const identity=shopHead(loaderData.shop,p.name,`/p/${p.slug}`,desc);
+    const identity=shopHead(loaderData.shop,p.seo_title || p.name,`/p/${p.slug}`,desc);
     return {
       ...identity,
       scripts: [...identity.scripts, { type: "application/ld+json", children: JSON.stringify(productSchema(loaderData.shop,p)) }],
       meta: [
         ...identity.meta,
         { name: "description", content: desc },
-        { property: "og:title", content: p.name },
+        { property: "og:title", content: p.seo_title || p.name },
         { property: "og:description", content: desc },
         { property: "og:type", content: "product" },
         { name: "twitter:card", content: img ? "summary_large_image" : "summary" },
@@ -75,7 +75,7 @@ function ProductPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10"><div className="grid gap-8 md:grid-cols-2">
-      <ProductVisual name={product.name} imageUrl={product.image_url} color={shop.primary_color} digital={product.is_digital} priority />
+      <ProductVisual name={product.name} alt={product.image_alt || product.name} imageUrl={product.image_url} color={shop.primary_color} digital={product.is_digital} priority />
       <div>
         <Link to="/s/$slug" params={{ slug }} className="text-sm text-muted-foreground hover:underline">← {t.backToShop}</Link>
         {product.category && <p className="mt-4 text-sm font-semibold uppercase tracking-wide" style={{ color: shop.primary_color }}>{product.category}</p>}
