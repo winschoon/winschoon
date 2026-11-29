@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { type StripeEnv, verifyWebhook } from "@/lib/stripe.server";
+import { canVerifyPayment } from "@/lib/payment-verification";
 
-// Only signature-verified Stripe events mark an order paid; the existing order trigger then queues CJ fulfillment.
-async function markPaid(session: any) {
+// Only signature-verified live payments may queue real CJ fulfillment; test orders stay open.
+async function markPaid(session: any, env: StripeEnv) {
+  if (!canVerifyPayment(env, session?.livemode)) return;
   const orderId = session?.metadata?.orderId ?? session?.client_reference_id;
   if (typeof orderId !== "string" || !/^[0-9a-f-]{36}$/.test(orderId)) return;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -21,7 +23,7 @@ export const Route = createFileRoute("/api/public/payments/webhook")({
         try {
           const event = await verifyWebhook(request, env);
           const s = event.data.object;
-          if ((event.type === "checkout.session.completed" && s.payment_status === "paid") || event.type === "checkout.session.async_payment_succeeded") await markPaid(s);
+          if ((event.type === "checkout.session.completed" && s.payment_status === "paid") || event.type === "checkout.session.async_payment_succeeded") await markPaid(s, env);
           return Response.json({ received: true });
         } catch (e) {
           console.error("Webhook error:", e);
