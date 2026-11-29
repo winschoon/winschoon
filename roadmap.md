@@ -145,5 +145,6 @@
 - [ ] Name/domain marketplace: owners list only their own verified assets, buyers send offers as enquiries only, and transfers require platform-owner approval; domain transfers also require registrar verification.
 - [ ] Platform-owner /admin pricing settings for domain, name-sale, shop-sale and premium-feature fees, all defaulting to 0; no fees collected or paid registrar service activated now. Registrar purchase costs must remain distinct from platform fees.
 
-- CJ import relaxed (CN+EU, 15 working days, median popularity, x2 under €25); first run of 15/shop in progress — daily runs continue toward the target.
+- [x] CJ import relaxed (CN+EU, 15 working days, median popularity, x2 under €25); all ten shops processed on 2026-11-28: 53 retained imports, 40 published, 250 rejected. Admin shows totals and top three reasons.
+- [ ] Finish first-run target of 15 good products per shop: blocked by terminal AI 402/payment_required pause; do not resume until credits are available. Publish code before scheduled processing uses new rules.
 - Library now includes e-books and online courses; 5 reading pages remain unmatched and can be linked by hand in admin.

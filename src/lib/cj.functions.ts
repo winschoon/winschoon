@@ -19,11 +19,13 @@ export const getCjAdmin=createServerFn({method:'GET'}).middleware([requireSupaba
   const {supabaseAdmin:sb}=await import('@/integrations/supabase/client.server');
   const [{data:runs},{data:runtime},{data:account},{data:rate},{data:shops},{data:retry}]=await Promise.all([context.supabase.from('cj_runs').select('*,shop:shops(name)').order('created_at',{ascending:false}).limit(300),sb.from('cj_runtime').select('paused_reason').eq('key','worker').single(),sb.from('cj_runtime').select('expires_at').eq('key','account').single(),sb.from('cj_exchange_rates').select('*').eq('pair','USD/EUR').maybeSingle(),context.supabase.from('shops').select('id,name').eq('is_demo',true).order('name'),sb.from('cj_request_state').select('retry_at').eq('key','account').single()]);
   const {amsterdamDay}=await import('./cj');
-  const today=(runs??[]).filter(r=>r.kind==='import'&&amsterdamDay(new Date(r.created_at))===amsterdamDay());
-  const {data:decisions,error:decisionError}=await sb.from('cj_imports').select('shop_id,status,reason,product_id').eq('import_day',amsterdamDay()).in('shop_id',(shops??[]).map(s=>s.id)).limit(5000);if(decisionError)throw new Error('Importresultaten niet beschikbaar');
+  const {data:lastDecision,error:lastError}=await sb.from('cj_imports').select('import_day').in('shop_id',(shops??[]).map(s=>s.id)).order('import_day',{ascending:false}).limit(1).maybeSingle();if(lastError)throw new Error('Importdatum niet beschikbaar');
+  const summaryDay=lastDecision?.import_day??amsterdamDay();
+  const today=(runs??[]).filter(r=>r.kind==='import'&&amsterdamDay(new Date(r.created_at))===summaryDay);
+  const {data:decisions,error:decisionError}=await sb.from('cj_imports').select('shop_id,status,reason,product_id').eq('import_day',summaryDay).in('shop_id',(shops??[]).map(s=>s.id)).limit(5000);if(decisionError)throw new Error('Importresultaten niet beschikbaar');
   const summary=(shops??[]).map(shop=>{const items=(decisions??[]).filter(r=>r.shop_id===shop.id);const skippedRows=items.filter(r=>r.reason===BELOW_MEDIAN);const rejectedRows=items.filter(r=>r.status==='rejected'&&r.reason!==BELOW_MEDIAN);const counts=new Map<string,number>();for(const r of [...rejectedRows,...items.filter(r=>r.status==='draft'&&r.reason)])for(const part of (r.reason??'').split('; '))counts.set(part,(counts.get(part)??0)+1);
     return {...shop,imported:items.filter(r=>r.product_id).length,published:items.filter(r=>r.status==='published').length,rejected:rejectedRows.length,skipped:skippedRows.length,reasons:[...counts].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([r,n])=>`${r} (${n}×)`),pending:today.some(r=>r.shop_id===shop.id&&['retry','running'].includes(r.status))};});
-  return {runs:runs??[],summary,rate:rate??null,retryAt:retry?.retry_at??null,paused:runtime?.paused_reason??null,connected:!!account?.expires_at,keySet:!!process.env['CJ_API_KEY']};
+  return {runs:runs??[],summary,summaryDay,rate:rate??null,retryAt:retry?.retry_at??null,paused:runtime?.paused_reason??null,connected:!!account?.expires_at,keySet:!!process.env['CJ_API_KEY']};
 });
 export const runAllCjNow=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
   const {data:admin}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});if(!admin)throw new Error('Geen toegang');

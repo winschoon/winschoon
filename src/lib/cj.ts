@@ -24,7 +24,7 @@ export const CJ_MAX_WORKING_DAYS = 15;
 export function deliveryLabel(origin: string | null) { return origin && EU_COUNTRIES.has(origin) ? 'Levertijd 3-7 werkdagen' : 'Levertijd 7-15 werkdagen'; }
 /** Calendar days quoted by CJ converted to working days (5 per 7). */
 export function workingDays(calendarDays: number) { return Math.ceil(calendarDays * 5 / 7); }
-export function aboveMedian(value: number | null, values: number[]) { const v = values.filter(Number.isFinite).sort((a, b) => a - b); if (!v.length || value === null) return false; const m = v.length % 2 ? v[(v.length - 1) / 2]! : (v[v.length / 2 - 1]! + v[v.length / 2]!) / 2; return value >= m; }
+export function aboveMedian(value: number | null, values: number[]) { const v = values.filter(Number.isFinite).sort((a, b) => a - b); if (!v.length || value === null || !Number.isFinite(value)) return false; const high = v[Math.floor(v.length / 2)]; const low = v[Math.max(0, Math.ceil(v.length / 2) - 1)]; if (high === undefined || low === undefined) return false; return value >= (high + low) / 2; }
 export function restrictedCategory(text: string) { return /\b(food|snack|candy|tea bags?|coffee beans?|supplements?|vitamins?|cosmetics?|makeup|lipstick|cream|serum|lotion|shampoo|perfume|medical|medicine|thermometer|blood pressure|massage gun|knife|knives|dagger|sword|gun|airsoft|taser|pepper spray|crossbow|lithium|battery|rechargeable|usb|charger|electric|electronic|bluetooth|led|wireless|plug)\b/i.test(text); }
 export function qualityReasons(p: { title: string; popular: boolean; stock: number; days: number | null; price: number; image: string; forbidden: boolean }, settings: { min_stock: number; max_delivery_days: number }) {
   const reasons: string[] = [];
