@@ -1760,6 +1760,7 @@ export type Database = {
           logo_url: string | null
           logo_variants: Json | null
           menu: Json
+          menu_base: Json | null
           name: string
           niche: string | null
           owner_id: string | null
@@ -1787,6 +1788,7 @@ export type Database = {
           logo_url?: string | null
           logo_variants?: Json | null
           menu?: Json
+          menu_base?: Json | null
           name: string
           niche?: string | null
           owner_id?: string | null
@@ -1814,6 +1816,7 @@ export type Database = {
           logo_url?: string | null
           logo_variants?: Json | null
           menu?: Json
+          menu_base?: Json | null
           name?: string
           niche?: string | null
           owner_id?: string | null
@@ -2175,6 +2178,10 @@ export type Database = {
         }[]
       }
       market_shop_metrics: { Args: { _listing?: string }; Returns: Json }
+      menu_match: {
+        Args: { _cat: string; _digital: boolean; _items: Json }
+        Returns: string
+      }
       record_shop_activity: {
         Args: { _kind: string; _path: string; _shop: string; _visitor: string }
         Returns: undefined
@@ -2206,6 +2213,7 @@ export type Database = {
         Returns: undefined
       }
       shop_access_role: { Args: { _shop: string }; Returns: string }
+      shop_menu_sync: { Args: { _shop: string }; Returns: undefined }
       shop_quality_metrics: { Args: { _shop?: string }; Returns: Json }
       shop_results: { Args: { _days?: number; _shop: string }; Returns: Json }
     }
