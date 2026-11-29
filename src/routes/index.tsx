@@ -20,6 +20,7 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: "Start je Winschoon-winkel met e-mail of Google en je eigen richtingen." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "google-site-verification", content: "xcc-0V-o79ltAPYx7359TJxGror1ALcSp35fbfSyflg" },
     ],
   }),
   loader: async ({ context }) => {
