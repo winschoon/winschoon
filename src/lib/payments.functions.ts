@@ -9,7 +9,7 @@ export const createOrderCheckout = createServerFn({ method: "POST" })
     const { createStripeClient, getStripeErrorMessage } = await import("./stripe.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order } = await supabaseAdmin.from("orders").select("id, shop_id, customer_email, total_cents, status, payment_verified_at, items").eq("id", data.orderId).maybeSingle();
-    if (!order || order.status !== "open" || order.payment_verified_at || order.total_cents < 50) return { error: "Deze bestelling kan niet (meer) betaald worden." };
+    if (!order || order.status !== "nieuw" || order.payment_verified_at || order.total_cents < 50) return { error: "Deze bestelling kan niet (meer) betaald worden." };
     const { data: shop } = await supabaseAdmin.from("shops").select("name").eq("id", order.shop_id).maybeSingle();
     const ids = (order.items as { product_id: string; qty: number }[]).map((i) => i.product_id);
     const { data: products } = await supabaseAdmin.from("products").select("id, name").in("id", ids);

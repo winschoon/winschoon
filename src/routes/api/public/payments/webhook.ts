@@ -10,7 +10,7 @@ async function markPaid(session: any, env: StripeEnv) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: order } = await supabaseAdmin.from("orders").select("total_cents").eq("id", orderId).maybeSingle();
   if (!order || session.amount_total !== order.total_cents || String(session.currency).toLowerCase() !== "eur") { console.error("Payment does not match order", orderId); return; }
-  await supabaseAdmin.from("orders").update({ status: "betaald", payment_verified_at: new Date().toISOString() }).eq("id", orderId).eq("status", "open").is("payment_verified_at", null);
+  await supabaseAdmin.from("orders").update({ status: "betaald", payment_verified_at: new Date().toISOString() }).eq("id", orderId).eq("status", "nieuw").is("payment_verified_at", null);
 }
 
 export const Route = createFileRoute("/api/public/payments/webhook")({
