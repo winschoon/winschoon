@@ -1,0 +1,3 @@
+CREATE OR REPLACE FUNCTION public.cj_queue_paid_order()
+ RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public'
+AS $function$ BEGIN IF NEW.payment_verified_at IS NOT NULL AND NEW.status='betaald' AND EXISTS(SELECT 1 FROM public.products p WHERE p.shop_id=NEW.shop_id AND NOT p.is_digital AND p.cj_variant_id IS NOT NULL AND EXISTS(SELECT 1 FROM jsonb_array_elements(NEW.items) i WHERE i->>'product_id'=p.id::text)) THEN INSERT INTO public.cj_fulfillments(order_id,shop_id) VALUES(NEW.id,NEW.shop_id) ON CONFLICT DO NOTHING; END IF; RETURN NEW; END $function$;

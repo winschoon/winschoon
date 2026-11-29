@@ -32,3 +32,25 @@ export const createOrderCheckout = createServerFn({ method: "POST" })
       return { error: getStripeErrorMessage(error) };
     }
   });
+
+// Returns download links only for digital items of a live-verified paid order whose Stripe session matches.
+export const getOrderDownloads = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ sessionId: z.string().regex(/^cs_(test|live)_[A-Za-z0-9]+$/).max(300) }).parse(d))
+  .handler(async ({ data }): Promise<{ downloads: { name: string; url: string }[] }> => {
+    const { createStripeClient } = await import("./stripe.server");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (!data.sessionId.startsWith("cs_live_")) return { downloads: [] };
+    let orderId: string | null = null;
+    try {
+      const s = await createStripeClient("live").checkout.sessions.retrieve(data.sessionId);
+      if (s.livemode && s.payment_status === "paid") orderId = s.metadata?.["orderId"] ?? s.client_reference_id ?? null;
+    } catch { return { downloads: [] }; }
+    if (!orderId) return { downloads: [] };
+    const { data: order } = await supabaseAdmin.from("orders").select("id, shop_id, status, payment_verified_at, items").eq("id", orderId).maybeSingle();
+    if (!order || order.status !== "betaald" || !order.payment_verified_at) return { downloads: [] };
+    const ids = (order.items as { product_id: string }[]).map((i) => i.product_id);
+    const { data: products } = await supabaseAdmin.from("products").select("id, name, download_url").eq("shop_id", order.shop_id).eq("is_digital", true).in("id", ids);
+    const { data: files } = await supabaseAdmin.from("product_files").select("product_id, url").eq("shop_id", order.shop_id).in("product_id", ids);
+    const downloads = (products ?? []).map((p) => ({ name: p.name, url: files?.find((f) => f.product_id === p.id)?.url ?? p.download_url ?? "" })).filter((d) => d.url.startsWith("https://"));
+    return { downloads };
+  });
