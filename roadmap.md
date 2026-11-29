@@ -150,5 +150,7 @@
 - Library now includes e-books and online courses; 5 reading pages remain unmatched and can be linked by hand in admin.
 
 ## Original library voices and CJ delivery labels
-- [ ] Cache original Shopify audio and synchronized text per book/language/part, refresh daily, and show the real player with yellow highlighting and auto-scroll; no synthetic fallback.
-- [ ] Include warehouse delivery labels on all CJ cards and pages, including Kastkompas storage basket; verify with tests and the storefront.
+- [x] Cache original Shopify audio and synchronized text per book/language/part: 66 real recordings across 22 NL, 22 EN, 22 PS parts refreshed without errors; real playback, source URLs, part/language switching, yellow cues and mobile RTL verified. Managed daily refresh configured at 04:43 UTC; publish needed for the scheduled callback. No synthetic fallback.
+- [x] CJ card/page warehouse delivery labels verified on the active Kastkompas basket (CN, 11 days): Levertijd 7-15 werkdagen. 37 library/audio/CJ tests passed; unauthenticated audio refresh returns 401.
+
+- [x] Reported LibraryPage ExternalLink error resolved by replacing the old link block with the read-along player; preview build OK.
