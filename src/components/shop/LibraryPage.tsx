@@ -1,11 +1,12 @@
 import {Link} from '@tanstack/react-router';
-import {ArrowDownToLine,ExternalLink,Headphones} from 'lucide-react';
+import {ArrowDownToLine,Headphones} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {libraryCheckout,libraryPrice,readUrlFor,libraryImages,isReadUrl,type LibraryProduct,type ReadLang} from '@/lib/library';
 import {formatPrice} from '@/lib/format';
 import {useLang} from '@/lib/i18n';
 import {RelatedProducts} from './RelatedProducts';
 import {LibraryAccess} from './LibraryAccess';
+import {ReadAlongPlayer} from './ReadAlongPlayer';
 function Price({p}:{p:LibraryProduct}){return <div className="flex flex-wrap items-center gap-3"><s className="text-muted-foreground">{formatPrice(Math.round(Number(p.original_price)*100))}</s><strong className="text-2xl">{formatPrice(libraryPrice(p.original_price))}</strong><span className="rounded bg-primary px-2 py-1 font-bold text-primary-foreground">-50%</span></div>;}
 function DownloadButton({p}:{p:LibraryProduct}){return <Button asChild><a href={libraryCheckout(p.handle)} target="_blank" rel="noopener"><ArrowDownToLine/>Download met 50% korting</a></Button>;}
 export function LibraryPage({product:p,slug,shopId,reading=false,mode='read'}:{product:LibraryProduct;slug:string;shopId:string;reading?:boolean;mode?:'read'|'listen'}){
