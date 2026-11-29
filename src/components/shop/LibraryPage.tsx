@@ -7,8 +7,8 @@ import {useLang} from '@/lib/i18n';
 import {RelatedProducts} from './RelatedProducts';
 import {LibraryAccess} from './LibraryAccess';
 import {ReadAlongPlayer} from './ReadAlongPlayer';
-function Price({p}:{p:LibraryProduct}){return <div className="flex flex-wrap items-center gap-3"><s className="text-muted-foreground">{formatPrice(Math.round(Number(p.original_price)*100))}</s><strong className="text-2xl">{formatPrice(libraryPrice(p.original_price))}</strong><span className="rounded bg-primary px-2 py-1 font-bold text-primary-foreground">-50%</span></div>;}
-function DownloadButton({p}:{p:LibraryProduct}){return <Button asChild><a href={libraryCheckout(p.handle)} target="_blank" rel="noopener"><ArrowDownToLine/>Download met 50% korting</a></Button>;}
+function Price({p}:{p:LibraryProduct}){return <div className="flex flex-wrap items-center gap-3"><strong className="text-2xl">{formatPrice(libraryPrice(p.original_price))}</strong></div>;}
+function DownloadButton({p}:{p:LibraryProduct}){const {t}=useLang();return <Button asChild><a href={libraryCheckout(p.handle)} target="_blank" rel="noopener"><ArrowDownToLine/>{t.viewAndDownload}</a></Button>;}
 export function LibraryPage({product:p,slug,shopId,reading=false,mode='read'}:{product:LibraryProduct;slug:string;shopId:string;reading?:boolean;mode?:'read'|'listen'}){
  const {lang,setLang}=useLang();const readUrl=readUrlFor(p,lang);const images=libraryImages(p.images);const own=p[`read_url_${lang}`];const effectiveLanguage=own&&isReadUrl(own)?lang:readUrl?'nl':null;
  const languages: [ReadLang,string][]=[['nl','Nederlands'],['en','English'],['ps','پښتو']];

@@ -21,7 +21,7 @@ export function NetworkResults({ hits, shops, title, library = [], librarySlug =
           ))}
         </div>
       )}
-      {library.length > 0 && <div className="mt-6"><h3 className="font-bold">Bibliotheek</h3><div className="mt-3 grid gap-2 sm:grid-cols-2">{library.map((b) => <Link key={b.id} to="/s/$slug/bibliotheek/$handle" params={{ slug: librarySlug, handle: b.handle }} className="rounded-lg border border-border bg-card p-3 hover:bg-secondary"><span className="block font-semibold">{b.title}</span><span className="text-sm text-muted-foreground"><s>{formatPrice(Math.round(b.original_price * 100))}</s> {formatPrice(libraryPrice(b.original_price))} · -50%</span></Link>)}</div></div>}
+      {library.length > 0 && <div className="mt-6"><h3 className="font-bold">Bibliotheek</h3><div className="mt-3 grid gap-2 sm:grid-cols-2">{library.map((b) => <Link key={b.id} to="/s/$slug/bibliotheek/$handle" params={{ slug: librarySlug, handle: b.handle }} className="rounded-lg border border-border bg-card p-3 hover:bg-secondary"><span className="block font-semibold">{b.title}</span><span className="text-sm text-muted-foreground">{formatPrice(libraryPrice(b.original_price))}</span></Link>)}</div></div>}
       {hits.length === 0 && library.length === 0 ? (
         <p className="mt-6 text-muted-foreground">{t.noResults}</p>
       ) : hits.length === 0 ? null : (

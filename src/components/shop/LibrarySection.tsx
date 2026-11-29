@@ -4,10 +4,12 @@ import { BookOpen, ArrowDownToLine, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { libraryPrice, libraryCheckout, type LibraryProduct } from '@/lib/library';
+import { useLang } from '@/lib/i18n';
 import { formatPrice } from '@/lib/format';
 import { LibraryAccess } from './LibraryAccess';
 export function LibraryCard({product:p,slug}:{product:LibraryProduct;slug:string}) {
- return <article className="min-w-0"><Link to="/s/$slug/bibliotheek/$handle" params={{slug,handle:p.handle}} className="group block"><div className="relative aspect-square overflow-hidden rounded-lg bg-secondary">{p.image ? <img src={`/api/public/library-image/${p.id}`} alt={p.title} loading="lazy" decoding="async" width={600} height={600} className="h-full w-full object-cover"/> : <BookOpen className="m-auto h-full w-12 text-muted-foreground"/>}<span className="absolute end-2 top-2 rounded bg-primary px-2 py-1 text-xs font-bold text-primary-foreground">-50%</span></div><p className="mt-2 line-clamp-2 font-semibold group-hover:underline">{p.title}</p></Link><div className="mt-2 flex flex-wrap items-center gap-2 text-sm"><s className="text-muted-foreground">{formatPrice(Math.round(Number(p.original_price)*100))}</s><strong>{formatPrice(libraryPrice(p.original_price))}</strong></div><div className="mt-3 flex flex-col gap-2"><LibraryAccess product={p} slug={slug} small/><Button asChild size="sm"><a href={libraryCheckout(p.handle)} target="_blank" rel="noopener"><ArrowDownToLine/>Download met 50% korting</a></Button></div></article>;
+ const { t } = useLang();
+ return <article className="min-w-0"><Link to="/s/$slug/bibliotheek/$handle" params={{slug,handle:p.handle}} className="group block"><div className="relative aspect-square overflow-hidden rounded-lg bg-secondary">{p.image ? <img src={`/api/public/library-image/${p.id}`} alt={p.title} loading="lazy" decoding="async" width={600} height={600} className="h-full w-full object-cover"/> : <BookOpen className="m-auto h-full w-12 text-muted-foreground"/>}</div><p className="mt-2 line-clamp-2 font-semibold group-hover:underline">{p.title}</p></Link><div className="mt-2 flex flex-wrap items-center gap-2 text-sm"><strong>{formatPrice(libraryPrice(p.original_price))}</strong></div><div className="mt-3 flex flex-col gap-2"><LibraryAccess product={p} slug={slug} small/><Button asChild size="sm"><a href={libraryCheckout(p.handle)} target="_blank" rel="noopener"><ArrowDownToLine/>{t.viewAndDownload}</a></Button></div></article>;
 }
 export function LibrarySection({products,slug,compact=false}:{products:LibraryProduct[];slug:string;compact?:boolean}){
  const [q,setQ]=useState('');const [shown,setShown]=useState(12);
