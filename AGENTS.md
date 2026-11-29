@@ -75,3 +75,4 @@ use the editor.
 - One-email requests use a locked owner queue; saved AI output is assembled without regeneration, and each weekly digital slot is unique per shop/week/slot. Atomic completion rechecks current ownership and niche revision so transfers or edits cannot receive old automation output.
 - Autopilot identity/logo/digital/post work is bounded behind a shared durable lease and persistent terminal-error pause; hourly shards rotate doctor checks. New manual-batch descendants inherit preferences without triggering new batches, payouts or verified-domain activation.
 - CJ selection accepts CN or EU warehouses up to 15 working days, listings at/above the page median listedNum, x2 margin when x2.5 lands under €25, and skips restricted categories; CJ gives no verifiable rating, so popularity replaces it.
+- External imports use a service-only token-checked transaction and locked daily quota; existing product guards stay intact to prevent public bypasses.

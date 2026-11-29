@@ -464,6 +464,56 @@ export type Database = {
           },
         ]
       }
+      import_product_daily: {
+        Row: {
+          import_day: string
+          imports: number
+          shop_id: string
+        }
+        Insert: {
+          import_day: string
+          imports?: number
+          shop_id: string
+        }
+        Update: {
+          import_day?: string
+          imports?: number
+          shop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "import_product_daily_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      import_tokens: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          label: string
+          token_hash: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          label?: string
+          token_hash: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          label?: string
+          token_hash?: string
+        }
+        Relationships: []
+      }
       library_products: {
         Row: {
           audio_url_en: string | null
@@ -794,6 +844,7 @@ export type Database = {
           digital_format: string
           doctor_checked_at: string | null
           download_url: string | null
+          extra_image_urls: string[]
           google_product_category: string | null
           gtin: string | null
           id: string
@@ -834,6 +885,7 @@ export type Database = {
           digital_format?: string
           doctor_checked_at?: string | null
           download_url?: string | null
+          extra_image_urls?: string[]
           google_product_category?: string | null
           gtin?: string | null
           id?: string
@@ -874,6 +926,7 @@ export type Database = {
           digital_format?: string
           doctor_checked_at?: string | null
           download_url?: string | null
+          extra_image_urls?: string[]
           google_product_category?: string | null
           gtin?: string | null
           id?: string
@@ -2087,6 +2140,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      import_ready_product: {
+        Args: { _daily_limit?: number; _product: Json; _token_hash: string }
+        Returns: Json
       }
       invite_shop_team: {
         Args: { _email: string; _role: string; _shop: string }

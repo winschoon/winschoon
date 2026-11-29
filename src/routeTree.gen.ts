@@ -33,6 +33,7 @@ import { Route as SSlugRouteImport } from './routes/s.$slug'
 import { Route as AuthenticatedAdminLiveRouteImport } from './routes/_authenticated/admin_.live'
 import { Route as AuthenticatedBeheerShopIdRouteImport } from './routes/_authenticated/beheer.$shopId'
 import { Route as AuthenticatedMarktBeheerRouteImport } from './routes/_authenticated/markt_.beheer'
+import { Route as ApiPublicImportProductRouteImport } from './routes/api/public/import-product'
 import { Route as SSlugIndexRouteImport } from './routes/s.$slug.index'
 import { Route as SSlugZoekenRouteImport } from './routes/s.$slug.zoeken'
 import { Route as SSlugAppIconDotpngRouteImport } from './routes/s.$slug_.app-icon[.]png'
@@ -179,6 +180,11 @@ const AuthenticatedMarktBeheerRoute =
     path: '/markt/beheer',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicImportProductRoute = ApiPublicImportProductRouteImport.update({
+  id: '/api/public/import-product',
+  path: '/api/public/import-product',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SSlugIndexRoute = SSlugIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -332,6 +338,7 @@ export interface FileRoutesByFullPath {
   '/admin/live': typeof AuthenticatedAdminLiveRoute
   '/beheer/$shopId': typeof AuthenticatedBeheerShopIdRoute
   '/markt/beheer': typeof AuthenticatedMarktBeheerRoute
+  '/api/public/import-product': typeof ApiPublicImportProductRoute
   '/s/$slug/zoeken': typeof SSlugZoekenRoute
   '/s/$slug/app-icon.png': typeof SSlugAppIconDotpngRoute
   '/s/$slug/favicon.svg': typeof SSlugFaviconDotsvgRoute
@@ -380,6 +387,7 @@ export interface FileRoutesByTo {
   '/admin/live': typeof AuthenticatedAdminLiveRoute
   '/beheer/$shopId': typeof AuthenticatedBeheerShopIdRoute
   '/markt/beheer': typeof AuthenticatedMarktBeheerRoute
+  '/api/public/import-product': typeof ApiPublicImportProductRoute
   '/s/$slug/zoeken': typeof SSlugZoekenRoute
   '/s/$slug/app-icon.png': typeof SSlugAppIconDotpngRoute
   '/s/$slug/favicon.svg': typeof SSlugFaviconDotsvgRoute
@@ -430,6 +438,7 @@ export interface FileRoutesById {
   '/_authenticated/admin_/live': typeof AuthenticatedAdminLiveRoute
   '/_authenticated/beheer/$shopId': typeof AuthenticatedBeheerShopIdRoute
   '/_authenticated/markt_/beheer': typeof AuthenticatedMarktBeheerRoute
+  '/api/public/import-product': typeof ApiPublicImportProductRoute
   '/s/$slug/zoeken': typeof SSlugZoekenRoute
   '/s/$slug_/app-icon.png': typeof SSlugAppIconDotpngRoute
   '/s/$slug_/favicon.svg': typeof SSlugFaviconDotsvgRoute
@@ -481,6 +490,7 @@ export interface FileRouteTypes {
     | '/admin/live'
     | '/beheer/$shopId'
     | '/markt/beheer'
+    | '/api/public/import-product'
     | '/s/$slug/zoeken'
     | '/s/$slug/app-icon.png'
     | '/s/$slug/favicon.svg'
@@ -529,6 +539,7 @@ export interface FileRouteTypes {
     | '/admin/live'
     | '/beheer/$shopId'
     | '/markt/beheer'
+    | '/api/public/import-product'
     | '/s/$slug/zoeken'
     | '/s/$slug/app-icon.png'
     | '/s/$slug/favicon.svg'
@@ -578,6 +589,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin_/live'
     | '/_authenticated/beheer/$shopId'
     | '/_authenticated/markt_/beheer'
+    | '/api/public/import-product'
     | '/s/$slug/zoeken'
     | '/s/$slug_/app-icon.png'
     | '/s/$slug_/favicon.svg'
@@ -623,6 +635,7 @@ export interface RootRouteChildren {
   KCodeRoute: typeof KCodeRoute
   MediaSplatRoute: typeof MediaSplatRoute
   SSlugRoute: typeof SSlugRouteWithChildren
+  ApiPublicImportProductRoute: typeof ApiPublicImportProductRoute
   SSlugAppIconDotpngRoute: typeof SSlugAppIconDotpngRoute
   SSlugFaviconDotsvgRoute: typeof SSlugFaviconDotsvgRoute
   SSlugFeedDotxmlRoute: typeof SSlugFeedDotxmlRoute
@@ -811,6 +824,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/markt/beheer'
       preLoaderRoute: typeof AuthenticatedMarktBeheerRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/import-product': {
+      id: '/api/public/import-product'
+      path: '/api/public/import-product'
+      fullPath: '/api/public/import-product'
+      preLoaderRoute: typeof ApiPublicImportProductRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/s/$slug/': {
       id: '/s/$slug/'
@@ -1057,6 +1077,7 @@ const rootRouteChildren: RootRouteChildren = {
   KCodeRoute: KCodeRoute,
   MediaSplatRoute: MediaSplatRoute,
   SSlugRoute: SSlugRouteWithChildren,
+  ApiPublicImportProductRoute: ApiPublicImportProductRoute,
   SSlugAppIconDotpngRoute: SSlugAppIconDotpngRoute,
   SSlugFaviconDotsvgRoute: SSlugFaviconDotsvgRoute,
   SSlugFeedDotxmlRoute: SSlugFeedDotxmlRoute,
