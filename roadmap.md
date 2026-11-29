@@ -148,3 +148,7 @@
 - [x] CJ import relaxed (CN+EU, 15 working days, median popularity, x2 under €25); all ten shops processed on 2026-11-28: 53 retained imports, 40 published, 250 rejected. Admin shows totals and top three reasons.
 - [ ] Finish first-run target of 15 good products per shop: blocked by terminal AI 402/payment_required pause; do not resume until credits are available. Publish code before scheduled processing uses new rules.
 - Library now includes e-books and online courses; 5 reading pages remain unmatched and can be linked by hand in admin.
+
+## Original library voices and CJ delivery labels
+- [ ] Cache original Shopify audio and synchronized text per book/language/part, refresh daily, and show the real player with yellow highlighting and auto-scroll; no synthetic fallback.
+- [ ] Include warehouse delivery labels on all CJ cards and pages, including Kastkompas storage basket; verify with tests and the storefront.

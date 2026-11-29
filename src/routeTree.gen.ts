@@ -46,6 +46,7 @@ import { Route as SSlugRobotsDottxtRouteImport } from './routes/s.$slug_.robots[
 import { Route as SSlugSitemapDotxmlRouteImport } from './routes/s.$slug_.sitemap[.]xml'
 import { Route as ApiPublicJobsCjAutopilotRouteImport } from './routes/api/public/jobs/cj-autopilot'
 import { Route as ApiPublicJobsDailyPostsRouteImport } from './routes/api/public/jobs/daily-posts'
+import { Route as ApiPublicJobsLibraryAudioRouteImport } from './routes/api/public/jobs/library-audio'
 import { Route as ApiPublicJobsOneEmailAutopilotRouteImport } from './routes/api/public/jobs/one-email-autopilot'
 import { Route as ApiPublicJobsShopDoctorRouteImport } from './routes/api/public/jobs/shop-doctor'
 import { Route as ApiPublicJobsShopQualityRouteImport } from './routes/api/public/jobs/shop-quality'
@@ -244,6 +245,12 @@ const ApiPublicJobsDailyPostsRoute = ApiPublicJobsDailyPostsRouteImport.update({
   path: '/api/public/jobs/daily-posts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicJobsLibraryAudioRoute =
+  ApiPublicJobsLibraryAudioRouteImport.update({
+    id: '/api/public/jobs/library-audio',
+    path: '/api/public/jobs/library-audio',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicJobsOneEmailAutopilotRoute =
   ApiPublicJobsOneEmailAutopilotRouteImport.update({
     id: '/api/public/jobs/one-email-autopilot',
@@ -331,6 +338,7 @@ export interface FileRoutesByFullPath {
   '/s/$slug/': typeof SSlugIndexRoute
   '/api/public/jobs/cj-autopilot': typeof ApiPublicJobsCjAutopilotRoute
   '/api/public/jobs/daily-posts': typeof ApiPublicJobsDailyPostsRoute
+  '/api/public/jobs/library-audio': typeof ApiPublicJobsLibraryAudioRoute
   '/api/public/jobs/one-email-autopilot': typeof ApiPublicJobsOneEmailAutopilotRoute
   '/api/public/jobs/shop-doctor': typeof ApiPublicJobsShopDoctorRoute
   '/api/public/jobs/shop-quality': typeof ApiPublicJobsShopQualityRoute
@@ -377,6 +385,7 @@ export interface FileRoutesByTo {
   '/s/$slug': typeof SSlugIndexRoute
   '/api/public/jobs/cj-autopilot': typeof ApiPublicJobsCjAutopilotRoute
   '/api/public/jobs/daily-posts': typeof ApiPublicJobsDailyPostsRoute
+  '/api/public/jobs/library-audio': typeof ApiPublicJobsLibraryAudioRoute
   '/api/public/jobs/one-email-autopilot': typeof ApiPublicJobsOneEmailAutopilotRoute
   '/api/public/jobs/shop-doctor': typeof ApiPublicJobsShopDoctorRoute
   '/api/public/jobs/shop-quality': typeof ApiPublicJobsShopQualityRoute
@@ -425,6 +434,7 @@ export interface FileRoutesById {
   '/s/$slug/': typeof SSlugIndexRoute
   '/api/public/jobs/cj-autopilot': typeof ApiPublicJobsCjAutopilotRoute
   '/api/public/jobs/daily-posts': typeof ApiPublicJobsDailyPostsRoute
+  '/api/public/jobs/library-audio': typeof ApiPublicJobsLibraryAudioRoute
   '/api/public/jobs/one-email-autopilot': typeof ApiPublicJobsOneEmailAutopilotRoute
   '/api/public/jobs/shop-doctor': typeof ApiPublicJobsShopDoctorRoute
   '/api/public/jobs/shop-quality': typeof ApiPublicJobsShopQualityRoute
@@ -474,6 +484,7 @@ export interface FileRouteTypes {
     | '/s/$slug/'
     | '/api/public/jobs/cj-autopilot'
     | '/api/public/jobs/daily-posts'
+    | '/api/public/jobs/library-audio'
     | '/api/public/jobs/one-email-autopilot'
     | '/api/public/jobs/shop-doctor'
     | '/api/public/jobs/shop-quality'
@@ -520,6 +531,7 @@ export interface FileRouteTypes {
     | '/s/$slug'
     | '/api/public/jobs/cj-autopilot'
     | '/api/public/jobs/daily-posts'
+    | '/api/public/jobs/library-audio'
     | '/api/public/jobs/one-email-autopilot'
     | '/api/public/jobs/shop-doctor'
     | '/api/public/jobs/shop-quality'
@@ -567,6 +579,7 @@ export interface FileRouteTypes {
     | '/s/$slug/'
     | '/api/public/jobs/cj-autopilot'
     | '/api/public/jobs/daily-posts'
+    | '/api/public/jobs/library-audio'
     | '/api/public/jobs/one-email-autopilot'
     | '/api/public/jobs/shop-doctor'
     | '/api/public/jobs/shop-quality'
@@ -608,6 +621,7 @@ export interface RootRouteChildren {
   SSlugSitemapDotxmlRoute: typeof SSlugSitemapDotxmlRoute
   ApiPublicJobsCjAutopilotRoute: typeof ApiPublicJobsCjAutopilotRoute
   ApiPublicJobsDailyPostsRoute: typeof ApiPublicJobsDailyPostsRoute
+  ApiPublicJobsLibraryAudioRoute: typeof ApiPublicJobsLibraryAudioRoute
   ApiPublicJobsOneEmailAutopilotRoute: typeof ApiPublicJobsOneEmailAutopilotRoute
   ApiPublicJobsShopDoctorRoute: typeof ApiPublicJobsShopDoctorRoute
   ApiPublicJobsShopQualityRoute: typeof ApiPublicJobsShopQualityRoute
@@ -875,6 +889,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJobsDailyPostsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/library-audio': {
+      id: '/api/public/jobs/library-audio'
+      path: '/api/public/jobs/library-audio'
+      fullPath: '/api/public/jobs/library-audio'
+      preLoaderRoute: typeof ApiPublicJobsLibraryAudioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/one-email-autopilot': {
       id: '/api/public/jobs/one-email-autopilot'
       path: '/api/public/jobs/one-email-autopilot'
@@ -1026,6 +1047,7 @@ const rootRouteChildren: RootRouteChildren = {
   SSlugSitemapDotxmlRoute: SSlugSitemapDotxmlRoute,
   ApiPublicJobsCjAutopilotRoute: ApiPublicJobsCjAutopilotRoute,
   ApiPublicJobsDailyPostsRoute: ApiPublicJobsDailyPostsRoute,
+  ApiPublicJobsLibraryAudioRoute: ApiPublicJobsLibraryAudioRoute,
   ApiPublicJobsOneEmailAutopilotRoute: ApiPublicJobsOneEmailAutopilotRoute,
   ApiPublicJobsShopDoctorRoute: ApiPublicJobsShopDoctorRoute,
   ApiPublicJobsShopQualityRoute: ApiPublicJobsShopQualityRoute,

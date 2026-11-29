@@ -74,6 +74,8 @@
   --color-ink-foreground: var(--ink-foreground);
   --color-sponsored: var(--sponsored);
   --color-sponsored-foreground: var(--sponsored-foreground);
+  --color-reading-highlight: var(--reading-highlight);
+  --color-reading-foreground: var(--reading-foreground);
   --color-shop: var(--shop-primary, var(--primary));
   --color-shop-accent: var(--shop-accent, var(--ink));
   --font-display: "Fraunces", "Vazirmatn", Georgia, serif;
@@ -82,6 +84,8 @@
 }
 
 :root {
+  --reading-highlight: oklch(0.94 0.16 100);
+  --reading-foreground: oklch(0.22 0.03 85);
   --radius: 0.875rem;
   --background: oklch(0.985 0.003 160);
   --foreground: oklch(0.22 0.03 280);

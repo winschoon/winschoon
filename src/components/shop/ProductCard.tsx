@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ProductVisual } from "./ProductVisual";
 import { formatPrice, SPONSORED_LABEL } from "@/lib/format";
 import type { PublicProduct } from "@/lib/public.functions";
+import {deliveryLabel} from '@/lib/cj';
 
 export function ProductCard({ product, shopSlug, color, shopName }: { product: PublicProduct; shopSlug: string; color: string; shopName?: string }) {
   return (
@@ -11,6 +12,7 @@ export function ProductCard({ product, shopSlug, color, shopName }: { product: P
         {shopName && <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{shopName}</p>}
         <p className="line-clamp-2 font-medium group-hover:underline">{product.name}</p>
         <p className="text-sm text-muted-foreground">{formatPrice(product.price_cents)}</p>
+        {!product.is_digital&&product.cj_origin&&<p className="text-xs text-muted-foreground">{deliveryLabel(product.cj_origin)}</p>}
         {product.is_affiliate && <span className="inline-block rounded bg-sponsored px-1.5 py-0.5 text-[11px] font-medium text-sponsored-foreground">{SPONSORED_LABEL}</span>}
       </div>
     </Link>

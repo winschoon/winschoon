@@ -466,6 +466,9 @@ export type Database = {
       }
       library_products: {
         Row: {
+          audio_url_en: string | null
+          audio_url_nl: string | null
+          audio_url_ps: string | null
           description: string
           handle: string
           id: string
@@ -483,6 +486,9 @@ export type Database = {
           title: string
         }
         Insert: {
+          audio_url_en?: string | null
+          audio_url_nl?: string | null
+          audio_url_ps?: string | null
           description?: string
           handle: string
           id?: string
@@ -500,6 +506,9 @@ export type Database = {
           title: string
         }
         Update: {
+          audio_url_en?: string | null
+          audio_url_nl?: string | null
+          audio_url_ps?: string | null
           description?: string
           handle?: string
           id?: string
@@ -517,6 +526,47 @@ export type Database = {
           title?: string
         }
         Relationships: []
+      }
+      library_recordings: {
+        Row: {
+          audio_url: string | null
+          checked_at: string
+          id: string
+          language: string
+          page_url: string
+          product_id: string
+          segments: Json
+          timeline: Json
+        }
+        Insert: {
+          audio_url?: string | null
+          checked_at?: string
+          id?: string
+          language: string
+          page_url: string
+          product_id: string
+          segments?: Json
+          timeline?: Json
+        }
+        Update: {
+          audio_url?: string | null
+          checked_at?: string
+          id?: string
+          language?: string
+          page_url?: string
+          product_id?: string
+          segments?: Json
+          timeline?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "library_recordings_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "library_products"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       newsletter_subscribers: {
         Row: {
