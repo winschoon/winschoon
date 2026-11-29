@@ -51,6 +51,7 @@ import { Route as ApiPublicJobsOneEmailAutopilotRouteImport } from './routes/api
 import { Route as ApiPublicJobsShopDoctorRouteImport } from './routes/api/public/jobs/shop-doctor'
 import { Route as ApiPublicJobsShopQualityRouteImport } from './routes/api/public/jobs/shop-quality'
 import { Route as ApiPublicLibraryImageIdRouteImport } from './routes/api/public/library-image/$id'
+import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as SSlugBibliotheekHandleRouteImport } from './routes/s.$slug.bibliotheek.$handle'
 import { Route as SSlugPProductRouteImport } from './routes/s.$slug.p.$product'
 import { Route as SSlugPaginaPageRouteImport } from './routes/s.$slug.pagina.$page'
@@ -273,6 +274,12 @@ const ApiPublicLibraryImageIdRoute = ApiPublicLibraryImageIdRouteImport.update({
   path: '/api/public/library-image/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPaymentsWebhookRoute =
+  ApiPublicPaymentsWebhookRouteImport.update({
+    id: '/api/public/payments/webhook',
+    path: '/api/public/payments/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const SSlugBibliotheekHandleRoute = SSlugBibliotheekHandleRouteImport.update({
   id: '/bibliotheek/$handle',
   path: '/bibliotheek/$handle',
@@ -343,6 +350,7 @@ export interface FileRoutesByFullPath {
   '/api/public/jobs/shop-doctor': typeof ApiPublicJobsShopDoctorRoute
   '/api/public/jobs/shop-quality': typeof ApiPublicJobsShopQualityRoute
   '/api/public/library-image/$id': typeof ApiPublicLibraryImageIdRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/s/$slug/bibliotheek/$handle': typeof SSlugBibliotheekHandleRouteWithChildren
   '/s/$slug/p/$product': typeof SSlugPProductRoute
   '/s/$slug/pagina/$page': typeof SSlugPaginaPageRoute
@@ -390,6 +398,7 @@ export interface FileRoutesByTo {
   '/api/public/jobs/shop-doctor': typeof ApiPublicJobsShopDoctorRoute
   '/api/public/jobs/shop-quality': typeof ApiPublicJobsShopQualityRoute
   '/api/public/library-image/$id': typeof ApiPublicLibraryImageIdRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/s/$slug/p/$product': typeof SSlugPProductRoute
   '/s/$slug/pagina/$page': typeof SSlugPaginaPageRoute
   '/s/$slug/bibliotheek/$handle/lezen': typeof SSlugBibliotheekHandleLezenRoute
@@ -439,6 +448,7 @@ export interface FileRoutesById {
   '/api/public/jobs/shop-doctor': typeof ApiPublicJobsShopDoctorRoute
   '/api/public/jobs/shop-quality': typeof ApiPublicJobsShopQualityRoute
   '/api/public/library-image/$id': typeof ApiPublicLibraryImageIdRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/s/$slug/bibliotheek/$handle': typeof SSlugBibliotheekHandleRouteWithChildren
   '/s/$slug/p/$product': typeof SSlugPProductRoute
   '/s/$slug/pagina/$page': typeof SSlugPaginaPageRoute
@@ -489,6 +499,7 @@ export interface FileRouteTypes {
     | '/api/public/jobs/shop-doctor'
     | '/api/public/jobs/shop-quality'
     | '/api/public/library-image/$id'
+    | '/api/public/payments/webhook'
     | '/s/$slug/bibliotheek/$handle'
     | '/s/$slug/p/$product'
     | '/s/$slug/pagina/$page'
@@ -536,6 +547,7 @@ export interface FileRouteTypes {
     | '/api/public/jobs/shop-doctor'
     | '/api/public/jobs/shop-quality'
     | '/api/public/library-image/$id'
+    | '/api/public/payments/webhook'
     | '/s/$slug/p/$product'
     | '/s/$slug/pagina/$page'
     | '/s/$slug/bibliotheek/$handle/lezen'
@@ -584,6 +596,7 @@ export interface FileRouteTypes {
     | '/api/public/jobs/shop-doctor'
     | '/api/public/jobs/shop-quality'
     | '/api/public/library-image/$id'
+    | '/api/public/payments/webhook'
     | '/s/$slug/bibliotheek/$handle'
     | '/s/$slug/p/$product'
     | '/s/$slug/pagina/$page'
@@ -626,6 +639,7 @@ export interface RootRouteChildren {
   ApiPublicJobsShopDoctorRoute: typeof ApiPublicJobsShopDoctorRoute
   ApiPublicJobsShopQualityRoute: typeof ApiPublicJobsShopQualityRoute
   ApiPublicLibraryImageIdRoute: typeof ApiPublicLibraryImageIdRoute
+  ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -924,6 +938,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicLibraryImageIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/payments/webhook': {
+      id: '/api/public/payments/webhook'
+      path: '/api/public/payments/webhook'
+      fullPath: '/api/public/payments/webhook'
+      preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/s/$slug/bibliotheek/$handle': {
       id: '/s/$slug/bibliotheek/$handle'
       path: '/bibliotheek/$handle'
@@ -1052,6 +1073,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicJobsShopDoctorRoute: ApiPublicJobsShopDoctorRoute,
   ApiPublicJobsShopQualityRoute: ApiPublicJobsShopQualityRoute,
   ApiPublicLibraryImageIdRoute: ApiPublicLibraryImageIdRoute,
+  ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

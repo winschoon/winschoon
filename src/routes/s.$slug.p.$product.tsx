@@ -1,7 +1,8 @@
 import { shopHead } from "@/lib/shop-identity";
 import { productSchema } from "@/lib/product-schema";
 import { trackShop } from "@/components/shop/ShopTracker";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { OrderCheckout, PaymentTestModeBanner } from "@/components/shop/OrderCheckout";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -64,6 +65,8 @@ function ProductPage() {
   const { t, lang } = useLang();
   const order = useServerFn(placeOrder);
   const [done, setDone] = useState(false);
+  const [payOrder, setPayOrder] = useState<string | null>(null);
+  useEffect(() => { if (new URLSearchParams(window.location.search).has('session_id')) setDone(true); }, []);
   const [qty, setQty] = useState(1);
   const [cartAdded,setCartAdded]=useState(false);
   const apps = usePublicApps(shop.id);
@@ -73,7 +76,7 @@ function ProductPage() {
   const subtotal = product.price_cents * qty; const total = percent ? subtotal - Math.floor(subtotal * percent / 100) : subtotal;
   const mut = useMutation({
     mutationFn: order,
-    onSuccess: (r) => { if (r.ok) setDone(true); },
+    onSuccess: (r) => { if (r.ok) setPayOrder(r.id); },
   });
 
   return (
@@ -98,7 +101,9 @@ function ProductPage() {
             </a>
           </div>
         ) : done ? (
-          <div className="mt-8"><p className="rounded-[var(--radius)] bg-accent p-4 text-accent-foreground" role="status">{t.orderPlaced}{mut.data?.ok && mut.data.total !== null ? ` · ${formatPrice(mut.data.total)}` : ''}</p>{apps['referral'] && mut.data?.ok && mut.data.referral && <ReferralShare slug={slug} code={mut.data.referral} />}</div>
+          <div className="mt-8"><p className="rounded-[var(--radius)] bg-accent p-4 text-accent-foreground" role="status">{lang === 'nl' ? 'Bedankt voor je betaling! ' : lang === 'en' ? 'Thank you for your payment! ' : 'ستاسو د تادیې مننه! '}{t.orderPlaced}</p>{apps['referral'] && mut.data?.ok && mut.data.referral && <ReferralShare slug={slug} code={mut.data.referral} />}</div>
+        ) : payOrder ? (
+          <div className="mt-8 space-y-3"><PaymentTestModeBanner /><OrderCheckout orderId={payOrder} returnUrl={`${window.location.origin}${window.location.pathname}?session_id={CHECKOUT_SESSION_ID}`} /><Button type="button" variant="outline" onClick={() => setPayOrder(null)}>{lang === 'nl' ? 'Annuleren' : lang === 'en' ? 'Cancel' : 'لغوه'}</Button></div>
         ) : (
           <form
             className="mt-8 space-y-3 rounded-[var(--radius)] border border-border bg-card p-4"

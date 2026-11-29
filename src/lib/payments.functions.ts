@@ -1,0 +1,34 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+// Creates an embedded Stripe Checkout session for an existing open order; amount comes from the
+// server-computed order total, never from the browser.
+export const createOrderCheckout = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ orderId: z.string().uuid(), returnUrl: z.string().url().max(500), environment: z.enum(["sandbox", "live"]) }).parse(d))
+  .handler(async ({ data }): Promise<{ clientSecret: string } | { error: string }> => {
+    const { createStripeClient, getStripeErrorMessage } = await import("./stripe.server");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: order } = await supabaseAdmin.from("orders").select("id, shop_id, customer_email, total_cents, status, payment_verified_at, items").eq("id", data.orderId).maybeSingle();
+    if (!order || order.status !== "open" || order.payment_verified_at || order.total_cents < 50) return { error: "Deze bestelling kan niet (meer) betaald worden." };
+    const { data: shop } = await supabaseAdmin.from("shops").select("name").eq("id", order.shop_id).maybeSingle();
+    const ids = (order.items as { product_id: string; qty: number }[]).map((i) => i.product_id);
+    const { data: products } = await supabaseAdmin.from("products").select("id, name").in("id", ids);
+    const label = (order.items as { product_id: string; qty: number }[]).map((i) => `${i.qty}× ${products?.find((p) => p.id === i.product_id)?.name ?? "Product"}`).join(", ").slice(0, 250);
+    const description = `${shop?.name ?? "Winschoon"}: ${label}`.slice(0, 300);
+    try {
+      const stripe = createStripeClient(data.environment);
+      const session = await stripe.checkout.sessions.create({
+        line_items: [{ price_data: { currency: "eur", product_data: { name: description }, unit_amount: order.total_cents }, quantity: 1 }],
+        mode: "payment",
+        ui_mode: "embedded_page",
+        return_url: data.returnUrl,
+        customer_email: order.customer_email,
+        client_reference_id: order.id,
+        metadata: { orderId: order.id },
+        payment_intent_data: { description, metadata: { orderId: order.id } },
+      });
+      return { clientSecret: session.client_secret ?? "" };
+    } catch (error) {
+      return { error: getStripeErrorMessage(error) };
+    }
+  });

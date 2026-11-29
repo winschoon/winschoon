@@ -136,7 +136,7 @@ export const placeOrder = createServerFn({ method: "POST" })
       supabaseAdmin.from("referral_codes").select("code").eq("order_id", id).maybeSingle(),
       supabaseAdmin.from("orders").select("total_cents, discount_cents").eq("id", id).maybeSingle(),
     ]);
-    return { ok: true as const, referral: ref?.code ?? null, total: order?.total_cents ?? null, discount: order?.discount_cents ?? 0 };
+    return { ok: true as const, id, referral: ref?.code ?? null, total: order?.total_cents ?? null, discount: order?.discount_cents ?? 0 };
   });
 
 export const sendSupport = createServerFn({ method: "POST" })
