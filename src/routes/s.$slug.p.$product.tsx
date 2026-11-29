@@ -93,7 +93,12 @@ function ProductPage() {
         {product.is_digital && (
           <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-sm"><FileDown className="h-4 w-4" aria-hidden="true" />{t.digital}</p>
         )}
-        {product.description && <p className="mt-5 leading-relaxed text-muted-foreground">{product.description}</p>}
+        {product.description && (() => {
+          const lines = product.description.split('\n');
+          const at = lines.findIndex((l) => /^levering en verzending\b/i.test(l.trim()));
+          if (at < 0) return <p className="mt-5 whitespace-pre-line leading-relaxed text-muted-foreground">{product.description}</p>;
+          return <div className="mt-5 whitespace-pre-line leading-relaxed text-muted-foreground">{lines.slice(0, at).join('\n')}{<span className="mt-4 block text-sm font-semibold text-foreground">{lines[at]}</span>}{lines.slice(at + 1).join('\n')}</div>;
+        })()}
 
         {product.is_affiliate && product.affiliate_url ? (
           <div className="mt-8 space-y-2">
