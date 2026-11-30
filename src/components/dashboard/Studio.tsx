@@ -12,13 +12,14 @@ import { ProductVisual } from '@/components/shop/ProductVisual';
 import { ShopLogo } from '@/components/shop/ShopLogo';
 import { aiImage, uploadShopImage } from '@/lib/owner.functions';
 import { useLang } from '@/lib/i18n';
+import { localizedText } from '@/lib/localized-text';
 import type { ShopRow, ProductRow } from '@/lib/owner-types';
 import { LogoStudio } from '@/components/shop/LogoStudio';
 
 type Target = { type: 'logo' | 'product'; name: string; id?: string };
 export function Studio({ shop, products, refresh }: { shop: ShopRow; products: ProductRow[]; refresh: () => void }) {
   const { t, lang } = useLang();
-  const txt = (nl: string, en: string, ps: string) => lang === 'nl' ? nl : lang === 'en' ? en : ps;
+  const txt = (nl: string, en: string, ps: string) => localizedText(lang, nl, en, ps);
   const [target, setTarget] = useState<Target | null>(null); const [instruction, setInstruction] = useState('');
   const generate = useServerFn(aiImage); const upload = useServerFn(uploadShopImage);
   const onDone = () => { toast.success(txt('Afbeelding opgeslagen','Image saved','انځور خوندي شو')); setTarget(null); refresh(); };

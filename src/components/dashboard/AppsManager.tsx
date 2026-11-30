@@ -11,12 +11,13 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { updateShop, importProducts, createShortLink, deleteShortLink } from '@/lib/owner.functions';
 import { csvToProducts, type CsvProduct } from '@/lib/csv';
 import { useLang } from '@/lib/i18n';
+import { localizedText } from '@/lib/localized-text';
 import type { ShopRow, ProductRow, LinkRow } from '@/lib/owner-types';
 
 const SUPPLIERS = ['CJ Dropshipping', 'AliExpress', 'Spocket', 'BigBuy', 'Printful', 'Printify'];
 export function AppsManager({ shop, products, links, refresh }: { shop: ShopRow; products: ProductRow[]; links: LinkRow[]; refresh: () => void }) {
   const { t, lang } = useLang();
-  const txt = (nl: string, en: string, ps: string) => lang === 'nl' ? nl : lang === 'en' ? en : ps;
+  const txt = (nl: string, en: string, ps: string) => localizedText(lang, nl, en, ps);
   const raw = shop.features && typeof shop.features === 'object' && !Array.isArray(shop.features) ? shop.features : {};
   const features: Record<string, boolean | string[]> = {};
   for (const [k, v] of Object.entries(raw)) { if (typeof v === 'boolean') features[k] = v; else if (Array.isArray(v)) features[k] = v.filter((x): x is string => typeof x === 'string'); }

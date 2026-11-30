@@ -23,6 +23,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { deliveryLabel } from "@/lib/cj";
 import { useOnline } from '@/components/site/AppInstall';
+import { useProductTranslations } from '@/lib/use-product-translations';
 
 export const Route = createFileRoute("/s/$slug/p/$product")({
   loader: async ({ context, params }) => {
@@ -59,7 +60,9 @@ export const Route = createFileRoute("/s/$slug/p/$product")({
 
 function ProductPage() {
   const { slug } = Route.useParams();
-  const { product } = Route.useLoaderData();
+  const { product: sourceProduct } = Route.useLoaderData();
+  const translate = useProductTranslations([sourceProduct]);
+  const product = translate(sourceProduct);
   const { data } = useSuspenseQuery(shopQuery(slug));
   const { shop } = data;
   const online = useOnline();
@@ -89,7 +92,7 @@ function ProductPage() {
         {product.category && <p className="mt-4 text-sm font-semibold uppercase tracking-wide" style={{ color: shop.primary_color }}>{product.category}</p>}
         <h1 className="mt-1 text-3xl font-bold sm:text-4xl">{product.name}</h1>
         <p className="mt-3 text-2xl font-semibold">{formatPrice(product.price_cents)}</p>
-        {!product.is_digital && product.cj_origin && <p className="mt-2 text-sm text-muted-foreground">{deliveryLabel(product.cj_origin)}</p>}
+        {!product.is_digital && product.cj_origin && <p className="mt-2 text-sm text-muted-foreground">{deliveryLabel(product.cj_origin,lang)}</p>}
         {product.is_digital && (
           <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-sm"><FileDown className="h-4 w-4" aria-hidden="true" />{t.digital}</p>
         )}
@@ -108,9 +111,9 @@ function ProductPage() {
             </a>
           </div>
         ) : done ? (
-          <div className="mt-8"><p className="rounded-[var(--radius)] bg-accent p-4 text-accent-foreground" role="status">{lang === 'nl' ? 'Bedankt voor je betaling! ' : lang === 'en' ? 'Thank you for your payment! ' : 'ستاسو د تادیې مننه! '}{t.orderPlaced}</p>{dl.data?.downloads.map((d) => <a key={d.url} href={d.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-[var(--radius)] bg-primary px-4 py-2 text-primary-foreground"><FileDown className="h-4 w-4" />Download je PDF{dl.data.downloads.length > 1 ? `: ${d.name}` : ''}</a>)}{apps['referral'] && mut.data?.ok && mut.data.referral && <ReferralShare slug={slug} code={mut.data.referral} />}</div>
+          <div className="mt-8"><p className="rounded-[var(--radius)] bg-accent p-4 text-accent-foreground" role="status">{lang === 'nl' ? 'Bedankt voor je betaling! ' : lang === 'en' ? 'Thank you for your payment! ' : lang === 'fa' ? 'از پرداخت شما سپاسگزاریم! ' : 'ستاسو د تادیې مننه! '}{t.orderPlaced}</p>{dl.data?.downloads.map((d) => <a key={d.url} href={d.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-[var(--radius)] bg-primary px-4 py-2 text-primary-foreground"><FileDown className="h-4 w-4" />Download je PDF{dl.data.downloads.length > 1 ? `: ${d.name}` : ''}</a>)}{apps['referral'] && mut.data?.ok && mut.data.referral && <ReferralShare slug={slug} code={mut.data.referral} />}</div>
         ) : payOrder ? (
-          <div className="mt-8 space-y-3"><PaymentTestModeBanner /><OrderCheckout orderId={payOrder} returnUrl={`${window.location.origin}${window.location.pathname}?session_id={CHECKOUT_SESSION_ID}`} /><Button type="button" variant="outline" onClick={() => setPayOrder(null)}>{lang === 'nl' ? 'Annuleren' : lang === 'en' ? 'Cancel' : 'لغوه'}</Button></div>
+          <div className="mt-8 space-y-3"><PaymentTestModeBanner /><OrderCheckout orderId={payOrder} returnUrl={`${window.location.origin}${window.location.pathname}?session_id={CHECKOUT_SESSION_ID}`} /><Button type="button" variant="outline" onClick={() => setPayOrder(null)}>{lang === 'nl' ? 'Annuleren' : lang === 'en' ? 'Cancel' : lang === 'fa' ? 'لغو' : 'لغوه'}</Button></div>
         ) : (
           <form
             className="mt-8 space-y-3 rounded-[var(--radius)] border border-border bg-card p-4"
@@ -122,7 +125,7 @@ function ProductPage() {
               mut.mutate({ data: { shopId: shop.id, productId: product.id, qty, ...(percent ? { discountCode: code } : {}), ...(ref ? { ref } : {}), ...(post ? { post } : {}), name: String(f.get("name") ?? ""), email: String(f.get("email") ?? ""), address: String(f.get("address") ?? "") } });
             }}
           >
-            <Button type="button" variant="outline" onClick={() => {setCartAdded(true);trackShop(shop.id,'cart',window.location.pathname);}}>{cartAdded ? (lang === 'nl' ? 'Toegevoegd ✓' : lang === 'en' ? 'Added ✓' : 'اضافه شو ✓') : (lang === 'nl' ? 'In winkelwagen' : lang === 'en' ? 'Add to cart' : 'ټوکرۍ ته اضافه کړئ')}</Button>
+            <Button type="button" variant="outline" onClick={() => {setCartAdded(true);trackShop(shop.id,'cart',window.location.pathname);}}>{cartAdded ? (lang === 'nl' ? 'Toegevoegd ✓' : lang === 'en' ? 'Added ✓' : lang === 'fa' ? 'اضافه شد ✓' : 'اضافه شو ✓') : (lang === 'nl' ? 'In winkelwagen' : lang === 'en' ? 'Add to cart' : lang === 'fa' ? 'افزودن به سبد خرید' : 'ټوکرۍ ته اضافه کړئ')}</Button>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div><Label htmlFor="o-name">{t.name}</Label><Input id="o-name" name="name" autoComplete="name" required maxLength={120} className="min-h-11 text-base" /></div>
               <div><Label htmlFor="o-email">{t.email}</Label><Input id="o-email" name="email" type="email" inputMode="email" autoComplete="email" required className="min-h-11 text-base" /></div>

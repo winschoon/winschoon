@@ -13,13 +13,14 @@ import { ProductVisual } from '@/components/shop/ProductVisual';
 import { saveProduct, deleteProduct, addCjLink } from '@/lib/owner.functions';
 import { formatPrice } from '@/lib/format';
 import { useLang } from '@/lib/i18n';
+import { localizedText } from '@/lib/localized-text';
 import type { ProductRow, ShopRow } from '@/lib/owner-types';
 import {physicalPublishable} from '@/lib/cj';
 
 type Props = { shop: ShopRow; products: ProductRow[]; files: { product_id: string; url: string }[]; refresh: () => void };
 export function ProductManager({ shop, products, files, refresh }: Props) {
   const { t, lang } = useLang();
-  const txt = (nl: string, en: string, ps: string) => lang === 'nl' ? nl : lang === 'en' ? en : ps;
+  const txt = (nl: string, en: string, ps: string) => localizedText(lang, nl, en, ps);
   const [editing, setEditing] = useState<ProductRow | 'new' | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const remove = useServerFn(deleteProduct);
@@ -48,7 +49,7 @@ export function ProductManager({ shop, products, files, refresh }: Props) {
 
 function ProductForm({ product, fileUrl, shopId, onDone }: { product: ProductRow | null; fileUrl: string; shopId: string; onDone: () => void }) {
   const { t, lang } = useLang();
-  const txt = (nl: string, en: string, ps: string) => lang === 'nl' ? nl : lang === 'en' ? en : ps;
+  const txt = (nl: string, en: string, ps: string) => localizedText(lang, nl, en, ps);
   const save = useServerFn(saveProduct);
   const [digital, setDigital] = useState(product?.is_digital ?? false);
   const [affiliate, setAffiliate] = useState(product?.is_affiliate ?? false);

@@ -5,9 +5,11 @@ import { useLang } from "@/lib/i18n";
 import { formatPrice } from "@/lib/format";
 import { libraryPrice } from "@/lib/library";
 import type { LibraryHit, NetworkHit, PublicShop } from "@/lib/public.functions";
+import { useProductTranslations } from "@/lib/use-product-translations";
 
 export function NetworkResults({ hits, shops, title, library = [], librarySlug = "weekvonkje" }: { hits: NetworkHit[]; shops: PublicShop[]; title: string; library?: LibraryHit[]; librarySlug?: string }) {
   const { t } = useLang();
+  const translate = useProductTranslations(hits);
   return (
     <section className="mt-8">
       <h2 className="text-xl font-bold">{title}</h2>
@@ -27,7 +29,7 @@ export function NetworkResults({ hits, shops, title, library = [], librarySlug =
       ) : hits.length === 0 ? null : (
         <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {hits.map((p) => (
-            <ProductCard key={p.id} product={p} shopSlug={p.shop.slug} color={p.shop.primary_color} shopName={p.shop.name} />
+            <ProductCard key={p.id} product={translate(p)} shopSlug={p.shop.slug} color={p.shop.primary_color} shopName={p.shop.name} />
           ))}
         </div>
       )}

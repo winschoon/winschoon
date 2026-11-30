@@ -158,3 +158,8 @@
 - [x] CJ card/page warehouse delivery labels verified on the active Kastkompas basket (CN, 11 days): Levertijd 7-15 werkdagen. 37 library/audio/CJ tests passed; unauthenticated audio refresh returns 401.
 
 - [x] Reported LibraryPage ExternalLink error resolved by replacing the old link block with the read-along player; preview build OK.
+
+## Individual shop limit, Zorgkast and Dari
+- [x] Raise the individual platform-owner limit from 10 to 25 in both application and database checks; preserve manual ten-shop batches, surface creation failures, and let explicit requests bypass a paused background queue. Database request above ten verified with rollback; /nieuw button verified without creating an extra test shop.
+- [x] Create Zorgkast for shop@winschoon.com with the requested slogan/niche, green care logo pack, six standard pages, enabled autopilots and zero placeholder products; storefront and logo verified.
+- [x] Add Dari (fa) to shared language/shop/onboarding menus with RTL, complete existing interface-label mappings, and cached visitor-triggered English/Pashto/Dari product translation with source invalidation and a 40-product daily quota. Real Dari product and related-title rendering verified; 137 tests and typecheck pass.

@@ -11,11 +11,12 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { savePage, deletePage } from '@/lib/owner.functions';
 import { LEGAL_TEMPLATES } from '@/lib/legal-templates';
 import { useLang } from '@/lib/i18n';
+import { localizedText } from '@/lib/localized-text';
 import type { PageRow, ShopRow } from '@/lib/owner-types';
 
 export function PageManager({ shop, pages, refresh }: { shop: ShopRow; pages: PageRow[]; refresh: () => void }) {
   const { t, lang } = useLang();
-  const txt = (nl: string, en: string, ps: string) => lang === 'nl' ? nl : lang === 'en' ? en : ps;
+  const txt = (nl: string, en: string, ps: string) => localizedText(lang, nl, en, ps);
   const [editing, setEditing] = useState<PageRow | 'new' | null>(null);
   const save = useServerFn(savePage); const remove = useServerFn(deletePage);
   const saveMut = useMutation({ mutationFn: save, onSuccess: () => { toast.success(txt('Pagina opgeslagen','Page saved','پاڼه خوندي شوه')); setEditing(null); refresh(); }, onError: () => toast.error(txt('Opslaan mislukt','Save failed','خوندي کول ناکام شول')) });

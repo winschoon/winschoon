@@ -91,7 +91,7 @@ async function processJob(job: Job) {
     await sb.from('shop_autopilot_jobs').update({ status: 'cancelled', reason: 'Eigenaar of planning gewijzigd.' }).eq('id', job.id); return;
   }
   if (job.kind === 'digital') {
-    const format = job.language === 'ps' ? 'app' : 'pdf';
+    const format = job.language === 'ps' || job.language === 'fa' ? 'app' : 'pdf';
     if (!job.content) {
       const { generateDigital } = await import('./digital.server');
       const niche = job.niches[(job.slot - 1) % job.niches.length] ?? job.niches[0] ?? '';

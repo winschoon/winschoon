@@ -9,7 +9,7 @@ import type { Database } from "@/integrations/supabase/types";
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 const theme = z.enum(["modern", "warm", "minimal", "bold"]);
-const lang = z.enum(["nl", "en", "ps"]);
+const lang = z.enum(["nl", "en", "ps", "fa"]);
 const httpsUrl = z.string().trim().max(1000).refine((v) => v === "" || /^https:\/\//.test(v) || v.startsWith("/media/"), "https only");
 
 export const myShops = createServerFn({ method: "GET" })
@@ -57,8 +57,8 @@ export const createShopWithAI = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { data: { user } } = await context.supabase.auth.getUser();
     const { count: platformShops } = await context.supabase.from('shops').select('id', { count: 'exact', head: true }).eq('owner_id', context.userId);
-    if (user?.email?.toLowerCase() === 'shop@winschoon.com' && (platformShops ?? 0) >= 10) {
-      return { ok: false as const, error: 'Gebruik “Volgende 10 winkels maken” na zeven gezonde dagen; geen losse platformwinkels.' };
+    if (user?.email?.toLowerCase() === 'shop@winschoon.com' && (platformShops ?? 0) >= 25) {
+      return { ok: false as const, error: 'Je hebt het maximum van 25 winkels bereikt. Verwijder eerst een winkel of neem contact op.' };
     }
     const slug = slugify(data.slug || data.name);
     if (slug.length < 2) return { ok: false as const, error: "Ongeldige winkelnaam" };

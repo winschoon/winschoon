@@ -10,9 +10,10 @@ import { logoPack, vectorPackSchema } from '@/lib/logo';
 import { previewLogo, saveLogo } from '@/lib/logo.functions';
 import { svgDataUri } from '@/lib/format';
 import { useLang } from '@/lib/i18n';
+import { localizedText } from '@/lib/localized-text';
 type Vectors=z.infer<typeof vectorPackSchema>;
 export function LogoStudio({shop,done}:{shop:{id:string;name:string;logo_variants:unknown};done:()=>void}) {
-  const {lang}=useLang(); const txt=(nl:string,en:string,ps:string)=>lang==='en'?en:lang==='ps'?ps:nl;
+  const {lang}=useLang(); const txt=(nl:string,en:string,ps:string)=>localizedText(lang,nl,en,ps);
   const preview=useServerFn(previewLogo);const save=useServerFn(saveLogo);
   const [prompt,setPrompt]=useState('');const [vectors,setVectors]=useState<Vectors|null>(null);const [busy,setBusy]=useState(false);
   const pack=logoPack(shop.logo_variants);

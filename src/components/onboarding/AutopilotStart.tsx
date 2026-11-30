@@ -16,11 +16,12 @@ import { myAutopilotQuery } from '@/lib/autopilot-queries';
 import { continueOneEmailSetup, startOneEmailShop } from '@/lib/autopilot.functions';
 import { startAutopilotSchema } from '@/lib/autopilot';
 import { useLang } from '@/lib/i18n';
+import { localizedText } from '@/lib/localized-text';
 import { NichePicker } from './NichePicker';
 import { OwnerChecklist } from './OwnerChecklist';
 const DRAFT_KEY = 'winschoon-one-email-request';
 export function AutopilotStart() {
-  const { lang } = useLang(); const t = (nl: string, en: string, ps: string) => lang === 'nl' ? nl : lang === 'ps' ? ps : en;
+  const { lang } = useLang(); const t = (nl: string, en: string, ps: string) => localizedText(lang, nl, en, ps);
   const user = useSessionUser(), qc = useQueryClient();
   const [niches, setNiches] = useState<string[]>([]), [email, setEmail] = useState(''), [info, setInfo] = useState(''), [busy, setBusy] = useState(false);
   const resumed = useRef(false);
@@ -47,7 +48,7 @@ export function AutopilotStart() {
       setInfo(t('Controleer je e-mail. De bevestigingslink hervat je aanvraag automatisch.', 'Check your email. The confirmation link automatically continues your request.', 'خپل برېښنالیک وګورئ. د تایید لینک ستاسو غوښتنه په اتومات ډول دواموي.'));
     } catch (error) { toast.error(error instanceof Error ? error.message : 'Request failed'); } finally { setBusy(false); }
   }
-  const active = query.data?.jobs.find(j => j.kind === 'onboarding');
+  const active = query.data?.jobs.find(j => j.kind === 'onboarding' && !['completed', 'cancelled'].includes(j.status));
   const created = active?.shop_id ? query.data?.settings.find(s => s.shop_id === active.shop_id)?.shop : null;
   return <div className="min-h-screen bg-background"><SiteHeader /><main className="mx-auto max-w-5xl px-4 py-10 sm:py-14"><div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6"><div><p className="mb-2 text-sm font-medium text-muted-foreground">WINSCHOON</p><h1 className="text-3xl font-bold sm:text-4xl">{t('Jouw nieuwe webshop', 'Your new webshop', 'ستاسو نوی پلورنځی')}</h1></div><Button asChild variant="outline"><Link to="/koop-webshop">{t('Kant-en-klaar kopen', 'Buy ready-made', 'چمتو پلورنځی واخلئ')}<ArrowUpRight /></Link></Button></div>
     {active ? <div className="space-y-7"><div role="status" className="flex items-start gap-4 py-5">{active.status === 'completed' ? <CheckCircle2 className="h-7 w-7 shrink-0 text-primary" /> : active.status === 'paused' || active.status === 'error' ? <AlertCircle className="h-7 w-7 shrink-0 text-destructive" /> : <Clock className="h-7 w-7 shrink-0 text-primary" />}<div><h2 className="text-2xl font-semibold">{created?.name ?? (active.status === 'paused' ? t('Aanvraag gepauzeerd', 'Request paused', 'غوښتنه درېدلې') : t('Je winkel wordt voorbereid', 'Your shop is being prepared', 'ستاسو پلورنځی چمتو کېږي'))}</h2><p className="mt-2 text-sm text-muted-foreground">{active.niches.join(' · ')}</p>{active.reason && <p className="mt-3 text-sm text-destructive">{active.reason}</p>}</div></div>

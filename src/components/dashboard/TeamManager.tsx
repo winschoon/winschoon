@@ -11,8 +11,9 @@ import { teamQuery } from '@/lib/team-queries';
 import { inviteTeam,changeTeam } from '@/lib/team.functions';
 import { teamRoleSchema,type TeamRole } from '@/lib/shop-access';
 import { useLang } from '@/lib/i18n';
+import { localizedText } from '@/lib/localized-text';
 export function TeamManager({shopId}:{shopId:string}) {
-  const {lang}=useLang();const txt=(nl:string,en:string,ps:string)=>lang==='en'?en:lang==='ps'?ps:nl;
+  const {lang}=useLang();const txt=(nl:string,en:string,ps:string)=>localizedText(lang,nl,en,ps);
   const {data}=useSuspenseQuery(teamQuery(shopId));const qc=useQueryClient();const [email,setEmail]=useState('');const [role,setRole]=useState<TeamRole>('editor');
   const refresh=()=>qc.invalidateQueries({queryKey:['shop-team',shopId]});const fail=(e:unknown)=>toast.error(e instanceof Error?e.message:'Opslaan mislukt');
   const invite=useMutation({mutationFn:useServerFn(inviteTeam),onSuccess:()=>{setEmail('');void refresh();toast.success(txt('Uitnodiging klaar; deel de accountlink','Invitation ready; share the account link','بلنه چمتو ده؛ د حساب لینک شریک کړئ'));},onError:fail});

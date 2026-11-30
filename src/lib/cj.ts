@@ -21,7 +21,13 @@ export function amsterdamDay(date = new Date()) { return new Intl.DateTimeFormat
 export const EU_COUNTRIES = new Set(['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE']);
 export function forbiddenClaims(text: string) { return /\b(nike|adidas|disney|pokemon|pokémon|lego|gucci|rolex|apple|samsung|replica|counterfeit|cures?|cancer|weapon|firearm|pesticide|tobacco|vape)\b/i.test(text); }
 export const CJ_MAX_WORKING_DAYS = 15;
-export function deliveryLabel(origin: string | null) { return origin && EU_COUNTRIES.has(origin) ? 'Levertijd 3-7 werkdagen' : 'Levertijd 7-15 werkdagen'; }
+export function deliveryLabel(origin: string | null, language: 'nl' | 'en' | 'ps' | 'fa' = 'nl') {
+  const eu = origin && EU_COUNTRIES.has(origin);
+  const labels = eu
+    ? { nl: 'Levertijd 3-7 werkdagen', en: 'Delivery in 3-7 working days', ps: 'د ۳-۷ کاری ورځو تحویلي', fa: 'تحویل در ۳-۷ روز کاری' }
+    : { nl: 'Levertijd 7-15 werkdagen', en: 'Delivery in 7-15 working days', ps: 'د ۷-۱۵ کاری ورځو تحویلي', fa: 'تحویل در ۷-۱۵ روز کاری' };
+  return labels[language];
+}
 /** Calendar days quoted by CJ converted to working days (5 per 7). */
 export function workingDays(calendarDays: number) { return Math.ceil(calendarDays * 5 / 7); }
 export function aboveMedian(value: number | null, values: number[]) { const v = values.filter(Number.isFinite).sort((a, b) => a - b); if (!v.length || value === null || !Number.isFinite(value)) return false; const high = v[Math.floor(v.length / 2)]; const low = v[Math.max(0, Math.ceil(v.length / 2) - 1)]; if (high === undefined || low === undefined) return false; return value >= (high + low) / 2; }

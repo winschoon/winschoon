@@ -839,6 +839,44 @@ export type Database = {
           },
         ]
       }
+      product_translations: {
+        Row: {
+          created_at: string
+          description: string
+          language: string
+          name: string
+          product_id: string
+          source_hash: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string
+          language: string
+          name: string
+          product_id: string
+          source_hash: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          language?: string
+          name?: string
+          product_id?: string
+          source_hash?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_translations_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           active: boolean
@@ -2093,6 +2131,21 @@ export type Database = {
           },
         ]
       }
+      translation_quota: {
+        Row: {
+          day: string
+          used: number
+        }
+        Insert: {
+          day: string
+          used?: number
+        }
+        Update: {
+          day?: string
+          used?: number
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -2185,6 +2238,7 @@ export type Database = {
       }
       claim_homepage_pagespeed: { Args: { _shop: string }; Returns: boolean }
       claim_shop_push: { Args: { _shop: string }; Returns: boolean }
+      claim_translation_quota: { Args: { _count: number }; Returns: boolean }
       complete_autopilot_digital: {
         Args: {
           _cover: string

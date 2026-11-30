@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/compone
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useLang } from '@/lib/i18n';
+import { localizedText } from '@/lib/localized-text';
 import { registerAppWorker, appWorkerAllowed } from '@/lib/app-worker';
 import { offlineCatalogue } from '@/lib/offline-catalogue';
 import { getPushKey, myShopPush, saveShopPush, removeShopPush, sendShopOffer } from '@/lib/app-push.functions';
@@ -57,7 +58,7 @@ export function AppInstall({ name, shopId, slug, canSend = false }: { name: stri
   const [sending, setSending] = useState(false);
   const user = useSessionUser();
   const publicKey = useServerFn(getPushKey), mine = useServerFn(myShopPush), save = useServerFn(saveShopPush), remove = useServerFn(removeShopPush), send = useServerFn(sendShopOffer);
-  const text = (nl: string, en: string, ps: string) => lang === 'nl' ? nl : lang === 'ps' ? ps : en;
+  const text = (nl: string, en: string, ps: string) => localizedText(lang, nl, en, ps);
   useEffect(() => {
     const media = window.matchMedia('(display-mode: standalone)');
     setInstalled(media.matches || ('standalone' in navigator && navigator.standalone === true));

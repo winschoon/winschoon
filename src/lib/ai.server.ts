@@ -34,7 +34,7 @@ const schema = {
   },
 } as const;
 
-const LANG_NAME: Record<string, string> = { nl: "Dutch", en: "English", ps: "Pashto" };
+const LANG_NAME: Record<string, string> = { nl: "Dutch", en: "English", ps: "Pashto", fa: "Dari (Afghan Persian)" };
 
 export async function generateShopContent(input: {
   name: string;

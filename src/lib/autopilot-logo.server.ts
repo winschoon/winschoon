@@ -12,7 +12,7 @@ export async function renderAutopilotLogo(svg: string) {
 function xml(value: string) { return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;'); }
 export async function renderDigitalCover(title: string, content: string, color: string, language: string) {
   const { Resvg } = await renderer();
-  const fontPath = language === 'ps' ? 'NotoSansArabic/NotoSansArabic-Regular.ttf' : 'NotoSans/NotoSans-Regular.ttf';
+  const fontPath = language === 'ps' || language === 'fa' ? 'NotoSansArabic/NotoSansArabic-Regular.ttf' : 'NotoSans/NotoSans-Regular.ttf';
   const response = await fetch(`https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/${fontPath}`, { signal: AbortSignal.timeout(15000) });
   if (!response.ok) throw new Error('Preview font unavailable');
   const font = new Uint8Array(await response.arrayBuffer());

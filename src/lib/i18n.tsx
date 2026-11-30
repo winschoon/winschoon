@@ -1,10 +1,11 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
-export type Lang = "nl" | "en" | "ps";
+export type Lang = "nl" | "en" | "ps" | "fa";
 export const LANGS: { code: Lang; label: string }[] = [
   { code: "nl", label: "Nederlands" },
   { code: "en", label: "English" },
   { code: "ps", label: "پښتو" },
+  { code: "fa", label: "دری" },
 ];
 
 const nl = {
@@ -203,8 +204,73 @@ const ps: Dict = {
   notFound: "ونه موندل شو",
 };
 
-export const DICTS: Record<Lang, Dict> = { nl, en, ps };
-export const isRtl = (l: Lang) => l === "ps";
+const fa: Dict = {
+  tagline: "فروشگاه آنلاین رایگان شما، ساخته‌شده با هوش مصنوعی",
+  heroTitle: "امروز فروشگاه آنلاین خود را باز کنید. رایگان.",
+  heroSub: "ایده خود را با ما در میان بگذارید. WINSCHOON لوگو، شعار، منو و نخستین ۱۰ محصول شما را می‌سازد. شما می‌فروشید.",
+  startFree: "رایگان شروع کنید",
+  exploreShops: "مشاهده فروشگاه‌ها",
+  searchPlaceholder: "در همه فروشگاه‌های Winschoon جستجو کنید…",
+  search: "جستجو",
+  demoShops: "فروشگاه‌های شبکه",
+  howItWorks: "طرز کار",
+  step1: "نام، زمینه، زبان و رنگ‌ها را انتخاب کنید",
+  step2: "هوش مصنوعی لوگو، منو، شعار و ۱۰ محصول می‌سازد",
+  step3: "همه‌چیز را ویرایش کنید و فروشگاه خود را شریک سازید",
+  login: "ورود",
+  signup: "ساخت حساب",
+  logout: "خروج",
+  dashboard: "فروشگاه‌های من",
+  help: "کمک",
+  admin: "مدیریت",
+  email: "ایمیل",
+  password: "رمز عبور",
+  name: "نام",
+  forgot: "رمز عبور را فراموش کرده‌اید؟",
+  sendReset: "ارسال لینک بازیابی",
+  resetSent: "برای لینک بازیابی، ایمیل خود را بررسی کنید.",
+  checkEmail: "برای تأیید حساب، ایمیل خود را بررسی کنید.",
+  newPassword: "رمز عبور جدید",
+  savePassword: "ذخیره رمز عبور",
+  orContinue: "یا ادامه با",
+  results: "نتایج",
+  inThisShop: "در این فروشگاه",
+  fromNetwork: "از دیگر فروشگاه‌های Winschoon",
+  noResults: "چیزی یافت نشد.",
+  products: "محصولات",
+  orders: "سفارش‌ها",
+  pages: "صفحه‌ها",
+  settings: "تنظیمات",
+  apps: "برنامه‌ها",
+  studio: "استودیو عکس",
+  edit: "ویرایش",
+  save: "ذخیره",
+  delete: "حذف",
+  add: "افزودن",
+  newShop: "فروشگاه جدید",
+  order: "سفارش",
+  quantity: "تعداد",
+  address: "آدرس",
+  orderPlaced: "تشکر! سفارش شما دریافت شد. فروشگاه با شما تماس می‌گیرد.",
+  sponsored: "آگهی - از طریق لینک شریک",
+  viewAtPartner: "مشاهده در فروشگاه شریک",
+  digital: "دانلود دیجیتال",
+  viewAndDownload: "مشاهده و دانلود",
+  helpTitle: "کمک و پرسش‌های متداول",
+  contactUs: "برای ما پیام بفرستید",
+  message: "پیام",
+  send: "ارسال",
+  sent: "ارسال شد! به‌زودی پاسخ می‌دهیم.",
+  templates: "نمونه‌های حقوقی",
+  footerNote: "WINSCHOON یک پلتفرم رایگان از Winschoon است (ثبت‌شده در اتاق بازرگانی هلند).",
+  language: "زبان",
+  allShops: "همه فروشگاه‌ها",
+  backToShop: "بازگشت به فروشگاه",
+  notFound: "یافت نشد",
+};
+
+export const DICTS: Record<Lang, Dict> = { nl, en, ps, fa };
+export const isRtl = (l: Lang) => l === "ps" || l === "fa";
 
 type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: Dict };
 const LangContext = createContext<Ctx>({ lang: "nl", setLang: () => {}, t: nl });
@@ -213,7 +279,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("nl");
   useEffect(() => {
     const saved = window.localStorage.getItem("winschoon-lang");
-    if (saved === "en" || saved === "ps" || saved === "nl") setLangState(saved);
+    if (saved === "en" || saved === "ps" || saved === "fa" || saved === "nl") setLangState(saved);
   }, []);
   useEffect(() => {
     document.documentElement.lang = lang;

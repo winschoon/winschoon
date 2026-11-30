@@ -21,7 +21,7 @@ export const startOneEmailShop = createServerFn({ method: 'POST' }).middleware([
     const { data: { user } } = await context.supabase.auth.getUser();
     if (!user?.email || !user.email_confirmed_at) throw new Error('Bevestig eerst je e-mailadres.');
     const { count } = await context.supabase.from('shops').select('id', { count: 'exact', head: true }).eq('owner_id', context.userId);
-    if (!canStartPersonalShop(user.email.toLowerCase() === 'shop@winschoon.com', count ?? 0)) throw new Error('Platformwinkels worden uitsluitend via “Volgende 10 winkels maken” aangemaakt na de gezondheidstoets.');
+    if (!canStartPersonalShop(user.email.toLowerCase() === 'shop@winschoon.com', count ?? 0)) throw new Error('Je hebt het maximum van 25 winkels bereikt. Verwijder eerst een winkel of neem contact op.');
     const { supabaseAdmin: sb } = await import('@/integrations/supabase/client.server');
     const { data: existing } = await sb.from('shop_autopilot_jobs').select('id,user_id,shop_id,status').eq('id', data.requestId).maybeSingle();
     if (existing && existing.user_id !== context.userId) throw new Error('Aanvraag niet beschikbaar.');
@@ -33,7 +33,9 @@ export const startOneEmailShop = createServerFn({ method: 'POST' }).middleware([
     const request = getRequest();
     if ('waitUntil' in request && typeof request.waitUntil === 'function') request.waitUntil(runAutopilotQueue({ jobId: requestId, limit: 1, scheduled: false }));
     else await runAutopilotQueue({ jobId: requestId, limit: 1, scheduled: false });
-    return { id: requestId, status: 'queued' };
+    const { data: current } = await sb.from('shop_autopilot_jobs').select('status,reason').eq('id', requestId).single();
+    if (current?.status === 'paused' || current?.status === 'error') throw new Error(current.reason || 'De winkel kon niet worden aangemaakt. Probeer het opnieuw.');
+    return { id: requestId, status: current?.status ?? 'queued' };
   });
 
 export const saveAutopilotSettings = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
