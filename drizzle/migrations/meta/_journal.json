@@ -281,6 +281,13 @@
       "when": 1796024240879,
       "tag": "0039_smarter_auto_category_matcher",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796024491400,
+      "tag": "0040_menu_sync_append_only",
+      "breakpoints": true
     }
   ]
 }
