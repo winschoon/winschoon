@@ -1,6 +1,6 @@
 import { GatewayError } from '@lovable.dev/ai-gateway';
 import { z } from 'zod';
-import { aboveMedian, amsterdamDay, cjPrice, EU_COUNTRIES, forbiddenClaims, qualityReasons, remainingCjQuota, restrictedCategory, workingDays } from './cj';
+import { aboveMedian, amsterdamDay, cjPrice, CJ_MIN_PHYSICAL_PRICE_CENTS, EU_COUNTRIES, forbiddenClaims, nicheFit, placeholderQuery, qualityReasons, remainingCjQuota, restrictedCategory, RULE_CHECK_NOTE, shortTitle, SOLD_OUT_NOTE, workingDays } from './cj';
 import { cjRequest, CjError, getCjToken, withCjLease } from './cj-api.server';
 import { rewriteCjProduct, CjQualityRefusal } from './cj-quality.server';
 import { GOOGLE_CATEGORY_IDS } from './google-taxonomy.server';
@@ -30,6 +30,98 @@ function safeFailure(e: unknown) {
   if (e instanceof CjError) return `CJ-fout (${e.status}/${e.cjCode})`;
   if (e instanceof GatewayError) return `AI gestopt (${e.httpStatus ?? 0}, ${e.code})`;
   return 'Verwerking mislukt; controleer instellingen en probeer handmatig opnieuw.';
+}
+
+type Candidate = { id: string; nameEn: string; bigImage?: string | undefined };
+type Evaluated = { pid: string; vid: string; name: string; description: string; category: string | null; google: string | null; image: string; price: number; days: number | null; cost: number; shipping: number; stock: number; origin: string; destination: string; logistic: string; ruleChecked: boolean };
+const RESTRICTED = 'Beperkte categorie (elektronica met CE-bewijs, voeding, cosmetica, medisch of wapens)';
+function aiUnavailable(e: unknown) { return e instanceof GatewayError || (e instanceof Error && e.message === 'AI timeout'); }
+function withTimeout<T>(p: Promise<T>, ms: number) { return Promise.race([p, new Promise<never>((_, reject) => setTimeout(() => reject(new Error('AI timeout')), ms))]); }
+function productFields(v: Evaluated) {
+  return { name:v.name, description:v.description, ...(v.category ? { category:v.category } : {}), image_url:v.image, google_product_category:v.google, price_cents:v.price, supplier:'CJ Dropshipping', cj_product_id:v.pid, cj_variant_id:v.vid, cj_verified_at:new Date().toISOString(), cj_cost_cents:v.cost, cj_shipping_cents:v.shipping, cj_stock:v.stock, cj_origin:v.origin, cj_destination:v.destination, cj_logistic:v.logistic, cj_stock_checked_at:new Date().toISOString(), delivery_days:v.days, quality_reason:null, quality_checked_at:new Date().toISOString() };
+}
+async function nicheTerms(shopId: string, s: Settings, extra: string[] = []) {
+  const { supabaseAdmin: sb } = await import('@/integrations/supabase/client.server');
+  const { data } = await sb.from('shops').select('menu,niche').eq('id',shopId).single();
+  const menu = Array.isArray(data?.menu) ? data.menu.filter((m): m is string => typeof m === 'string').flatMap(m => m.split('>')) : [];
+  return [...s.keywords, ...menu, ...(data?.niche ? [data.niche] : []), ...extra];
+}
+/** Full supplier and quality check. Nothing is stored unless it passes; rejections are only logged. */
+async function evaluateCandidate(s: Settings, call: (path: string, body?: unknown) => Promise<unknown>, candidate: Candidate, extraTerms: string[] = []): Promise<{ ok: false; reason: string } | { ok: true; product: Evaluated }> {
+  const { supabaseAdmin: sb } = await import('@/integrations/supabase/client.server');
+  if (forbiddenClaims(candidate.nameEn)) return { ok:false, reason:'Verboden product of merkaanspraak' };
+  const detail = detailSchema.parse(await call('product/query?pid=' + encodeURIComponent(candidate.id)));
+  if (forbiddenClaims(JSON.stringify(detail))) return { ok:false, reason:'Verboden product of merkaanspraak' };
+  const categoryText = `${candidate.nameEn} ${detail.productNameEn ?? ''} ${String((detail as Record<string,unknown>)['categoryName'] ?? '')}`;
+  if (restrictedCategory(categoryText)) return { ok:false, reason:RESTRICTED };
+  const variant = detail.variants.find(v => v.variantSellPrice > 0); if (!variant) return { ok:false, reason:'Geen prijs' };
+  const stock = stocksSchema.parse(await call('product/stock/queryByVid?vid=' + encodeURIComponent(variant.vid)));
+  const eligible = stock.filter(w => w.totalInventoryNum >= s.min_stock);
+  const warehouse = (s.prefer_eu ? eligible.find(w => EU_COUNTRIES.has(w.countryCode)) : undefined) ?? eligible[0];
+  if (!warehouse) return { ok:false, reason:'Onvoldoende voorraad' };
+  const freight = freightSchema.parse(await call('logistic/freightCalculate',{ startCountryCode:warehouse.countryCode,endCountryCode:s.destination_country,products:[{ vid:variant.vid,quantity:1 }] }));
+  const quote = freight.filter(q => { const d = daysOf(q.logisticAging); return d !== null && workingDays(d) <= s.max_delivery_days; }).sort((a,b) => a.logisticPrice-b.logisticPrice)[0];
+  if (!quote) return { ok:false, reason:`Levertijd langer dan ${s.max_delivery_days} werkdagen` };
+  const calendar = daysOf(quote.logisticAging); const days = calendar === null ? null : workingDays(calendar);
+  const shipping = quote.totalPostageFee ?? (quote.logisticPrice + (quote.taxesFee ?? 0) + (quote.clearanceOperationFee ?? 0));
+  const price = cjPrice(variant.variantSellPrice,shipping,s.usd_to_eur,s.margin_multiplier);
+  if (price < CJ_MIN_PHYSICAL_PRICE_CENTS) return { ok:false, reason:'Verkoopprijs onder €15 inclusief verzending' };
+  const images = [...new Set([variant.variantImage,detail.productImage,...(detail.productImageSet ?? []),candidate.bigImage].filter((v):v is string => typeof v === 'string' && imageAllowed(v)))].slice(0,5);
+  if (!images.length) return { ok:false, reason:'Geen productfoto' };
+  const { data: shop } = await sb.from('shops').select('language').eq('id',s.shop_id).single(); if (!shop) throw new Error('Shop not found');
+  const plain = (detail.description ?? '').replace(/<[^>]*>/g,' ').replace(/[ \t]+/g,' ').trim().slice(0,2000);
+  let title = shortTitle(detail.productNameEn || candidate.nameEn), description = plain, category: string | null = null, google: string | null = null, imageIndex = 0, ruleChecked = false;
+  try {
+    const ai = await withTimeout(rewriteCjProduct(detail,shop.language,days,images), 45000);
+    if (ai.forbidden || forbiddenClaims(ai.description) || forbiddenClaims(ai.title)) return { ok:false, reason:ai.reason || 'Verboden product of merkaanspraak' };
+    title = ai.title || title; description = ai.description || description; category = ai.product_type || null; google = GOOGLE_CATEGORY_IDS.has(ai.google_category) ? ai.google_category : null; imageIndex = ai.image_index;
+  } catch (e) {
+    if (e instanceof CjQualityRefusal) return { ok:false, reason:'AI-kwaliteitscontrole weigerde dit product' };
+    if (!aiUnavailable(e)) throw e;
+    // AI unavailable (402, 429, timeout): rule-based check instead of stopping.
+    ruleChecked = true;
+    if (!nicheFit(`${candidate.nameEn} ${detail.productNameEn ?? ''} ${categoryText}`, await nicheTerms(s.shop_id, s, extraTerms))) return { ok:false, reason:'Past niet bij de niche van de winkel (regelcontrole)' };
+  }
+  const image = await storeImage(images[imageIndex] ?? images[0]!, s.shop_id) ?? (imageIndex ? await storeImage(images[0]!, s.shop_id) : null);
+  const reasons = qualityReasons({ title,popular:true,stock:warehouse.totalInventoryNum,days,price,image:image ?? '',forbidden:false },s);
+  if (reasons.length) return { ok:false, reason:reasons.join('; ') };
+  return { ok:true, product:{ pid:candidate.id, vid:variant.vid, name:title, description, category, google, image:image!, price, days, cost:Math.round(variant.variantSellPrice*s.usd_to_eur*100), shipping:Math.round(shipping*s.usd_to_eur*100), stock:warehouse.totalInventoryNum, origin:warehouse.countryCode, destination:s.destination_country, logistic:quote.logisticName, ruleChecked } };
+}
+/** One placeholder (no CJ link) per run: search CJ by title, link the first match that passes. After 3 tries it stays concept. */
+async function matchPlaceholder(s: Settings, token: string) {
+  const { supabaseAdmin: sb } = await import('@/integrations/supabase/client.server');
+  const { data: p } = await sb.from('products').select('id,name,category,cj_match_attempts,active').eq('shop_id',s.shop_id).eq('is_digital',false).is('cj_product_id',null).lt('cj_match_attempts',3).order('created_at').limit(1).maybeSingle();
+  if (!p) return;
+  const attempt = p.cj_match_attempts; const bump = await sb.from('products').update({ cj_match_attempts:attempt+1 }).eq('id',p.id); if (bump.error) return;
+  const keyWord = placeholderQuery(p.name, attempt); if (!keyWord) return;
+  const call = (path: string, body?: unknown) => cjRequest(path, token, body);
+  const listings = listingSchema.parse(await call('product/listV2?' + new URLSearchParams({ page:'1', size:'10', keyWord }))).content.flatMap(c => c.productList);
+  const { data: used } = await sb.from('products').select('cj_product_id').eq('shop_id',s.shop_id).in('cj_product_id',listings.map(l => l.id).length ? listings.map(l => l.id) : ['-']);
+  const taken = new Set((used ?? []).map(u => u.cj_product_id));
+  for (const candidate of listings.filter(l => !taken.has(l.id)).slice(0,3)) {
+    const verdict = await evaluateCandidate(s, call, candidate, [p.name, p.category ?? '']);
+    await sb.from('cj_imports').insert({ shop_id:s.shop_id, pid:candidate.id, status:verdict.ok ? 'published' : 'rejected', reason:verdict.ok ? (verdict.product.ruleChecked ? RULE_CHECK_NOTE : 'Gekoppeld aan bestaand product') : verdict.reason, ...(verdict.ok ? { vid:verdict.product.vid, product_id:p.id } : {}) });
+    if (!verdict.ok) continue;
+    const fields = productFields({ ...verdict.product, category:null });
+    const linked = await sb.from('products').update(fields).eq('id',p.id); if (linked.error) return;
+    await sb.from('products').update({ active:true }).eq('id',p.id);
+    return;
+  }
+}
+/** Daily stock check: sold-out or removed CJ products go to concept; they return automatically when stock is back. */
+async function checkCjStock(token: string) {
+  const { supabaseAdmin: sb } = await import('@/integrations/supabase/client.server');
+  const since = new Date(Date.now() - 20 * 3600000).toISOString();
+  const { data: rows } = await sb.from('products').select('id,cj_variant_id,active,quality_reason').eq('is_digital',false).not('cj_variant_id','is',null).not('quality_checked_at','is',null).or(`active.eq.true,quality_reason.eq.${SOLD_OUT_NOTE}`).or(`cj_stock_checked_at.is.null,cj_stock_checked_at.lt.${since}`).limit(5);
+  for (const p of rows ?? []) {
+    let total = 0;
+    try { total = stocksSchema.parse(await cjRequest('product/stock/queryByVid?vid=' + encodeURIComponent(p.cj_variant_id!), token)).reduce((n, w) => n + w.totalInventoryNum, 0); }
+    catch (e) { if (!(e instanceof CjError) || e.status !== 200) throw e; total = 0; } // API-level error: product removed at CJ.
+    const now = new Date().toISOString();
+    if (total <= 0) await sb.from('products').update({ active:false, quality_reason:SOLD_OUT_NOTE, cj_stock:0, cj_stock_checked_at:now }).eq('id',p.id);
+    else if (p.quality_reason === SOLD_OUT_NOTE) { await sb.from('products').update({ quality_reason:null, cj_stock:total, cj_stock_checked_at:now }).eq('id',p.id); await sb.from('products').update({ active:true }).eq('id',p.id); }
+    else await sb.from('products').update({ cj_stock:total, cj_stock_checked_at:now }).eq('id',p.id);
+  }
 }
 async function processImport(s: Settings, token: string) {
   const { supabaseAdmin: sb } = await import('@/integrations/supabase/client.server');
@@ -68,46 +160,22 @@ async function processImport(s: Settings, token: string) {
     const reservedResult=resumed?{data:resumed,error:null}:await sb.from('cj_imports').insert({shop_id:s.shop_id,pid:candidate.id}).select('id').single();
     const reserved=reservedResult.data;if(reservedResult.error||!reserved)throw new Error('Reservation failed');reservation=reserved.id;
     const checkpoint=await sb.from('cj_runs').update({reservation_id:reservation,status:'running'}).eq('id',run.id);if(checkpoint.error)throw new Error('Candidate checkpoint failed');
-    if (forbiddenClaims(candidate.nameEn)) { rejected++; reason = 'Verboden product of merkaanspraak'; await sb.from('cj_imports').update({ status:'rejected',reason }).eq('id',reserved.id); return; }
-    const detail = detailSchema.parse(await call('product/query?pid=' + encodeURIComponent(candidate.id)));
-    if (forbiddenClaims(JSON.stringify(detail))) { rejected++; reason='Verboden product of merkaanspraak'; await sb.from('cj_imports').update({status:'rejected',reason}).eq('id',reserved.id); return; }
-    if (restrictedCategory(`${candidate.nameEn} ${detail.productNameEn ?? ''} ${String((detail as Record<string,unknown>)['categoryName'] ?? '')}`)) { rejected++; reason='Beperkte categorie (elektronica met CE-bewijs, voeding, cosmetica, medisch of wapens)'; await sb.from('cj_imports').update({status:'rejected',reason}).eq('id',reserved.id); return; }
-    const variant = detail.variants.find(v => v.variantSellPrice > 0); if (!variant) { rejected++; reason='Geen prijs'; await sb.from('cj_imports').update({status:'rejected',reason}).eq('id',reserved.id); return; }
-    const stock = stocksSchema.parse(await call('product/stock/queryByVid?vid=' + encodeURIComponent(variant.vid)));
-    const eligible = stock.filter(w => w.totalInventoryNum >= s.min_stock);
-    const warehouse = (s.prefer_eu ? eligible.find(w => EU_COUNTRIES.has(w.countryCode)) : undefined) ?? eligible[0];
-    if (!warehouse) { rejected++; reason = 'Onvoldoende voorraad'; await sb.from('cj_imports').update({ status:'rejected',reason }).eq('id',reserved.id); return; }
-    const freight = freightSchema.parse(await call('logistic/freightCalculate',{ startCountryCode:warehouse.countryCode,endCountryCode:s.destination_country,products:[{ vid:variant.vid,quantity:1 }] }));
-    const quote = freight.filter(q => { const d = daysOf(q.logisticAging); return d !== null && workingDays(d) <= s.max_delivery_days; }).sort((a,b) => a.logisticPrice-b.logisticPrice)[0];
-    if (!quote) { rejected++; reason = 'Levertijd langer dan 15 werkdagen'; await sb.from('cj_imports').update({ status:'rejected',reason }).eq('id',reserved.id); return; }
-    const calendar = daysOf(quote.logisticAging); const days = calendar === null ? null : workingDays(calendar);
-    const shipping = quote.totalPostageFee ?? (quote.logisticPrice + (quote.taxesFee ?? 0) + (quote.clearanceOperationFee ?? 0));
-    const price = cjPrice(variant.variantSellPrice,shipping,s.usd_to_eur,s.margin_multiplier);
-    const images = [...new Set([variant.variantImage,detail.productImage,...(detail.productImageSet ?? []),candidate.bigImage].filter((v):v is string => typeof v === 'string' && imageAllowed(v)))].slice(0,5);
-    if (!images.length) { rejected++; reason='Geen productfoto'; await sb.from('cj_imports').update({status:'rejected',reason}).eq('id',reserved.id); return; }
-    draftProductId=resumed?.product_id??crypto.randomUUID();
-    const initial=resumed?.product_id?{error:null}:await sb.from('products').insert({id:draftProductId,shop_id:s.shop_id,name:candidate.nameEn.slice(0,200),slug:(slugify(candidate.nameEn).slice(0,60)||'cj-product')+'-'+draftProductId.slice(0,8),description:(detail.description??'').replace(/<[^>]*>/g,'').slice(0,2000),price_cents:price,active:false,supplier:'CJ Dropshipping',cj_product_id:candidate.id,cj_variant_id:variant.vid,cj_verified_at:new Date().toISOString(),cj_cost_cents:Math.round(variant.variantSellPrice*s.usd_to_eur*100),cj_shipping_cents:Math.round(shipping*s.usd_to_eur*100),cj_stock:warehouse.totalInventoryNum,cj_origin:warehouse.countryCode,cj_destination:s.destination_country,cj_logistic:quote.logisticName,delivery_days:days,quality_reason:'AI-kwaliteitscontrole nog niet voltooid'});
-    if(initial.error)throw new Error('Draft save failed');imported++;
-    await sb.from('cj_imports').update({product_id:draftProductId,vid:variant.vid,status:'draft'}).eq('id',reserved.id);
-    const { data: shop } = await sb.from('shops').select('language').eq('id',s.shop_id).single(); if (!shop) throw new Error('Shop not found');
-    const ai = await rewriteCjProduct(detail,shop.language,days,images);
-    if (ai.forbidden || forbiddenClaims(ai.description) || forbiddenClaims(ai.title)) { rejected++; reason = ai.reason || 'Verboden product of merkaanspraak'; await sb.from('products').delete().eq('id',draftProductId); imported--; await sb.from('cj_imports').update({ status:'rejected',reason }).eq('id',reserved.id); return; }
-    const selectedImage = images[ai.image_index]; const image = selectedImage ? await storeImage(selectedImage,s.shop_id) : null;
-    // CJ's documented product API supplies no independently verifiable product rating. Never invent one.
-    const reasons = qualityReasons({ title:ai.title,popular:true,stock:warehouse.totalInventoryNum,days,price,image:image ?? '',forbidden:false },s);
-    reason = reasons.length ? reasons.join('; ') : null;
-    const productId = draftProductId;
-    const saved = await sb.from('products').update({name:ai.title || candidate.nameEn,description:ai.description,category:ai.product_type,image_url:image,google_product_category:GOOGLE_CATEGORY_IDS.has(ai.google_category)?ai.google_category:null,quality_reason:reason,quality_checked_at:reasons.length?null:new Date().toISOString()}).eq('id',productId);
-    if (saved.error) throw new Error('Product save failed');
-    if (!reasons.length && s.auto_publish) { const activated = await sb.from('products').update({ active:true }).eq('id',productId); if (activated.error) throw new Error('Publish failed'); published++; }
-    const completed = await sb.from('cj_imports').update({ vid:variant.vid,product_id:productId,status:published ? 'published' : 'draft',reason }).eq('id',reserved.id); if (completed.error) throw new Error('Progress save failed');
+    const verdict = await evaluateCandidate(s, call, candidate);
+    if (!verdict.ok) { rejected++; reason = verdict.reason; const r = await sb.from('cj_imports').update({ status:'rejected',reason }).eq('id',reserved.id); if (r.error) throw new Error('Progress save failed'); return; }
+    const v = verdict.product; const productId = resumed?.product_id ?? crypto.randomUUID(); draftProductId = productId;
+    const fields = productFields(v);
+    const saved = resumed?.product_id ? await sb.from('products').update({ ...fields, active:false }).eq('id',productId) : await sb.from('products').insert({ id:productId, shop_id:s.shop_id, slug:(slugify(v.name).slice(0,60)||'cj-product')+'-'+productId.slice(0,8), ...fields, active:false });
+    if (saved.error) throw new Error('Product save failed'); imported++;
+    if (s.auto_publish) { const activated = await sb.from('products').update({ active:true }).eq('id',productId); if (activated.error) throw new Error('Publish failed'); published++; }
+    reason = v.ruleChecked ? RULE_CHECK_NOTE : null;
+    const completed = await sb.from('cj_imports').update({ vid:v.vid,product_id:productId,status:published ? 'published' : 'draft',reason }).eq('id',reserved.id); if (completed.error) throw new Error('Progress save failed');
   } catch(e) {
     failed = true;
     retryAt=e instanceof CjError && e.status===429 ? e.retryAt ?? new Date(Date.now()+2000).toISOString() : null;
     reason = retryAt ? `CJ-limiet; hervat vanaf opgeslagen stap na ${retryAt}` : safeFailure(e);
     if(draftProductId)await sb.from('products').update({quality_reason:reason,active:false}).eq('id',draftProductId);
     if (reservation) await sb.from('cj_imports').update({ status:retryAt?'retry':'error',reason }).eq('id',reservation);
-    const terminalAi = e instanceof GatewayError || e instanceof CjQualityRefusal;
+    const terminalAi = false;
     const terminalCj = e instanceof CjError && [401,402,403].includes(e.status);
     if (terminalAi || terminalCj) { const rateLimited=(e instanceof CjError && e.status===429)||(e instanceof GatewayError && e.httpStatus===429); await sb.from('cj_runtime').update({ paused_reason:reason,paused_until:rateLimited?new Date(Date.now()+3600000).toISOString():null }).eq('key','worker'); await sb.from('cj_settings').update({ paused_reason:reason }).eq('shop_id',s.shop_id); }
     await sb.from('cj_runs').update({ status:'error',errors:1,reason,imported,published,rejected,finished_at:new Date().toISOString() }).eq('id',run.id);
@@ -133,7 +201,7 @@ export async function runCjImport(shopId?: string) {
     if(result.error)throw new Error('CJ settings unavailable');const s=result.data?.[0];if(!s)return {idle:true};
     // Rotate fairly through enabled shops; each run processes just one candidate.
     await sb.from('cj_settings').update({ updated_at:new Date().toISOString() }).eq('shop_id',s.shop_id);
-    try { await processImport(s,await getCjToken()); } catch(e) {
+    try { const token=await getCjToken(); await processImport(s,token); await matchPlaceholder(s,token); await checkCjStock(token); } catch(e) {
       const reason=safeFailure(e);
       if(e instanceof CjError&&e.status===429){
         await sb.from('cj_runs').update({status:'retry',next_attempt_at:e.retryAt,reason:`CJ-limiet; hervat na ${e.retryAt??'herstel'}`}).eq('shop_id',s.shop_id).eq('kind','import').in('status',['retry','running']);

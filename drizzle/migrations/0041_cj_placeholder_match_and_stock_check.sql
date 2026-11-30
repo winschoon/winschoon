@@ -1,0 +1,2 @@
+ALTER TABLE public.products ADD COLUMN IF NOT EXISTS cj_match_attempts integer NOT NULL DEFAULT 0, ADD COLUMN IF NOT EXISTS cj_stock_checked_at timestamptz;
+ALTER TABLE public.cj_settings ADD CONSTRAINT cj_settings_max_delivery_25 CHECK (max_delivery_days BETWEEN 1 AND 25) NOT VALID;

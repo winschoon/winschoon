@@ -80,14 +80,7 @@ export const createShopWithAI = createServerFn({ method: "POST" })
       title_template: "{page} | {shop}",
     }).select("id").single();
     if (error || !shop) return { ok: false as const, error: "Winkel opslaan mislukt" };
-    const used = new Set<string>();
-    const rows = gen.products.map((p) => {
-      let s = slugify(p.name) || "product";
-      while (used.has(s)) s = `${s}-x`;
-      used.add(s);
-      return { shop_id: shop.id, name: p.name.slice(0, 200), slug: s, description: p.description.slice(0, 2000), price_cents: Math.max(0, Math.round(p.price_cents)), category: p.category.slice(0, 60) };
-    });
-    await context.supabase.from("products").insert(rows);
+    // No placeholder products without a supplier; the CJ autopilot fills the shop with real products.
     const { LEGAL_TEMPLATES, SETUP_PAGES } = await import("./legal-templates");
     const email = data.contactEmail || "shop@winschoon.com";
     await context.supabase.from("pages").insert([

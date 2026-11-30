@@ -831,11 +831,13 @@ export type Database = {
           cj_cost_cents: number | null
           cj_destination: string | null
           cj_logistic: string | null
+          cj_match_attempts: number
           cj_origin: string | null
           cj_pid: string | null
           cj_product_id: string | null
           cj_shipping_cents: number | null
           cj_stock: number | null
+          cj_stock_checked_at: string | null
           cj_variant_id: string | null
           cj_verified_at: string | null
           cj_vid: string | null
@@ -873,11 +875,13 @@ export type Database = {
           cj_cost_cents?: number | null
           cj_destination?: string | null
           cj_logistic?: string | null
+          cj_match_attempts?: number
           cj_origin?: string | null
           cj_pid?: string | null
           cj_product_id?: string | null
           cj_shipping_cents?: number | null
           cj_stock?: number | null
+          cj_stock_checked_at?: string | null
           cj_variant_id?: string | null
           cj_verified_at?: string | null
           cj_vid?: string | null
@@ -915,11 +919,13 @@ export type Database = {
           cj_cost_cents?: number | null
           cj_destination?: string | null
           cj_logistic?: string | null
+          cj_match_attempts?: number
           cj_origin?: string | null
           cj_pid?: string | null
           cj_product_id?: string | null
           cj_shipping_cents?: number | null
           cj_stock?: number | null
+          cj_stock_checked_at?: string | null
           cj_variant_id?: string | null
           cj_verified_at?: string | null
           cj_vid?: string | null

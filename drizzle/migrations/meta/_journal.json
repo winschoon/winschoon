@@ -288,6 +288,13 @@
       "when": 1796024491400,
       "tag": "0040_menu_sync_append_only",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796025624179,
+      "tag": "0041_cj_placeholder_match_and_stock_check",
+      "breakpoints": true
     }
   ]
 }

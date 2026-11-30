@@ -3,7 +3,7 @@ export const CJ_DAILY_LIMIT = 10;
 export const cjSettingsSchema = z.object({
   shopId: z.string().uuid(), enabled: z.boolean(), keywords: z.array(z.string().trim().min(1).max(80)).max(12), category_ids: z.array(z.string().trim().min(1).max(80)).max(12),
   daily_target: z.number().int().min(10).max(20).default(10),
-  margin_multiplier: z.number().min(1).max(20).default(2.5), usd_to_eur: z.number().min(0).max(5), min_rating: z.number().min(0).max(5), max_delivery_days: z.number().int().min(1).max(15), min_stock: z.number().int().min(1).max(10000), prefer_eu: z.boolean(), auto_publish: z.boolean(), destination_country: z.string().regex(/^[A-Z]{2}$/),
+  margin_multiplier: z.number().min(1).max(20).default(2.5), usd_to_eur: z.number().min(0).max(5), min_rating: z.number().min(0).max(5), max_delivery_days: z.number().int().min(1).max(25), min_stock: z.number().int().min(1).max(10000), prefer_eu: z.boolean(), auto_publish: z.boolean(), destination_country: z.string().regex(/^[A-Z]{2}$/),
 }).refine(s => !s.enabled || (s.usd_to_eur > 0 && (s.keywords.length > 0 || s.category_ids.length > 0)), 'Vul zoekwoorden/categorieën en de USD/EUR-koers in.');
 export function cjPrice(costUsd: number, shippingUsd: number, fx: number, multiplier = 2.5) {
   if (![costUsd, shippingUsd, fx, multiplier].every(Number.isFinite) || costUsd <= 0 || shippingUsd < 0 || fx <= 0 || multiplier < 1) throw new Error('Invalid price inputs');
@@ -32,10 +32,20 @@ export function qualityReasons(p: { title: string; popular: boolean; stock: numb
   if (p.forbidden || forbiddenClaims(p.title)) reasons.push('Verboden product of merkaanspraak');
   if (!p.popular) reasons.push('Minder populair dan de mediaan van de zoekresultaten');
   if (p.stock < settings.min_stock) reasons.push('Onvoldoende voorraad');
-  if (p.days === null || p.days > settings.max_delivery_days) reasons.push('Levertijd ontbreekt of is langer dan 15 werkdagen');
+  if (p.days === null || p.days > settings.max_delivery_days) reasons.push(`Levertijd ontbreekt of is langer dan ${settings.max_delivery_days} werkdagen`);
   if (!p.image) reasons.push('Geen bruikbare productfoto');
   if (p.price <= 0) reasons.push('Geen prijs');
   return reasons;
 }
 export function verifiedForCj(order: { status: string; payment_verified_at: string | null }) { return order.status === 'betaald' && !!order.payment_verified_at; }
 export const cjAddressSchema = z.object({ countryCode: z.string().regex(/^[A-Z]{2}$/), country: z.string().min(2).max(80), province: z.string().min(1).max(80), city: z.string().min(1).max(80), zip: z.string().min(2).max(20), phone: z.string().min(5).max(30), street: z.string().min(3).max(200), houseNumber: z.string().min(1).max(20) });
+/** Physical products below this selling price (shipping included) are skipped, never saved. */
+export const CJ_MIN_PHYSICAL_PRICE_CENTS = 1500;
+export const RULE_CHECK_NOTE = 'regelcontrole';
+export const SOLD_OUT_NOTE = 'Uitverkocht bij leverancier';
+function words(text: string) { return text.toLowerCase().normalize('NFKD').replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length >= 4); }
+/** True when the product text shares a word with the shop's niche keywords or menu categories. */
+export function nicheFit(text: string, terms: string[]) { const t = new Set(words(text)); const all = terms.flatMap(words); return !all.length || all.some(w => t.has(w) || [...t].some(x => x.startsWith(w) || w.startsWith(x))); }
+export function shortTitle(title: string, max = 70) { const t = title.replace(/\s+/g, ' ').trim(); if (t.length <= max) return t; const cut = t.slice(0, max + 1); const i = cut.lastIndexOf(' '); return (i > 20 ? cut.slice(0, i) : t.slice(0, max)).trim(); }
+/** Search phrases tried for a placeholder product, one per attempt. */
+export function placeholderQuery(name: string, attempt: number) { const w = name.replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean); const long = [...w].sort((a, b) => b.length - a.length); return [w.slice(0, 4).join(' '), w.slice(0, 2).join(' '), long[0] ?? ''][attempt] ?? ''; }
