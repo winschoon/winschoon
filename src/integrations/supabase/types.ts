@@ -2195,6 +2195,8 @@ export type Database = {
         }
         Returns: string
       }
+      product_match_words: { Args: { _t: string }; Returns: string[] }
+      product_word_stem: { Args: { _w: string }; Returns: string }
       product_words: { Args: { _t: string }; Returns: string[] }
       record_shop_activity: {
         Args: { _kind: string; _path: string; _shop: string; _visitor: string }
