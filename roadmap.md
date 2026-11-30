@@ -1,4 +1,5 @@
 # WINSCHOON
+- [x] PageSpeed: serialized 24-hour mobile homepage checks, dated successful-score retention, ten schedules spread across the day; first manual attempt hit Google quota, so remaining nine were not called. No API key configured; publish needed for scheduled code.
 - [x] Fix category persistence without menu-trigger overwrites; transactional regression check passed without changing stored data.
 - [x] Add backwards-compatible optional shop submenus and category filtering; focused tests and desktop/mobile checks passed.
 - [x] Token-secured n8n product import without AI: atomic CJ-variant upsert, extra images and a 20-per-shop Amsterdam-day quota; existing guards unchanged.

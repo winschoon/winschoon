@@ -1,4 +1,5 @@
-import { amsterdamDay, pageSpeedScores } from './quality';
+import { amsterdamDay } from './quality';
+import { runHomepagePageSpeed } from './pagespeed.server';
 import { shopBase } from './shop-identity';
 import { publicClient } from './public.server';
 
@@ -20,7 +21,7 @@ export async function runQualityCheck(shopId:string) {
   if(error||!shop||!shop.published) return {ok:false,message:'Winkel is niet gepubliceerd.'};
   const day=amsterdamDay();
   const {data:claim,error:claimError}=await sb.from('shop_quality_checks').insert({shop_id:shopId,check_day:day}).select('id').single();
-  if(claimError || !claim) { if(claimError?.code==='23505') return {ok:true,message:'De controle voor vandaag bestaat al.'}; throw new Error('Controle kon niet worden gestart.'); }
+  if(claimError || !claim) { if(claimError?.code==='23505') { await runHomepagePageSpeed(shopId,shop.slug); return {ok:true,message:'De paginacontrole voor vandaag bestaat al; PageSpeed gecontroleerd indien toegestaan.'}; } throw new Error('Controle kon niet worden gestart.'); }
   try {
     const pub=publicClient();
     const [products,pages]=await Promise.all([pub.from('products').select('slug').eq('shop_id',shopId).order('id').limit(10),pub.from('pages').select('slug').eq('shop_id',shopId).order('id').limit(10)]);
@@ -35,17 +36,10 @@ export async function runQualityCheck(shopId:string) {
       }
       return failures;
     };
-    const speed=async()=>{
-      try {
-        const url=new URL('https://www.googleapis.com/pagespeedonline/v5/runPagespeed'); url.searchParams.set('url',base); url.searchParams.set('strategy','mobile'); for(const c of ['performance','seo','accessibility'])url.searchParams.append('category',c);
-        const r=await fetch(url,{signal:AbortSignal.timeout(25000)}); const json:unknown=await r.json();
-        const scores=r.ok?pageSpeedScores(json):null;
-        return {scores,error:scores?null:r.status===429?'Google PageSpeed: dagelijks quotum bereikt.':r.ok?'Google heeft geen volledige scores teruggegeven.':`Google PageSpeed niet beschikbaar (HTTP ${r.status}).`};
-      } catch { return {scores:null,error:'Google PageSpeed reageerde niet op tijd.'}; }
-    };
-    const [failures,psi]=await Promise.all([health(),speed()]);
-    const {error:saveError}=await sb.from('shop_quality_checks').update({health_status:failures.length?'broken':'healthy',checked_pages:paths.length,failed_pages:failures,...(psi.scores??{}),pagespeed_error:psi.error,finished_at:new Date().toISOString()}).eq('id',claim.id);
+    const failures=await health();
+    const {error:saveError}=await sb.from('shop_quality_checks').update({health_status:failures.length?'broken':'healthy',checked_pages:paths.length,failed_pages:failures,finished_at:new Date().toISOString()}).eq('id',claim.id);
     if(saveError)throw new Error('Resultaten konden niet worden opgeslagen.');
+    await runHomepagePageSpeed(shopId,shop.slug).catch(()=>undefined);
     return {ok:true,message:'Dagelijkse controle opgeslagen.'};
   } catch {
     await sb.from('shop_quality_checks').update({health_status:'error',pagespeed_error:'Controle mislukt; er zijn geen scores beschikbaar.',finished_at:new Date().toISOString()}).eq('id',claim.id);

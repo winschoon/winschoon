@@ -785,6 +785,24 @@ export type Database = {
           },
         ]
       }
+      pagespeed_lease: {
+        Row: {
+          shop_id: string | null
+          singleton: boolean
+          until_at: string
+        }
+        Insert: {
+          shop_id?: string | null
+          singleton?: boolean
+          until_at?: string
+        }
+        Update: {
+          shop_id?: string | null
+          singleton?: boolean
+          until_at?: string
+        }
+        Relationships: []
+      }
       product_files: {
         Row: {
           created_at: string
@@ -1541,6 +1559,44 @@ export type Database = {
           },
         ]
       }
+      shop_pagespeed: {
+        Row: {
+          accessibility: number | null
+          attempted_at: string | null
+          last_error: string | null
+          performance: number | null
+          scored_at: string | null
+          seo: number | null
+          shop_id: string
+        }
+        Insert: {
+          accessibility?: number | null
+          attempted_at?: string | null
+          last_error?: string | null
+          performance?: number | null
+          scored_at?: string | null
+          seo?: number | null
+          shop_id: string
+        }
+        Update: {
+          accessibility?: number | null
+          attempted_at?: string | null
+          last_error?: string | null
+          performance?: number | null
+          scored_at?: string | null
+          seo?: number | null
+          shop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_pagespeed_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: true
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shop_push_runs: {
         Row: {
           last_sent_at: string
@@ -2121,6 +2177,7 @@ export type Database = {
         Args: { _batch: string; _owner: string }
         Returns: string
       }
+      claim_homepage_pagespeed: { Args: { _shop: string }; Returns: boolean }
       claim_shop_push: { Args: { _shop: string }; Returns: boolean }
       complete_autopilot_digital: {
         Args: {
