@@ -1,0 +1,2 @@
+- New products are enriched (clean title, text, .95 price); AI outages use a template with text_pending, improved by later CJ runs, so imports never block.
+- Role 'manager' (Beheerder) edits like editor; DB triggers keep legal pages and managed_by owner-only.
