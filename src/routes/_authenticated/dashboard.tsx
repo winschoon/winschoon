@@ -8,6 +8,8 @@ import { SignOut } from "@/components/dashboard/SignOut";
 import { myShopsQuery } from "@/lib/owner-queries";
 import { useLang } from "@/lib/i18n";
 import { TeamInvitations } from '@/components/dashboard/TeamInvitations';
+import { OwnerChecklist } from '@/components/onboarding/OwnerChecklist';
+import { useSessionUser } from '@/hooks/use-session';
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   loader: ({ context }) => context.queryClient.ensureQueryData(myShopsQuery),
@@ -18,6 +20,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 function Dashboard() {
   const { t } = useLang();
   const { data } = useSuspenseQuery(myShopsQuery);
+  const user = useSessionUser();
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
@@ -30,6 +33,7 @@ function Dashboard() {
           </div>
         </div>
         <TeamInvitations invitations={data.invitations}/>
+        {!data.isAdmin && data.shops.some(s => s.role === 'owner') && <div className="mt-6"><OwnerChecklist confirmed={!!user?.email_confirmed_at} /></div>}
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {data.shops.map((s) => (
             <div key={s.id} className="rounded-[var(--radius)] border border-border bg-card p-5">

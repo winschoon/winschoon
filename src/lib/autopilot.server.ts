@@ -58,7 +58,7 @@ async function processJob(job: Job) {
       const { data: taken } = await sb.from('shops').select('id').or(`slug.eq.${naturalSlug},requested_domain.eq.${naturalSlug}.winschoon.com,verified_domain.eq.${naturalSlug}.winschoon.com`).limit(1);
       if (naturalSlug.length >= 2 && !reserved.includes(naturalSlug) && !taken?.length) identity.slug = naturalSlug;
       const themes = ['modern', 'warm', 'minimal', 'bold'];
-      const content = { ...identity, theme: themes[parseInt(job.planned_id.slice(0, 2), 16) % themes.length] ?? 'modern', pages: [
+      const content = { ...identity, menu: [...new Set([...job.niches.map(n => n.slice(0, 40)), ...identity.menu])].slice(0, 12), theme: themes[parseInt(job.planned_id.slice(0, 2), 16) % themes.length] ?? 'modern', pages: [
         { slug: 'over-ons', title: 'Over ons', body: identity.about },
         ...LEGAL_TEMPLATES.map(p => ({ slug: p.slug, title: p.title, body: p.body(identity.name, user.email ?? job.contact_email) })),
         ...SETUP_PAGES.map(p => ({ slug: p.slug, title: p.title, body: p.body(identity.name, user.email ?? job.contact_email) })),
