@@ -253,6 +253,13 @@
       "when": 1796022585788,
       "tag": "0035_inline_submenu_category_matching",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796022888490,
+      "tag": "0036_scope_public_recordings_to_visible_library",
+      "breakpoints": true
     }
   ]
 }
