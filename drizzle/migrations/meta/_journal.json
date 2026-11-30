@@ -239,6 +239,20 @@
       "when": 1795983209115,
       "tag": "0033_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796022573060,
+      "tag": "0034_preserve_product_categories_and_optional_submenus",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796022585788,
+      "tag": "0035_inline_submenu_category_matching",
+      "breakpoints": true
     }
   ]
 }

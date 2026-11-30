@@ -11,6 +11,7 @@ import { ShopEditorProvider, Editable } from "@/components/shop/ShopEditor";
 import { BrandLogo } from '@/components/site/BrandLogo';
 import { logoPack } from '@/lib/logo';
 import { ShopAppInstall } from '@/components/shop/ShopAppInstall';
+import { ShopMenu } from '@/components/shop/ShopMenu';
 
 export const Route = createFileRoute("/s/$slug")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(shopQuery(params.slug)),
@@ -70,14 +71,7 @@ function ShopLayout() {
         </div>
         <div className="mx-auto max-w-6xl px-4 pb-3 sm:hidden"><SearchBar shop={slug} size="sm" /></div>
         <Editable target={{ kind: "menu" }} label="Menu aanpassen" className="mx-auto max-w-6xl">{(
-          <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 pb-2 text-sm">
-            {shop.menu.map((m) => (
-              <Link key={m} to="/s/$slug" params={{ slug }} search={{ cat: m }} className="shrink-0 rounded-full px-3 py-1 hover:bg-secondary" activeProps={{ className: "bg-secondary" }}>
-                {m}
-              </Link>
-            ))}
-            <a href="#bibliotheek" className="shrink-0 rounded-full px-3 py-1 hover:bg-secondary">Bibliotheek</a>
-          </nav>
+          <ShopMenu entries={shop.menu} slug={slug} />
         )}</Editable>
       </header>
       <ShopAppInstall shop={shop} />

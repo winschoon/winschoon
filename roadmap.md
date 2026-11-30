@@ -1,4 +1,6 @@
 # WINSCHOON
+- [x] Fix category persistence without menu-trigger overwrites; transactional regression check passed without changing stored data.
+- [x] Add backwards-compatible optional shop submenus and category filtering; focused tests and desktop/mobile checks passed.
 - [x] Token-secured n8n product import without AI: atomic CJ-variant upsert, extra images and a 20-per-shop Amsterdam-day quota; existing guards unchanged.
 - [x] CJ priority fix: verified ECB USD/EUR 0.91266 (source 2026-11-27), Amsterdam-daily refresh and last-known fallback, private durable account-wide 1/sec slots and exponential 429 deadlines, saved candidate/request checkpoints and due-job priority.
 - [x] Enabled all ten original shops and completed real supplier checks: 0 retained imports, 0 published, 11 rejected (one each; Weekvonkje two across verification), 55 completed supplier checkpoints. Delivery/brand/health-claim reasons read back in /admin; 20 focused tests pass.

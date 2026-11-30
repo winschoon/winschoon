@@ -7,9 +7,10 @@ import { LibrarySection } from './LibrarySection';
 import { NewsletterBlock } from './ShopGrowth';
 import { libraryQuery } from '@/lib/library-queries';
 import { collectionAssets } from '@/lib/collection-assets';
+import { matchesShopCategory } from '@/lib/shop-menu';
 export function ShopHome({slug,cat}:{slug:string;cat?:string}) {
   const {t}=useLang(); const {data:{shop,products}}=useSuspenseQuery(shopQuery(slug));const {data:library}=useSuspenseQuery(libraryQuery);
-  const list=cat?products.filter(p=>p.category===cat):products;
+  const list=cat?products.filter(p=>matchesShopCategory(shop.menu,cat,p.category)):products;
   const banner=shop.banner_url??collectionAssets[slug];
   return <main><Editable target={{kind:'banner'}} label="Banner aanpassen"><section className="shop-hero shop-signature-hero relative overflow-hidden">
     {banner&&<img src={banner} alt={`${shop.name} — ${shop.niche}`} width={1600} height={900} fetchPriority="high" decoding="async" className="shop-cover absolute inset-0 h-full w-full object-cover"/>}
