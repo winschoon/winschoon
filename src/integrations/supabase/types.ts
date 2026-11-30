@@ -883,6 +883,7 @@ export type Database = {
           shop_id: string
           slug: string
           supplier: string | null
+          text_pending: boolean
         }
         Insert: {
           active?: boolean
@@ -927,6 +928,7 @@ export type Database = {
           shop_id: string
           slug: string
           supplier?: string | null
+          text_pending?: boolean
         }
         Update: {
           active?: boolean
@@ -971,6 +973,7 @@ export type Database = {
           shop_id?: string
           slug?: string
           supplier?: string | null
+          text_pending?: boolean
         }
         Relationships: [
           {
@@ -1824,6 +1827,7 @@ export type Database = {
           logo_svg: string | null
           logo_url: string | null
           logo_variants: Json | null
+          managed_by: string | null
           menu: Json
           menu_base: Json | null
           name: string
@@ -1852,6 +1856,7 @@ export type Database = {
           logo_svg?: string | null
           logo_url?: string | null
           logo_variants?: Json | null
+          managed_by?: string | null
           menu?: Json
           menu_base?: Json | null
           name: string
@@ -1880,6 +1885,7 @@ export type Database = {
           logo_svg?: string | null
           logo_url?: string | null
           logo_variants?: Json | null
+          managed_by?: string | null
           menu?: Json
           menu_base?: Json | null
           name?: string

@@ -7,7 +7,7 @@ import { cleanSearch } from "./format";
 import { logoPack, type LogoPack } from './logo';
 
 const SHOP_COLS =
-  "id, slug, name, slogan, niche, about, language, theme, primary_color, accent_color, logo_svg, logo_url, logo_variants, menu, features, contact_email, is_demo, requested_domain, verified_domain, google_verification, title_template, banner_url";
+  "id, slug, name, slogan, niche, about, language, theme, primary_color, accent_color, logo_svg, logo_url, logo_variants, menu, features, contact_email, is_demo, requested_domain, verified_domain, google_verification, title_template, banner_url, managed_by";
 const PRODUCT_COLS =
   "id, shop_id, name, slug, description, price_cents, image_url, image_alt, seo_title, seo_description, category, is_digital, is_affiliate, affiliate_url, cj_origin";
 
@@ -15,7 +15,7 @@ export type PublicShop = {
   logo_variants: LogoPack | null;
   id: string; slug: string; name: string; slogan: string | null; niche: string | null; about: string | null;
   language: string; theme: string; primary_color: string; accent_color: string; logo_svg: string | null;
-  logo_url: string | null; menu: string[]; features: Record<string, boolean | string[]>; contact_email: string | null; is_demo: boolean; requested_domain: string | null; verified_domain: string | null; google_verification: string | null; title_template: string; banner_url: string | null;
+  logo_url: string | null; menu: string[]; features: Record<string, boolean | string[]>; contact_email: string | null; is_demo: boolean; requested_domain: string | null; verified_domain: string | null; google_verification: string | null; title_template: string; banner_url: string | null; managed_by: string | null;
 };
 export type PublicProduct = {
   id: string; shop_id: string; name: string; slug: string; description: string | null; price_cents: number;

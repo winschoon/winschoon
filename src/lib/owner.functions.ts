@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { cleanTitle, composeDescription, shopPrice, templateTexts, cjPidFromUrl } from "./enrich";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { slugify } from "./format";
@@ -129,6 +130,7 @@ export const updateShop = createServerFn({ method: "POST" })
       primary_color: hex.optional(),
       accent_color: hex.optional(),
       contact_email: z.string().max(200).optional(),
+      managed_by: z.string().trim().max(80).nullable().optional(),
       published: z.boolean().optional(),
       menu: z.array(z.string().max(40)).max(12).optional(),
       features: z.record(z.string(), z.union([z.boolean(), z.array(z.string().max(40)).max(10)])).optional(),
@@ -136,7 +138,7 @@ export const updateShop = createServerFn({ method: "POST" })
   )
   .handler(async ({ context, data }) => {
     const { shopId } = data;
-    await shopAccess(context.supabase,shopId,data.published!==undefined||data.features!==undefined||data.contact_email!==undefined?'owner':'edit');
+    await shopAccess(context.supabase,shopId,data.published!==undefined||data.features!==undefined||data.contact_email!==undefined||data.managed_by!==undefined?'owner':'edit');
     const patch: Database['public']['Tables']['shops']['Update'] = {
       ...(data.name !== undefined ? { name: data.name } : {}),
       ...(data.slogan !== undefined ? { slogan: data.slogan } : {}),
@@ -147,6 +149,7 @@ export const updateShop = createServerFn({ method: "POST" })
       ...(data.accent_color !== undefined ? { accent_color: data.accent_color } : {}),
       ...(data.contact_email !== undefined ? { contact_email: data.contact_email } : {}),
       ...(data.published !== undefined ? { published: data.published } : {}),
+      ...(data.managed_by !== undefined ? { managed_by: data.managed_by || null } : {}),
       ...(data.menu !== undefined ? { menu: data.menu } : {}),
       ...(data.features !== undefined ? { features: data.features } : {}),
     };
@@ -171,6 +174,17 @@ const productInput = z.object({
   download_url: httpsUrl,
 });
 
+export const addCjLink = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ shopId: z.string().uuid(), url: z.string().trim().max(500) }).parse(d))
+  .handler(async ({ context, data }) => {
+    await shopAccess(context.supabase, data.shopId, 'edit');
+    const pid = cjPidFromUrl(data.url);
+    if (!pid) return { ok: false as const, reason: 'Geen geldige CJ Dropshipping-productlink' };
+    const { importCjLink } = await import('./cj-worker.server');
+    try { const r = await importCjLink(data.shopId, pid); return r.ok ? { ok: true as const, reason: '', pending: r.pending } : { ok: false as const, reason: r.reason }; } catch { return { ok: false as const, reason: 'CJ kon dit product nu niet leveren; probeer later opnieuw' }; }
+  });
+
 export const saveProduct = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => productInput.parse(d))
@@ -189,7 +203,12 @@ export const saveProduct = createServerFn({ method: "POST" })
       const { error } = await sb.from("products").update(row).eq("id", id).eq("shop_id", shopId);
       if (error) throw new Error("Opslaan mislukt");
     } else {
-      let slug = slugify(fields.name) || "product";
+      const { enrichText } = await import('./enrich.server');
+      const physical = !fields.is_digital && !fields.is_affiliate;
+      const { data: shopLang } = await sb.from('shops').select('language').eq('id', shopId).single();
+      const done = await enrichText({ title: fields.name, supplierText: fields.description, physical, language: shopLang?.language ?? 'nl' });
+      Object.assign(row, { name: done.name || fields.name, description: done.description, price_cents: shopPrice(fields.price_cents, physical), text_pending: done.pending });
+      let slug = slugify(row.name) || "product";
       const { data: clash } = await sb.from("products").select("id").eq("shop_id", shopId).eq("slug", slug).maybeSingle();
       if (clash) slug = `${slug}-${Date.now().toString(36)}`;
       const { data: created, error } = await sb.from("products").insert({ ...row, shop_id: shopId, slug }).select("id").single();
@@ -234,7 +253,8 @@ export const importProducts = createServerFn({ method: "POST" })
       let s = base; let n = 2;
       while (used.has(s)) s = `${base}-${n++}`;
       used.add(s);
-      return { shop_id: data.shopId, slug: s, name: r.name, description: r.description, price_cents: r.price_cents, category: r.category || null, image_url: /^https:\/\//.test(r.image_url) ? r.image_url : null };
+      const name = cleanTitle(r.name) || r.name.slice(0, 100);
+      return { shop_id: data.shopId, slug: s, name, description: composeDescription(templateTexts({ title: name, supplierText: r.description, physical: true })), text_pending: true, price_cents: shopPrice(r.price_cents, true), category: r.category || null, image_url: /^https:\/\//.test(r.image_url) ? r.image_url : null };
     });
     const { error } = await context.supabase.from("products").insert(rows);
     if (error) throw new Error("Import mislukt");

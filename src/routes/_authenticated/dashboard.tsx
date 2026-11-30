@@ -40,7 +40,7 @@ function Dashboard() {
               <ShopLogo name={s.name} logoUrl={s.logo_url} logoSvg={s.logo_svg} variants={s.logo_variants} color={s.primary_color} />
               <h2 className="mt-3 text-xl font-bold">{s.name}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{s.slogan}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{s.role==='owner'?'Eigenaar':s.role==='editor'?'Bewerker':'Alleen lezen'}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{s.role==='owner'?'Eigenaar':s.role==='manager'?'Beheerder':s.role==='editor'?'Bewerker':'Alleen lezen'}</p>
               <div className="mt-4 flex items-center justify-between">
                 <Link to="/beheer/$shopId" params={{ shopId: s.id }} search={{ tab: "products" }} className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-ink-foreground">Beheren</Link>
                 <Link to="/s/$slug" params={{ slug: s.slug }} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline"><ExternalLink className="h-4 w-4" />{s.published ? "Bekijk" : "Concept"}</Link>

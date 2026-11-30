@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { ProductVisual } from '@/components/shop/ProductVisual';
-import { saveProduct, deleteProduct } from '@/lib/owner.functions';
+import { saveProduct, deleteProduct, addCjLink } from '@/lib/owner.functions';
 import { formatPrice } from '@/lib/format';
 import { useLang } from '@/lib/i18n';
 import type { ProductRow, ShopRow } from '@/lib/owner-types';
@@ -23,19 +23,22 @@ export function ProductManager({ shop, products, files, refresh }: Props) {
   const [editing, setEditing] = useState<ProductRow | 'new' | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const remove = useServerFn(deleteProduct);
+  const [link, setLink] = useState('');
+  const addLink = useMutation({ mutationFn: useServerFn(addCjLink), onSuccess: (r: { ok: boolean; reason: string; pending?: boolean }) => { if (r.ok) { toast.success(txt('Product toegevoegd','Product added','محصول اضافه شو') + (r.pending ? ' (tekst nog verbeteren)' : '')); setLink(''); refresh(); } else toast.error(r.reason); }, onError: () => toast.error(txt('Toevoegen mislukt','Adding failed','اضافه کول ناکام شول')) });
   const del = useMutation({ mutationFn: remove, onSuccess: () => { refresh(); setDeleting(null); }, onError: () => toast.error(txt('Verwijderen mislukt', 'Deletion failed', 'ړنګول ناکام شول')) });
   return <section>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><h2 className="text-2xl font-bold">{t.products}</h2><p className="mt-1 text-sm text-muted-foreground">{products.length} {t.products.toLowerCase()}</p></div>
       <Button onClick={() => setEditing('new')}><Plus />{t.add}</Button>
     </div>
+    <form className="mt-4 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); addLink.mutate({ data: { shopId: shop.id, url: link } }); }}><div className="min-w-0 flex-1"><Label htmlFor="cj-link">{txt('Toevoegen via link','Add via link','د لینک له لارې اضافه کړئ')}</Label><Input id="cj-link" type="url" required maxLength={500} placeholder="https://cjdropshipping.com/product/…" value={link} onChange={(e) => setLink(e.target.value)} /></div><Button type="submit" variant="outline" disabled={addLink.isPending}>{addLink.isPending ? <Loader2 className="animate-spin" /> : <Plus />}{txt('Toevoegen','Add','اضافه')}</Button></form>
     {products.length === 0 ? <div className="empty-state"><Package /><p>{txt('Je eerste product begint hier.', 'Add your first product.', 'خپل لومړی محصول اضافه کړئ.')}</p></div> :
       <div className="mt-6 grid grid-cols-2 gap-5 sm:grid-cols-3 xl:grid-cols-4">
         {products.map((p) => <article key={p.id} className="min-w-0">
           <ProductVisual name={p.name} imageUrl={p.image_url} color={shop.primary_color} digital={p.is_digital} />
           <div className="mt-2 flex items-start justify-between gap-1"><div className="min-w-0"><p className="line-clamp-2 text-sm font-semibold">{p.name}</p><p className="text-sm text-muted-foreground">{formatPrice(p.price_cents)}</p>{p.category&&<p className="text-xs text-muted-foreground">{p.category}</p>}{p.category_auto&&<p className="mt-0.5 inline-block rounded bg-secondary px-1.5 py-0.5 text-xs font-medium text-secondary-foreground">{txt('automatisch ingedeeld','auto-assigned','په اتومات ډول ټاکل شوی')}</p>}</div><Button size="icon" variant="ghost" title={t.edit} aria-label={`${t.edit}: ${p.name}`} onClick={() => setEditing(p)}><Pencil /></Button></div>
           <div className="flex items-center justify-between"><span className="text-xs text-muted-foreground">{p.active ? txt('Actief','Active','فعال') : txt('Concept','Draft','مسوده')}{p.is_digital && <Download className="ms-1 inline h-3 w-3" />}</span><Button size="icon" variant="ghost" title={t.delete} aria-label={`${t.delete}: ${p.name}`} onClick={() => setDeleting(p.id)}><Trash2 className="text-muted-foreground" /></Button></div>
-          {p.quality_reason&&<p className="mt-1 text-xs text-muted-foreground">{p.quality_reason}</p>}
+          {p.quality_reason&&<p className="mt-1 text-xs text-muted-foreground">{p.quality_reason}</p>}{p.text_pending&&<p className="mt-1 text-xs text-muted-foreground">tekst nog verbeteren</p>}
         </article>)}
       </div>}
     <Dialog open={!!editing} onOpenChange={(o) => { if (!o) setEditing(null); }}><DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl"><DialogTitle>{editing === 'new' ? t.add : t.edit}</DialogTitle>{editing && <ProductForm key={typeof editing === 'string' ? editing : editing.id} product={editing === 'new' ? null : editing} fileUrl={typeof editing !== 'string' ? files.find((f) => f.product_id === editing.id)?.url ?? '' : ''} shopId={shop.id} onDone={() => { setEditing(null); refresh(); }} />}</DialogContent></Dialog>

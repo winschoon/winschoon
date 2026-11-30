@@ -1,0 +1,1 @@
+ALTER TABLE public.products ADD COLUMN text_pending boolean NOT NULL DEFAULT false;

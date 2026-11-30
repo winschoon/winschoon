@@ -85,6 +85,7 @@ function ShopLayout() {
               <Link key={p.slug} to="/s/$slug/pagina/$page" params={{ slug, page: p.slug }} className="hover:underline">{p.title}</Link>
             ))}
             {shop.contact_email && <a href={`mailto:${shop.contact_email}`} className="hover:underline">{shop.contact_email}</a>}
+            {shop.managed_by && <span className="text-xs">Beheerd door {shop.managed_by}</span>}
           </div>
           <Link to="/" className="flex items-center gap-2 text-xs hover:underline"><span>Onderdeel van Winschoon</span><BrandLogo symbol className="h-7 w-7" /></Link>
         </div>

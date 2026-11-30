@@ -78,3 +78,5 @@ use the editor.
 - External imports use a service-only token-checked transaction and locked daily quota; existing product guards stay intact to prevent public bypasses.
 - Auto-category runs only on product insert (DB trigger); category edits clear category_auto so manual choices win.
 - CJ candidates are checked before any product row exists; AI outages fall back to a 'regelcontrole' rule check, and stock checks toggle sold-out drafts, so shops show only deliverable products.
+- Product autopilot: every new product (CJ, link, CSV, manual) gets cleaned title/text and .95 pricing; AI outages publish a supplier-data template with text_pending, improved by later CJ runs, so imports never block.
+- Team role 'manager' (Beheerder) edits like an editor; DB triggers keep legal pages and managed_by owner-only, and payment/team/CJ/settings stay owner-only.

@@ -6,6 +6,8 @@ import { rewriteCjProduct, CjQualityRefusal } from './cj-quality.server';
 import { GOOGLE_CATEGORY_IDS } from './google-taxonomy.server';
 import { slugify } from './format';
 import { refreshCjExchangeRate } from './cj-exchange.server';
+import { cleanTitle, composeDescription, templateTexts } from './enrich';
+import { improvePendingTexts } from './enrich.server';
 import type { Database } from '@/integrations/supabase/types';
 const BELOW_MEDIAN='Minder populair dan de mediaan van de zoekresultaten';
 type Settings = Database['public']['Tables']['cj_settings']['Row'];
@@ -33,12 +35,12 @@ function safeFailure(e: unknown) {
 }
 
 type Candidate = { id: string; nameEn: string; bigImage?: string | undefined };
-type Evaluated = { pid: string; vid: string; name: string; description: string; category: string | null; google: string | null; image: string; price: number; days: number | null; cost: number; shipping: number; stock: number; origin: string; destination: string; logistic: string; ruleChecked: boolean };
+type Evaluated = { pid: string; vid: string; name: string; description: string; category: string | null; google: string | null; image: string; extra: string[]; price: number; days: number | null; cost: number; shipping: number; stock: number; origin: string; destination: string; logistic: string; ruleChecked: boolean };
 const RESTRICTED = 'Beperkte categorie (elektronica met CE-bewijs, voeding, cosmetica, medisch of wapens)';
 function aiUnavailable(e: unknown) { return e instanceof GatewayError || (e instanceof Error && e.message === 'AI timeout'); }
 function withTimeout<T>(p: Promise<T>, ms: number) { return Promise.race([p, new Promise<never>((_, reject) => setTimeout(() => reject(new Error('AI timeout')), ms))]); }
 function productFields(v: Evaluated) {
-  return { name:v.name, description:v.description, ...(v.category ? { category:v.category } : {}), image_url:v.image, google_product_category:v.google, price_cents:v.price, supplier:'CJ Dropshipping', cj_product_id:v.pid, cj_variant_id:v.vid, cj_verified_at:new Date().toISOString(), cj_cost_cents:v.cost, cj_shipping_cents:v.shipping, cj_stock:v.stock, cj_origin:v.origin, cj_destination:v.destination, cj_logistic:v.logistic, cj_stock_checked_at:new Date().toISOString(), delivery_days:v.days, quality_reason:null, quality_checked_at:new Date().toISOString() };
+  return { name:v.name, description:v.description, ...(v.category ? { category:v.category } : {}), image_url:v.image, google_product_category:v.google, price_cents:v.price, supplier:'CJ Dropshipping', cj_product_id:v.pid, cj_variant_id:v.vid, cj_verified_at:new Date().toISOString(), cj_cost_cents:v.cost, cj_shipping_cents:v.shipping, cj_stock:v.stock, cj_origin:v.origin, cj_destination:v.destination, cj_logistic:v.logistic, cj_stock_checked_at:new Date().toISOString(), delivery_days:v.days, extra_image_urls:v.extra, text_pending:v.ruleChecked, quality_reason:null, quality_checked_at:new Date().toISOString() };
 }
 async function nicheTerms(shopId: string, s: Settings, extra: string[] = []) {
   const { supabaseAdmin: sb } = await import('@/integrations/supabase/client.server');
@@ -82,10 +84,13 @@ async function evaluateCandidate(s: Settings, call: (path: string, body?: unknow
     ruleChecked = true;
     if (!nicheFit(`${candidate.nameEn} ${detail.productNameEn ?? ''} ${categoryText}`, await nicheTerms(s.shop_id, s, extraTerms))) return { ok:false, reason:'Past niet bij de niche van de winkel (regelcontrole)' };
   }
+  title = cleanTitle(title);
+  if (ruleChecked) description = composeDescription(templateTexts({ title, supplierText: plain, days, physical: true }));
   const image = await storeImage(images[imageIndex] ?? images[0]!, s.shop_id) ?? (imageIndex ? await storeImage(images[0]!, s.shop_id) : null);
+  const extra: string[] = []; for (const url of images.filter((_, i) => i !== imageIndex).slice(0, 5)) { const stored = await storeImage(url, s.shop_id); if (stored) extra.push(stored); }
   const reasons = qualityReasons({ title,popular:true,stock:warehouse.totalInventoryNum,days,price,image:image ?? '',forbidden:false },s);
   if (reasons.length) return { ok:false, reason:reasons.join('; ') };
-  return { ok:true, product:{ pid:candidate.id, vid:variant.vid, name:title, description, category, google, image:image!, price, days, cost:Math.round(variant.variantSellPrice*s.usd_to_eur*100), shipping:Math.round(shipping*s.usd_to_eur*100), stock:warehouse.totalInventoryNum, origin:warehouse.countryCode, destination:s.destination_country, logistic:quote.logisticName, ruleChecked } };
+  return { ok:true, product:{ pid:candidate.id, vid:variant.vid, name:title, description, category, google, image:image!, extra, price, days, cost:Math.round(variant.variantSellPrice*s.usd_to_eur*100), shipping:Math.round(shipping*s.usd_to_eur*100), stock:warehouse.totalInventoryNum, origin:warehouse.countryCode, destination:s.destination_country, logistic:quote.logisticName, ruleChecked } };
 }
 /** One placeholder (no CJ link) per run: search CJ by title, link the first match that passes. After 3 tries it stays concept. */
 async function matchPlaceholder(s: Settings, token: string) {
@@ -201,7 +206,7 @@ export async function runCjImport(shopId?: string) {
     if(result.error)throw new Error('CJ settings unavailable');const s=result.data?.[0];if(!s)return {idle:true};
     // Rotate fairly through enabled shops; each run processes just one candidate.
     await sb.from('cj_settings').update({ updated_at:new Date().toISOString() }).eq('shop_id',s.shop_id);
-    try { const token=await getCjToken(); await processImport(s,token); await matchPlaceholder(s,token); await checkCjStock(token); } catch(e) {
+    try { const token=await getCjToken(); await processImport(s,token); await matchPlaceholder(s,token); await checkCjStock(token); await improvePendingTexts(3).catch(() => undefined); } catch(e) {
       const reason=safeFailure(e);
       if(e instanceof CjError&&e.status===429){
         await sb.from('cj_runs').update({status:'retry',next_attempt_at:e.retryAt,reason:`CJ-limiet; hervat na ${e.retryAt??'herstel'}`}).eq('shop_id',s.shop_id).eq('kind','import').in('status',['retry','running']);
@@ -212,4 +217,25 @@ export async function runCjImport(shopId?: string) {
     }
     return { processed:true };
   });
+}
+/** Owner pasted a CJ product link: same supplier and quality checks as the autopilot; nothing is saved unless it passes. */
+export async function importCjLink(shopId: string, pid: string) {
+  const result = await withCjLease(async () => {
+    const { supabaseAdmin: sb } = await import('@/integrations/supabase/client.server');
+    const { data: s } = await sb.from('cj_settings').select('*').eq('shop_id', shopId).maybeSingle();
+    if (!s) return { ok: false as const, reason: 'Zet eerst CJ Autopilot aan voor deze winkel' };
+    const { data: dup } = await sb.from('products').select('id').eq('shop_id', shopId).eq('cj_product_id', pid).limit(1);
+    if (dup?.length) return { ok: false as const, reason: 'Dit product staat al in je winkel' };
+    const token = await getCjToken();
+    const verdict = await evaluateCandidate(s, (path, body) => cjRequest(path, token, body), { id: pid, nameEn: '' });
+    await sb.from('cj_imports').insert({ shop_id: shopId, pid, status: verdict.ok ? 'published' : 'rejected', reason: verdict.ok ? (verdict.product.ruleChecked ? RULE_CHECK_NOTE : 'Toegevoegd via link') : verdict.reason, ...(verdict.ok ? { vid: verdict.product.vid } : {}) });
+    if (!verdict.ok) return verdict;
+    const id = crypto.randomUUID(), v = verdict.product;
+    const saved = await sb.from('products').insert({ id, shop_id: shopId, slug: (slugify(v.name).slice(0, 60) || 'cj-product') + '-' + id.slice(0, 8), ...productFields(v), active: false });
+    if (saved.error) throw new Error('Product opslaan mislukt');
+    await sb.from('products').update({ active: true }).eq('id', id);
+    return { ok: true as const, id, pending: v.ruleChecked };
+  });
+  if ('busy' in result) return { ok: false as const, reason: 'CJ is even bezig; probeer het over een minuut opnieuw' };
+  return result;
 }
