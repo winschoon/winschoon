@@ -71,7 +71,7 @@ function ShopLayout() {
         </div>
         <div className="mx-auto max-w-6xl px-4 pb-3 sm:hidden"><SearchBar shop={slug} size="sm" /></div>
         <Editable target={{ kind: "menu" }} label="Menu aanpassen" className="mx-auto max-w-6xl">{(
-          <ShopMenu entries={shop.menu} slug={slug} />
+          <ShopMenu entries={shop.menu} slug={slug} categories={data.products.map((p) => p.category)} />
         )}</Editable>
       </header>
       <ShopAppInstall shop={shop} />

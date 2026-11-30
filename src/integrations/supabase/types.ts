@@ -827,6 +827,7 @@ export type Database = {
           affiliate_url: string | null
           brand: string | null
           category: string | null
+          category_auto: boolean
           cj_cost_cents: number | null
           cj_destination: string | null
           cj_logistic: string | null
@@ -868,6 +869,7 @@ export type Database = {
           affiliate_url?: string | null
           brand?: string | null
           category?: string | null
+          category_auto?: boolean
           cj_cost_cents?: number | null
           cj_destination?: string | null
           cj_logistic?: string | null
@@ -909,6 +911,7 @@ export type Database = {
           affiliate_url?: string | null
           brand?: string | null
           category?: string | null
+          category_auto?: boolean
           cj_cost_cents?: number | null
           cj_destination?: string | null
           cj_logistic?: string | null
@@ -2182,6 +2185,17 @@ export type Database = {
         Args: { _cat: string; _digital: boolean; _items: Json }
         Returns: string
       }
+      product_auto_category: {
+        Args: {
+          _category: string
+          _description: string
+          _name: string
+          _shop: string
+          _skip: string
+        }
+        Returns: string
+      }
+      product_words: { Args: { _t: string }; Returns: string[] }
       record_shop_activity: {
         Args: { _kind: string; _path: string; _shop: string; _visitor: string }
         Returns: undefined

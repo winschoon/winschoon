@@ -17,3 +17,14 @@ describe('optional shop submenus', () => {
     expect(matchesShopCategory(menu, 'E-books', 'Puzzels')).toBe(false);
   });
 });
+import { visibleShopMenu } from '../lib/shop-menu';
+describe('automatic storefront menu', () => {
+  it('hides empty items, flattens single subs and appends busy unlisted categories', () => {
+    const menu = ['Leeg', 'Printables > Puzzels', 'Printables > Kleurplaten', 'Boeken'];
+    const cats = ['Puzzels', 'Boeken', 'Mokken', 'Mokken', 'Mokken', 'Los', null];
+    expect(visibleShopMenu(menu, cats)).toEqual([{ name: 'Printables', subs: [] }, { name: 'Boeken', subs: [] }, { name: 'Mokken', subs: [] }]);
+  });
+  it('keeps a dropdown when two subs have products', () => {
+    expect(visibleShopMenu(['A > X', 'A > Y'], ['X', 'Y'])).toEqual([{ name: 'A', subs: ['X', 'Y'] }]);
+  });
+});

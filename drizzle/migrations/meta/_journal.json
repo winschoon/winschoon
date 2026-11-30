@@ -260,6 +260,20 @@
       "when": 1796022888490,
       "tag": "0036_scope_public_recordings_to_visible_library",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796023955337,
+      "tag": "0037_auto_category_on_create",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796023971447,
+      "tag": "0038_fix_auto_category_title_score",
+      "breakpoints": true
     }
   ]
 }
