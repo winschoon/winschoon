@@ -8,4 +8,5 @@ import fiets from '@/assets/fietsfix.webp.asset.json';
 import zeep from '@/assets/badnest.webp.asset.json';
 import boeken from '@/assets/leeshoek.webp.asset.json';
 import sport from '@/assets/sportsprong.webp.asset.json';
-export const collectionAssets: Record<string,string>={'weekvonkje':weekvonkje.url,'kastkompas':kastkompas.url,'ramadan-eid':ramadan.url,'groenhoek':groenhoek.url,'koffiekraal':koffie.url,'kleinkunst':klein.url,'fietsfix':fiets.url,'zeepzolder':zeep.url,'boekenbaai':boeken.url,'sportsprong':sport.url};
+import zorgkast from '@/assets/zorgkast-hero.jpg.asset.json';
+export const collectionAssets: Record<string,string>={'weekvonkje':weekvonkje.url,'kastkompas':kastkompas.url,'ramadan-eid':ramadan.url,'groenhoek':groenhoek.url,'koffiekraal':koffie.url,'kleinkunst':klein.url,'fietsfix':fiets.url,'zeepzolder':zeep.url,'boekenbaai':boeken.url,'sportsprong':sport.url,'zorgkast':zorgkast.url};

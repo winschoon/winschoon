@@ -295,6 +295,13 @@
   #bibliotheek button,#bibliotheek a[data-slot='button'] { height:auto; min-height:2.25rem; white-space:normal; text-align:center; }
 }
 [dir='rtl'] .shop-signature :is(h1,h2,h3) { font-family:'Vazirmatn',sans-serif; }
+.shop-signature[data-shop='zorgkast'] .shop-signature-hero { min-height:0; aspect-ratio:16 / 7; }
+.shop-signature[data-shop='zorgkast'] .shop-cover { object-position:right; }
+@media(max-width:1023px) {
+  .shop-signature[data-shop='zorgkast'] .shop-signature-hero { display:block; aspect-ratio:auto; }
+  .shop-signature[data-shop='zorgkast'] .shop-cover { position:relative; height:auto; aspect-ratio:16 / 7; object-fit:contain; }
+  .shop-signature[data-shop='zorgkast'] .shop-cover-shade { display:none; }
+}
 .dark .shop-signature:not([data-shop='sportsprong']) { --background:oklch(.2 .015 180); --foreground:oklch(.98 .005 90); --card:oklch(.25 .015 180); --card-foreground:var(--foreground); --secondary:oklch(.3 .02 180); --secondary-foreground:var(--foreground); --muted-foreground:oklch(.78 .01 180); --border:oklch(.4 .015 180); --input:var(--border); }
 .brand-logo-dark { visibility:hidden; }
 .dark .brand-logo-light,.shop-signature[data-shop='sportsprong'] .brand-logo-light,.logo-dark-preview .brand-logo-light { visibility:hidden; }
