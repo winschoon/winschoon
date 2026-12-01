@@ -3,7 +3,7 @@ export const jobKind=z.enum(['doctor','seo']);
 export const flagSchema=z.object({path:z.string(),reason:z.string()});
 export const faqSchema=z.array(z.object({question:z.string().min(5).max(300),answer:z.string().min(10).max(1000)})).max(5);
 export function maintenancePeriod(kind:'doctor'|'seo',date=new Date()){
- if(kind==='doctor')return date.toISOString().slice(0,13);
+ if(kind==='doctor')return date.toISOString().slice(0,10);
  const day=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate()));day.setUTCDate(day.getUTCDate()-((day.getUTCDay()+6)%7));return day.toISOString().slice(0,10);
 }
 export function confirmedBroken(status:number){return status===404||status===410;}
