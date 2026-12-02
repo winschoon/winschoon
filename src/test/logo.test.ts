@@ -5,8 +5,8 @@ describe('Shop logo identity',()=>{
   it('uses a dedicated PNG for Google and a separate favicon symbol',()=>{
     const shop={slug:'boekenbaai',name:'Leeshoek',verified_domain:null,slogan:null,about:null,logo_url:null,contact_email:null,google_verification:null,title_template:'{page} | {shop}'};
     const head=shopHead(shop,'Leeshoek');const org=JSON.parse(head.scripts[0]?.children??'[]')[0];
-    expect(org.logo).toBe('https://winschoon.lovable.app/s/boekenbaai/logo.png');
-    expect(head.links[1]?.href).toBe('https://winschoon.lovable.app/s/boekenbaai/favicon.svg');
+    expect(org.logo).toBe('https://webshop.winschoon.com/s/boekenbaai/logo.png');
+    expect(head.links[1]?.href).toBe('https://webshop.winschoon.com/s/boekenbaai/favicon.svg');
   });
   it('rejects active SVG and external references',()=>{
     expect(()=>safeLogoSvg('<svg viewBox="0 0 64 64"><script>alert(1)</script></svg>')).toThrow();

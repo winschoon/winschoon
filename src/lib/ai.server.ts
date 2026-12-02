@@ -1,4 +1,5 @@
-import { generateImage, generateResponse } from "@lovable.dev/ai-gateway";
+import { generateImage } from "@lovable.dev/ai-gateway";
+import { generateResponse } from './gemini.server';
 
 export type GeneratedShop = {
   slogan: string;
@@ -45,7 +46,7 @@ export async function generateShopContent(input: {
 }): Promise<GeneratedShop> {
   const lang = LANG_NAME[input.language] ?? "Dutch";
   const res = await generateResponse({
-    model: "openai/gpt-6-astra",
+    model: "google/gemini-3.1-flash-lite",
     instructions:
       "You create starter content for small webshops on a free platform. Be concrete, friendly and realistic. Never invent trademarks or brand names of other companies.",
     input: [

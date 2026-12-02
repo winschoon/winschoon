@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/shop-identity';
 import {shopAccess} from './shop-access';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
@@ -15,7 +16,7 @@ export const previewLogo = createServerFn({method:'POST'}).middleware([requireSu
   if(current && typeof current==='object' && !Array.isArray(current) && 'markLight' in current) {
     const source = current['markLight'];
     if(typeof source==='string' && source.startsWith('/__l5e/assets-v1/')) {
-      const response=await fetch(new URL(source,'https://winschoon.lovable.app'));
+      const response=await fetch(new URL(source,SITE_URL));
       if(response.ok) current={...current,markLight:(await response.text()).slice(0,40000)};
     }
   }

@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/shop-identity';
 import { z } from 'zod';
 export const qualitySchema = z.object({ started_at: z.string(), finished_at: z.string().nullable(), health_status: z.enum(['pending','healthy','broken','error']), checked_pages: z.number(), failed_pages: z.array(z.object({ path: z.string(), status: z.number().nullable() })), performance: z.number().nullable(), seo: z.number().nullable(), accessibility: z.number().nullable(), pagespeed_error: z.string().nullable(), scored_at:z.string().nullable().optional() });
 export const metricSchema = z.object({ shop_id:z.string(),slug:z.string(),name:z.string(),published:z.boolean(),visitors_today:z.number(),visitors_7:z.number(),visitors_30:z.number(),orders_today:z.number(),orders_7:z.number(),orders_30:z.number(),revenue_today:z.number(),revenue_7:z.number(),revenue_30:z.number(),top_product:z.string().nullable(),quality:qualitySchema.nullable() });
@@ -14,7 +15,7 @@ export function pageSpeedScores(value:unknown) {
 }
 export function homepagePageSpeedUrl(slug:string,key?:string) {
   const url=new URL('https://www.googleapis.com/pagespeedonline/v5/runPagespeed');
-  url.searchParams.set('url',`https://winschoon.lovable.app/s/${encodeURIComponent(slug)}`);
+  url.searchParams.set('url',`${SITE_URL}/s/${encodeURIComponent(slug)}`);
   url.searchParams.set('strategy','mobile');
   for(const category of ['performance','seo','accessibility'])url.searchParams.append('category',category);
   if(key)url.searchParams.set('key',key);

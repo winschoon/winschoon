@@ -1,4 +1,5 @@
-export const PLATFORM_ORIGIN = 'https://winschoon.lovable.app';
+export const SITE_URL = 'https://webshop.winschoon.com';
+export const PLATFORM_ORIGIN = SITE_URL;
 export type ShopIdentity = { slug: string; name: string; slogan: string | null; about: string | null; logo_url: string | null; contact_email: string | null; verified_domain: string | null; google_verification: string | null; title_template: string };
 export function shopBase(s: Pick<ShopIdentity,'slug'|'verified_domain'>) { return `${s.verified_domain ? `https://${s.verified_domain}` : PLATFORM_ORIGIN}/s/${s.slug}`; }
 export function shopTitle(s: Pick<ShopIdentity,'name'|'title_template'>, page: string) { return (s.title_template || '{page} | {shop}').replaceAll('{shop}',s.name).replaceAll('{page}',page); }

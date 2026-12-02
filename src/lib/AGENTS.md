@@ -1,3 +1,5 @@
 - New products are enriched (clean title, text, .95 price); AI outages use a template with text_pending, improved by later CJ runs, so imports never block.
 - Role 'manager' (Beheerder) edits like editor; DB triggers keep legal pages and managed_by owner-only.
 - UI languages are nl/en/ps/fa; fa and ps are RTL. Product translations are visitor-triggered, cached per source hash and bounded by the service-only daily quota; failed AI calls keep original text.
+- All text AI calls go through src/lib/gemini.server.ts (google/gemini-3.1-flash-lite via Chat Completions) to keep AI cost low; image generation stays separate.
+- Public URLs use SITE_URL from src/lib/shop-identity.ts (https://webshop.winschoon.com); never hardcode a project host.

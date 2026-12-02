@@ -1,4 +1,4 @@
-import { streamResponse } from '@lovable.dev/ai-gateway';
+import { streamResponse } from './gemini.server';
 import { z } from 'zod';
 
 const resultSchema = z.object({ translations: z.array(z.object({ id: z.string().uuid(), name: z.string().trim().min(1).max(200), description: z.string().max(5000) })).max(8) });
@@ -20,7 +20,7 @@ export async function generateProductTranslations(products: SourceProduct[], lan
     properties: { translations: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['id', 'name', 'description'], properties: { id: { type: 'string' }, name: { type: 'string' }, description: { type: 'string' } } } } },
   } as const;
   const stream = await streamResponse({
-    model: 'openai/gpt-6-astra',
+    model: 'google/gemini-3.1-flash-lite',
     instructions: `Translate product titles and descriptions into ${languageNames[language]}. Preserve every fact, measurement, price reference and delivery promise exactly. Do not add claims, brands, emoji or marketing copy. Keep line breaks in descriptions. Return every supplied product id.`,
     input: [{ role: 'user', content: JSON.stringify(products.map(p => ({ id: p.id, name: p.name, description: p.description ?? '' }))) }],
     text: { format: { type: 'json_schema', name: 'product_translations', schema, strict: true } },
