@@ -6,6 +6,11 @@ export function isLibraryType(type: string) { return type.startsWith('Digita') |
 export function stripHtml(html: string) { return html.replace(/<\/(?:p|li|h[1-6])>/gi, '\n\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim(); }
 
 export type ReadLang='nl'|'en'|'ps';
+export const libraryPdfSlug = (id: string, language: ReadLang) => `bibliotheek-${id}-${language}`;
+export function libraryPdfProduct<T extends { slug: string; is_digital: boolean }>(products: T[], id: string, language: string) {
+  if (language !== 'nl' && language !== 'en' && language !== 'ps') return undefined;
+  return products.find(p => p.is_digital && p.slug === libraryPdfSlug(id, language));
+}
 export function isReadUrl(url:string){try{const u=new URL(url);return u.protocol==='https:'&&u.hostname==='www.winschoon.com'&&!u.port&&!u.username&&!u.password&&/^\/pages\/gratis-lezen-[a-z0-9-]+-(nl|en|ps)(-deel-\d+)?$/.test(u.pathname)&&!u.search&&!u.hash;}catch{return false;}}
 export function readUrlFor(p:{read_url_nl:string|null;read_url_en:string|null;read_url_ps:string|null},lang:ReadLang){const own=p[`read_url_${lang}`];if(own&&isReadUrl(own)) return own;const nl=p.read_url_nl;return nl&&isReadUrl(nl)?nl:null;}
 export function libraryImages(images:unknown):string[]{return Array.isArray(images)?images.filter((x):x is string=>typeof x==='string'):[];}

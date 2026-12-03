@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { isPrivateProductPdf } from './product-pdf';
 
 // Creates an embedded Stripe Checkout session for an existing open order; amount comes from the
 // server-computed order total, never from the browser.
@@ -51,6 +52,13 @@ export const getOrderDownloads = createServerFn({ method: "POST" })
     const ids = (order.items as { product_id: string }[]).map((i) => i.product_id);
     const { data: products } = await supabaseAdmin.from("products").select("id, name, download_url").eq("shop_id", order.shop_id).eq("is_digital", true).in("id", ids);
     const { data: files } = await supabaseAdmin.from("product_files").select("product_id, url").eq("shop_id", order.shop_id).in("product_id", ids);
-    const downloads = (products ?? []).map((p) => ({ name: p.name, url: files?.find((f) => f.product_id === p.id)?.url ?? p.download_url ?? "" })).filter((d) => d.url.startsWith("https://"));
+    const downloads: { name: string; url: string }[] = [];
+    for (const p of products ?? []) {
+      const file = files?.find(f => f.product_id === p.id)?.url ?? p.download_url ?? '';
+      if (isPrivateProductPdf(file, order.shop_id)) {
+        const { data: signed, error } = await supabaseAdmin.storage.from('shop-media').createSignedUrl(file, 300, { download: `${p.name.replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 100) || 'download'}.pdf` });
+        if (!error && signed?.signedUrl) downloads.push({ name: p.name, url: signed.signedUrl });
+      } else if (file.startsWith('https://')) downloads.push({ name: p.name, url: file });
+    }
     return { downloads };
   });
