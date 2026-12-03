@@ -70,11 +70,13 @@ function ProductForm({ product, fileUrl, shopId, librarySource, onDone }: { prod
   const [active, setActive] = useState(product?.active ?? false);
   const [pdf, setPdf] = useState<File | null>(null);
   const [reading, setReading] = useState(false);
-  const mut = useMutation({ mutationFn: save, onSuccess: () => { toast.success(txt('Opgeslagen','Saved','خوندي شو')); onDone(); }, onError: (error) => toast.error(error instanceof Error ? error.message : txt('Opslaan mislukt','Save failed','خوندي کول ناکام شول')) });
+  const [saveError, setSaveError] = useState('');
+  const mut = useMutation({ mutationFn: save, onSuccess: () => { toast.success(txt('Opgeslagen','Saved','خوندي شو')); onDone(); }, onError: (error) => {const message = error instanceof Error ? error.message : txt('Opslaan mislukt','Save failed','خوندي کول ناکام شول');setSaveError(message);toast.error(message);} });
   const busy = reading || mut.isPending;
   return <form className="space-y-4" onSubmit={async (e) => {
     e.preventDefault(); const f = new FormData(e.currentTarget);
     if (busy) return;
+    setSaveError('');
     setReading(true);
     try {
       let upload;
@@ -85,7 +87,7 @@ function ProductForm({ product, fileUrl, shopId, librarySource, onDone }: { prod
         upload = { name: pdf.name, base64: btoa(binary) };
       }
       mut.mutate({ data: { shopId, ...(product ? { id: product.id } : {}), name: String(f.get('name') ?? ''), description: String(f.get('description') ?? ''), price_cents: Math.round(Number(f.get('price')) * 100), category: String(f.get('category') ?? ''), image_url: String(f.get('image') ?? ''), is_digital: digital, is_affiliate: affiliate, affiliate_url: String(f.get('affiliate') ?? ''), supplier: String(f.get('supplier') ?? ''), active, download_url: digital ? String(f.get('download') ?? '') : '', ...(upload ? { pdf: upload } : {}), ...(librarySource ? { library: { id: librarySource.product.id, language: librarySource.language } } : {}) } });
-    } catch { toast.error(txt('Bestand lezen mislukt','Could not read the file','د فایل لوستل ناکام شول')); }
+    } catch { const message=txt('Bestand lezen mislukt','Could not read the file','د فایل لوستل ناکام شول');setSaveError(message);toast.error(message); }
     finally { setReading(false); }
   }}>
     <div><Label htmlFor="p-name">{t.name}</Label><Input id="p-name" name="name" defaultValue={product?.name ?? (librarySource ? `${librarySource.product.title.slice(0, 180)} (${librarySource.language.toUpperCase()})` : '')} readOnly={!!librarySource} required maxLength={200} /></div>
@@ -112,6 +114,7 @@ function ProductForm({ product, fileUrl, shopId, librarySource, onDone }: { prod
     <div className="setting-row"><Label htmlFor="p-affiliate">{txt('Affiliate-product','Affiliate product','شریک محصول')}</Label><Switch id="p-affiliate" checked={affiliate} onCheckedChange={setAffiliate} /></div>
     {affiliate && <div><Label htmlFor="p-partner">{txt('Partnerlink','Partner link','د شریک لینک')}</Label><Input id="p-partner" name="affiliate" defaultValue={product?.affiliate_url ?? ''} placeholder="https://…" required /><p className="mt-1 text-xs text-muted-foreground">Advertentie - via partnerlink</p></div>}
     <div><Label htmlFor="p-supplier">{txt('Leverancier','Supplier','عرضه کوونکی')}</Label><Input id="p-supplier" name="supplier" defaultValue={product?.supplier ?? ''} /></div>
+    {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}
     <Button type="submit" disabled={busy || (digital && !!pdf && affiliate)} className="w-full">{busy && <Loader2 className="animate-spin" />}{busy && pdf ? txt('PDF uploaden en opslaan…','Uploading and saving PDF…','PDF پورته او خوندي کېږي…') : t.save}</Button>
   </form>;
 }

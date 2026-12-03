@@ -12,6 +12,7 @@ import { BrandLogo } from '@/components/site/BrandLogo';
 import { logoPack } from '@/lib/logo';
 import { ShopAppInstall } from '@/components/shop/ShopAppInstall';
 import { ShopMenu } from '@/components/shop/ShopMenu';
+import { zorgkastText } from '@/lib/zorgkast';
 
 export const Route = createFileRoute("/s/$slug")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(shopQuery(params.slug)),
@@ -51,7 +52,9 @@ function ShopError({ error }: ErrorComponentProps) {
 }
 
 function ShopLayout() {
+  const { lang } = useLang();
   const { slug } = Route.useParams();
+  const label = (text: string) => slug === 'zorgkast' ? zorgkastText(text, lang) : text;
   const { data } = useSuspenseQuery(shopQuery(slug));
   const { shop, pages } = data;
   return (
@@ -82,12 +85,12 @@ function ShopLayout() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground">
           <div className="flex flex-wrap gap-4">
             {pages.map((p) => (
-              <Link key={p.slug} to="/s/$slug/pagina/$page" params={{ slug, page: p.slug }} className="hover:underline">{p.title}</Link>
+              <Link key={p.slug} to="/s/$slug/pagina/$page" params={{ slug, page: p.slug }} className="hover:underline">{label(p.title)}</Link>
             ))}
             {shop.contact_email && <a href={`mailto:${shop.contact_email}`} className="hover:underline">{shop.contact_email}</a>}
-            {shop.managed_by && <span className="text-xs">Beheerd door {shop.managed_by}</span>}
+            {shop.managed_by && <span className="text-xs">{label('Beheerd door')} {shop.managed_by}</span>}
           </div>
-          <Link to="/" className="flex items-center gap-2 text-xs hover:underline"><span>Onderdeel van Winschoon</span><BrandLogo symbol className="h-7 w-7" /></Link>
+          <Link to="/" className="flex items-center gap-2 text-xs hover:underline"><span>{label('Onderdeel van Winschoon')}</span><BrandLogo symbol className="h-7 w-7" /></Link>
         </div>
       </footer>
     </div></ShopEditorProvider>
