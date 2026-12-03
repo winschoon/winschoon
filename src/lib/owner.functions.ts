@@ -4,6 +4,8 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { slugify } from "./format";
 import { shopAccess } from "./shop-access";
+import { isPrivateProductPdf, productPdfInput } from './product-pdf';
+import { libraryPdfSlug, libraryPrice } from './library';
 import { isPlatformOwner } from "./quality";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -171,7 +173,9 @@ const productInput = z.object({
   affiliate_url: httpsUrl,
   supplier: z.string().max(40),
   active: z.boolean(),
-  download_url: httpsUrl,
+  download_url: z.string().trim().max(1000).refine(v => !v || /^https:\/\//.test(v) || /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.pdf$/.test(v)),
+  pdf: productPdfInput.optional(),
+  library: z.object({ id: z.string().uuid(), language: z.enum(['nl', 'en', 'ps']) }).optional(),
 });
 
 export const addCjLink = createServerFn({ method: "POST" })
@@ -190,8 +194,38 @@ export const saveProduct = createServerFn({ method: "POST" })
   .inputValidator((d) => productInput.parse(d))
   .handler(async ({ context, data }) => {
     const sb = context.supabase;
-    const { shopId, id, download_url, ...fields } = data;
+    const { shopId, download_url, pdf, library, ...rest } = data;
+    let { id } = rest;
+    const { id: _id, ...fields } = rest;
     await shopAccess(sb,shopId,'edit');
+    let librarySlug: string | null = null;
+    if (library) {
+      if (!pdf || !fields.is_digital || fields.is_affiliate) throw new Error('Kies een PDF voor het bibliotheekproduct.');
+      const { data: source, error } = await sb.from('library_products').select('id,title,description,original_price,image').eq('id', library.id).maybeSingle();
+      if (error || !source) throw new Error('Bibliotheekproduct niet gevonden.');
+      librarySlug = libraryPdfSlug(source.id, library.language);
+      const { data: existing, error: existingError } = await sb.from('products').select('id').eq('shop_id', shopId).eq('slug', librarySlug).maybeSingle();
+      if (existingError) throw new Error('Bestaande PDF controleren mislukt.');
+      if (id && existing?.id !== id) throw new Error('Dit product hoort niet bij deze bibliotheekversie.');
+      id = existing?.id ?? id;
+      Object.assign(fields, {
+        name: `${source.title.slice(0, 180)} (${library.language.toUpperCase()})`,
+        description: source.description.slice(0, 2000), price_cents: libraryPrice(source.original_price),
+        image_url: source.image || '', category: 'Bibliotheek', supplier: 'Winschoon bibliotheek',
+      });
+    }
+    if (pdf && (!fields.is_digital || fields.is_affiliate)) throw new Error('Een PDF hoort bij een digitaal product zonder partnerlink.');
+    if (id) {
+      const { data: existing, error } = await sb.from('products').select('id').eq('id', id).eq('shop_id', shopId).maybeSingle();
+      if (error || !existing) throw new Error('Geen toegang tot dit product.');
+    }
+    // Internal storage references may only be retained for their existing product.
+    if (download_url && !download_url.startsWith('https://')) {
+      if (!id || !isPrivateProductPdf(download_url, shopId)) throw new Error('Ongeldig PDF-bestand.');
+      const { data: current, error } = await sb.from('product_files').select('url').eq('product_id', id).eq('shop_id', shopId).maybeSingle();
+      if (error || current?.url !== download_url) throw new Error('Ongeldig PDF-bestand.');
+    }
+    const pdfBytes = pdf ? await (await import('./product-pdf.server')).validateProductPdf(pdf) : null;
     const row = {
       ...fields,
       image_url: fields.image_url || null,
@@ -199,27 +233,59 @@ export const saveProduct = createServerFn({ method: "POST" })
       supplier: fields.supplier || null,
     };
     let productId = id;
+    let uploadedPath: string | null = null;
+    const uploadPdf = async () => {
+      if (!pdfBytes) return;
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+      uploadedPath = `${shopId}/${crypto.randomUUID()}.pdf`;
+      const { error } = await supabaseAdmin.storage.from('shop-media').upload(uploadedPath, pdfBytes, { contentType: 'application/pdf', upsert: false });
+      if (error) { uploadedPath = null; throw new Error('PDF uploaden mislukt. Je wijzigingen zijn nog niet opgeslagen.'); }
+    };
+    const discardUpload = async () => {
+      if (!uploadedPath) return;
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+      await supabaseAdmin.storage.from('shop-media').remove([uploadedPath]);
+    };
     if (id) {
+      await uploadPdf();
       const { error } = await sb.from("products").update(row).eq("id", id).eq("shop_id", shopId);
-      if (error) throw new Error("Opslaan mislukt");
+      if (error) { await discardUpload(); throw new Error("Opslaan mislukt"); }
     } else {
-      const { enrichText } = await import('./enrich.server');
       const physical = !fields.is_digital && !fields.is_affiliate;
       const { data: shopLang } = await sb.from('shops').select('language').eq('id', shopId).single();
-      const done = await enrichText({ title: fields.name, supplierText: fields.description, physical, language: shopLang?.language ?? 'nl' });
+      // Uploaded digital products already have owner-authored copy; do not spend AI credits rewriting it.
+      const done = pdfBytes ? { name: fields.name, description: fields.description, pending: false }
+        : await (await import('./enrich.server')).enrichText({ title: fields.name, supplierText: fields.description, physical, language: shopLang?.language ?? 'nl' });
       Object.assign(row, { name: done.name || fields.name, description: done.description, price_cents: shopPrice(fields.price_cents, physical), text_pending: done.pending });
-      let slug = slugify(row.name) || "product";
+      let slug = librarySlug || slugify(row.name) || "product";
       const { data: clash } = await sb.from("products").select("id").eq("shop_id", shopId).eq("slug", slug).maybeSingle();
+      if (clash && librarySlug) { throw new Error('Deze taalversie bestaat al. Heropen het product.'); }
       if (clash) slug = `${slug}-${Date.now().toString(36)}`;
-      const { data: created, error } = await sb.from("products").insert({ ...row, shop_id: shopId, slug }).select("id").single();
-      if (error || !created) throw new Error("Opslaan mislukt");
+      await uploadPdf();
+      // Do not publish a new PDF product before its private file is attached.
+      const { data: created, error } = await sb.from("products").insert({ ...row, ...(pdfBytes ? { active: false } : {}), shop_id: shopId, slug }).select("id").single();
+      if (error || !created) { await discardUpload(); throw new Error("Opslaan mislukt"); }
       productId = created.id;
     }
     if (productId) {
-      if (fields.is_digital && download_url) {
-        await sb.from("product_files").upsert({ product_id: productId, shop_id: shopId, url: download_url });
+      if (uploadedPath) {
+        const { error: linkError } = await sb.from('product_files').upsert({ product_id: productId, shop_id: shopId, url: uploadedPath });
+        if (linkError) {
+          await discardUpload();
+          // A failed new attachment must not leave a duplicate product on retry.
+          if (!id) await sb.from('products').delete().eq('id', productId).eq('shop_id', shopId);
+          throw new Error('PDF koppelen mislukt. Het vorige bestand is behouden. Probeer opnieuw.');
+        }
+        if (!id && fields.active) {
+          const { error } = await sb.from('products').update({ active: true }).eq('id', productId).eq('shop_id', shopId);
+          if (error) throw new Error('PDF opgeslagen als concept. Open het product om het zichtbaar te maken.');
+        }
+      } else if (fields.is_digital && download_url) {
+        const { error } = await sb.from("product_files").upsert({ product_id: productId, shop_id: shopId, url: download_url });
+        if (error) throw new Error('PDF-koppeling opslaan mislukt.');
       } else {
-        await sb.from("product_files").delete().eq("product_id", productId);
+        const { error } = await sb.from("product_files").delete().eq("product_id", productId).eq('shop_id', shopId);
+        if (error) throw new Error('PDF-koppeling wijzigen mislukt.');
       }
     }
     return { ok: true };

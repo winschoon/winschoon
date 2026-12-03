@@ -1,6 +1,14 @@
 import type { Lang } from './i18n';
 
 const DARI: Record<string, string> = {
+  'Upload PDF': 'بارگذاری PDF', 'PDF stored': 'PDF ذخیره شده است',
+  'Could not read the file': 'خواندن فایل ناموفق بود',
+  'Choose a PDF up to 20 MB.': 'یک PDF با حجم حداکثر ۲۰ مگابایت انتخاب کنید.',
+  'Up to 20 MB. The actual file is stored privately and becomes available after verified payment.': 'حداکثر ۲۰ مگابایت. فایل اصلی به‌صورت خصوصی ذخیره می‌شود و پس از تأیید پرداخت در دسترس قرار می‌گیرد.',
+  'Existing download link attached': 'لینک دانلود قبلی متصل است',
+  'No PDF attached yet': 'هنوز PDF متصل نشده است',
+  'Existing download link (optional)': 'لینک دانلود قبلی (اختیاری)',
+  'Uploading and saving PDF…': 'در حال بارگذاری و ذخیره PDF…',
   '(domain connection pending)': '(اتصال دامنه در انتظار است)',
   'Also in other Winschoon shops': 'در دیگر فروشگاه‌های Winschoon',
   '3 digital products': '۳ محصول دیجیتال',
