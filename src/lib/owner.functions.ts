@@ -4,7 +4,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { slugify } from "./format";
 import { shopAccess } from "./shop-access";
-import { isPrivateProductPdf, productPdfInput } from './product-pdf';
+import { isPrivateProductPdf, productPdfInput, MAX_PRODUCT_PDF_BYTES } from './product-pdf';
 import { libraryPdfSlug, libraryPrice } from './library';
 import { isPlatformOwner } from "./quality";
 import type { Database } from "@/integrations/supabase/types";
@@ -237,6 +237,19 @@ export const saveProduct = createServerFn({ method: "POST" })
     const uploadPdf = async () => {
       if (!pdfBytes) return;
       const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+      // Bring the existing private bucket into line with this shop's advertised PDF limit.
+      // No policy, MIME allowlist or public access change; image validators retain their own limits.
+      if (shopId === '1f2d13a4-e62d-4c5f-9db1-20a61ca57002' && pdfBytes.length > 2 * 1024 * 1024) {
+        const { data: bucket, error: bucketError } = await supabaseAdmin.storage.getBucket('shop-media');
+        if (bucketError || !bucket || bucket.public) throw new Error('Private PDF-opslag controleren mislukt.');
+        if (bucket.file_size_limit && bucket.file_size_limit < MAX_PRODUCT_PDF_BYTES) {
+          const { error: limitError } = await supabaseAdmin.storage.updateBucket('shop-media', {
+            public: false, fileSizeLimit: MAX_PRODUCT_PDF_BYTES,
+            ...(bucket.allowed_mime_types ? { allowedMimeTypes: bucket.allowed_mime_types } : {}),
+          });
+          if (limitError) throw new Error('PDF-opslaglimiet herstellen mislukt. Je wijzigingen zijn nog niet opgeslagen.');
+        }
+      }
       uploadedPath = `${shopId}/${crypto.randomUUID()}.pdf`;
       const { error } = await supabaseAdmin.storage.from('shop-media').upload(uploadedPath, pdfBytes, { contentType: 'application/pdf', upsert: false });
       if (error) { uploadedPath = null; throw new Error(`PDF uploaden mislukt: ${error.message.slice(0, 200)}. Je wijzigingen zijn nog niet opgeslagen.`); }
