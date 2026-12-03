@@ -239,7 +239,7 @@ export const saveProduct = createServerFn({ method: "POST" })
       const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
       uploadedPath = `${shopId}/${crypto.randomUUID()}.pdf`;
       const { error } = await supabaseAdmin.storage.from('shop-media').upload(uploadedPath, pdfBytes, { contentType: 'application/pdf', upsert: false });
-      if (error) { uploadedPath = null; throw new Error('PDF uploaden mislukt. Je wijzigingen zijn nog niet opgeslagen.'); }
+      if (error) { uploadedPath = null; throw new Error(`PDF uploaden mislukt: ${error.message.slice(0, 200)}. Je wijzigingen zijn nog niet opgeslagen.`); }
     };
     const discardUpload = async () => {
       if (!uploadedPath) return;
@@ -256,7 +256,7 @@ export const saveProduct = createServerFn({ method: "POST" })
       // Uploaded digital products already have owner-authored copy; do not spend AI credits rewriting it.
       const done = pdfBytes ? { name: fields.name, description: fields.description, pending: false }
         : await (await import('./enrich.server')).enrichText({ title: fields.name, supplierText: fields.description, physical, language: shopLang?.language ?? 'nl' });
-      Object.assign(row, { name: done.name || fields.name, description: done.description, price_cents: shopPrice(fields.price_cents, physical), text_pending: done.pending });
+      Object.assign(row, { name: done.name || fields.name, description: done.description, price_cents: library && shopId === '1f2d13a4-e62d-4c5f-9db1-20a61ca57002' ? fields.price_cents : shopPrice(fields.price_cents, physical), text_pending: done.pending });
       let slug = librarySlug || slugify(row.name) || "product";
       const { data: clash } = await sb.from("products").select("id").eq("shop_id", shopId).eq("slug", slug).maybeSingle();
       if (clash && librarySlug) { throw new Error('Deze taalversie bestaat al. Heropen het product.'); }

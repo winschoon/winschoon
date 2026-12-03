@@ -24,12 +24,12 @@ const id = '22222222-2222-4222-8222-222222222222';
 const previous = `${shop}/33333333-3333-4333-8333-333333333333.pdf`;
 const save = saveProduct as unknown as (arg: { context: { supabase: unknown }; data: unknown }) => Promise<unknown>;
 const writes: { table: string; op: string; value: unknown }[] = [];
-let role = 'owner'; let linkError = false; let payload: Record<string, unknown>;
+let role = 'owner'; let linkError = false; let payload: Record<string, unknown>; let newLibrary = false;
 const sb = {
   rpc: async () => ({ data: role, error: null }),
   from: (table: string) => {
     let op = 'read';
-    const result = () => ({ data: op === 'read' ? table === 'products' ? { id } : table === 'product_files' ? { url: previous } : table === 'library_products' ? { id: '66666666-6666-4666-8666-666666666666', title: 'Bestaand boek', description: 'Bestaande omschrijving', original_price: '9.90', image: null } : { language: 'nl' } : op === 'insert' ? { id } : null, error: table === 'product_files' && op === 'upsert' && linkError ? new Error('failed') : null });
+    const result = () => ({ data: op === 'read' ? table === 'products' ? newLibrary ? null : { id } : table === 'product_files' ? { url: previous } : table === 'library_products' ? { id: '66666666-6666-4666-8666-666666666666', title: 'Bestaand boek', description: 'Bestaande omschrijving', original_price: newLibrary ? '4.49' : '9.90', image: null } : { language: 'nl' } : op === 'insert' ? { id } : null, error: table === 'product_files' && op === 'upsert' && linkError ? new Error('failed') : null });
     const write = (kind: string, value: unknown) => { op = kind; writes.push({ table, op, value }); return chain; };
     const chain = {
       select: () => chain, eq: () => chain,
@@ -42,7 +42,7 @@ const sb = {
   },
 };
 beforeEach(async () => {
-  vi.clearAllMocks(); writes.length = 0; role = 'owner'; linkError = false;
+  vi.clearAllMocks(); writes.length = 0; role = 'owner'; linkError = false; newLibrary = false;
   mocks.upload.mockResolvedValue({ error: null }); mocks.remove.mockResolvedValue({ error: null });
   const pdf = await PDFDocument.create(); pdf.addPage();
   payload = { shopId: shop, id, name: 'Planner', description: 'Eigen tekst', price_cents: 390, category: 'Planners', image_url: '', is_digital: true, is_affiliate: false, affiliate_url: '', supplier: 'Winschoon', active: true, download_url: previous, pdf: { name: 'planner.pdf', base64: Buffer.from(await pdf.save()).toString('base64') } };
@@ -80,4 +80,10 @@ it('uses the existing library price and explicitly selected language rather than
   payload['price_cents'] = 1;
   await save({ context: { supabase: sb }, data: payload });
   expect(writes.find(w => w.table === 'products')?.value).toMatchObject({ name: 'Bestaand boek (PS)', price_cents: 990, category: 'Bibliotheek' });
+});
+it('preserves the original 4.49 library price when inserting a new Zorgkast PDF', async () => {
+  newLibrary = true; delete payload.id; payload.shopId = '1f2d13a4-e62d-4c5f-9db1-20a61ca57002'; payload.download_url = '';
+  payload.library = { id: '66666666-6666-4666-8666-666666666666', language: 'nl' }; payload.price_cents = 1;
+  await save({ context: { supabase: sb }, data: payload });
+  expect(writes.find(w => w.table === 'products' && w.op === 'insert')?.value).toMatchObject({ price_cents: 449, active: false });
 });
