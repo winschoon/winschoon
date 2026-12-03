@@ -1,3 +1,5 @@
+import { ZorgkastProductReading } from '@/components/shop/ZorgkastProductReading';
+import { digitalCopy, zorgkastPdf } from '@/lib/zorgkast-products';
 import { shopHead } from "@/lib/shop-identity";
 import { productSchema } from "@/lib/product-schema";
 import { trackShop } from "@/components/shop/ShopTracker";
@@ -96,6 +98,7 @@ function ProductPage() {
         {product.is_digital && (
           <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-sm"><FileDown className="h-4 w-4" aria-hidden="true" />{t.digital}</p>
         )}
+        {slug==='zorgkast'&&product.is_digital&&<ZorgkastProductReading name={sourceProduct.name} slug={sourceProduct.slug}/>}
         {product.description && (() => {
           const lines = product.description.split('\n');
           const at = lines.findIndex((l) => /^levering en verzending\b/i.test(l.trim()));
@@ -103,6 +106,8 @@ function ProductPage() {
           return <div className="mt-5 whitespace-pre-line leading-relaxed text-muted-foreground">{lines.slice(0, at).join('\n')}{<span className="mt-4 block text-sm font-semibold text-foreground">{lines[at]}</span>}{lines.slice(at + 1).join('\n')}</div>;
         })()}
 
+        {slug==='zorgkast'&&sourceProduct.description&&sourceProduct.description!==product.description&&<details className="mt-5 rounded-lg border p-4"><summary className="cursor-pointer font-semibold">{digitalCopy[lang].original}</summary><p className="mt-3 whitespace-pre-wrap" dir="ltr" lang={zorgkastPdf(sourceProduct.name)?.language}>{sourceProduct.description}</p></details>}
+        {slug==='zorgkast'&&product.is_digital&&<p className="mt-3 text-sm text-muted-foreground">{digitalCopy[lang].notice}</p>}
         {product.is_affiliate && product.affiliate_url ? (
           <div className="mt-8 space-y-2">
             <span className="inline-block rounded bg-sponsored px-2 py-1 text-xs font-semibold text-sponsored-foreground">{SPONSORED_LABEL}</span>
