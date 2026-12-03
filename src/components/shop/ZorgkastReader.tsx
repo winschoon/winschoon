@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { useLang } from '@/lib/i18n';
-import { getZorgkastReading } from '@/lib/zorgkast-reading.functions';
+import { loadZorgkastReading } from '@/lib/zorgkast-reading';
 import { zorgkastReadingFamilies } from '@/lib/zorgkast-readings';
 import { activeReadingCue, readingPart } from '@/lib/library-audio';
 import type { LibraryProduct, ReadLang } from '@/lib/library';
@@ -22,7 +22,7 @@ export function ZorgkastReader({product}:{product:LibraryProduct}) {
   const audio=useRef<HTMLAudioElement>(null);
   const families=zorgkastReadingFamilies(product.title);const family=families[book]!;
   const copy=words[language];
-  const query=useQuery({queryKey:['zorgkast-reading',family,language,part],queryFn:()=>getZorgkastReading({data:{family,language,part}}),staleTime:3600000,retry:false,enabled:!!family});
+  const query=useQuery({queryKey:['zorgkast-reading',family,language,part],queryFn:()=>loadZorgkastReading(family,language,part),staleTime:3600000,retry:false,enabled:!!family&&typeof window!=='undefined'});
   const data=query.data;const cue=activeReadingCue(data?.timeline??[],time);const active=data?.timeline[cue]?.e??[];
   useEffect(()=>{setTime(0);setAudioFailed(false);},[family,language,part]);
   const parts=[...new Set([part,...(data?.parts??[]).map(readingPart)])].sort((a,b)=>a-b);
