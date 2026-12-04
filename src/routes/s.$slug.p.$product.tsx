@@ -2,8 +2,7 @@ import { ZorgkastProductReading } from '@/components/shop/ZorgkastProductReading
 import { digitalCopy, zorgkastPdf } from '@/lib/zorgkast-products';
 import { shopHead } from "@/lib/shop-identity";
 import { productSchema } from "@/lib/product-schema";
-import { trackShop } from "@/components/shop/ShopTracker";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { OrderCheckout, PaymentTestModeBanner } from "@/components/shop/OrderCheckout";
 import { getOrderDownloads } from "@/lib/payments.functions";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
@@ -75,7 +74,7 @@ function ProductPage() {
   const dl = useMutation({ mutationFn: useServerFn(getOrderDownloads) });
   useEffect(() => { const sid = new URLSearchParams(window.location.search).get('session_id'); if (sid) { setDone(true); dl.mutate({ data: { sessionId: sid } }, { onSuccess: (r) => { if (!r.downloads.length) setTimeout(() => dl.mutate({ data: { sessionId: sid } }), 5000); } }); } }, []);
   const [qty, setQty] = useState(1);
-  const [cartAdded,setCartAdded]=useState(false);
+  const customerNameRef = useRef<HTMLInputElement>(null);
   const apps = usePublicApps(shop.id);
   const [code, setCode] = useState(""); const [percent, setPercent] = useState<number | null>(null);
   const check = useServerFn(checkDiscount);
@@ -130,9 +129,9 @@ function ProductPage() {
               mut.mutate({ data: { shopId: shop.id, productId: product.id, qty, ...(percent ? { discountCode: code } : {}), ...(ref ? { ref } : {}), ...(post ? { post } : {}), name: String(f.get("name") ?? ""), email: String(f.get("email") ?? ""), address: String(f.get("address") ?? "") } });
             }}
           >
-            <Button type="button" variant="outline" onClick={() => {setCartAdded(true);trackShop(shop.id,'cart',window.location.pathname);}}>{cartAdded ? (lang === 'nl' ? 'Toegevoegd ✓' : lang === 'en' ? 'Added ✓' : lang === 'fa' ? 'اضافه شد ✓' : 'اضافه شو ✓') : (lang === 'nl' ? 'In winkelwagen' : lang === 'en' ? 'Add to cart' : lang === 'fa' ? 'افزودن به سبد خرید' : 'ټوکرۍ ته اضافه کړئ')}</Button>
+            <Button type="button" variant="outline" onClick={() => { customerNameRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); customerNameRef.current?.focus({ preventScroll: true }); }}>{lang === 'nl' ? 'Bestel dit product' : lang === 'en' ? 'Order this product' : lang === 'fa' ? 'سفارش این محصول' : 'دا محصول فرمایش کړئ'}</Button>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div><Label htmlFor="o-name">{t.name}</Label><Input id="o-name" name="name" autoComplete="name" required maxLength={120} className="min-h-11 text-base" /></div>
+              <div><Label htmlFor="o-name">{t.name}</Label><Input ref={customerNameRef} id="o-name" name="name" autoComplete="name" required maxLength={120} className="min-h-11 text-base" /></div>
               <div><Label htmlFor="o-email">{t.email}</Label><Input id="o-email" name="email" type="email" inputMode="email" autoComplete="email" required className="min-h-11 text-base" /></div>
             </div>
             {!product.is_digital && <div><Label htmlFor="o-address">{t.address}</Label><Textarea id="o-address" name="address" autoComplete="street-address" rows={2} required className="text-base" /></div>}
