@@ -42,20 +42,23 @@ function withTimeout<T>(p: Promise<T>, ms: number) { return Promise.race([p, new
 function productFields(v: Evaluated) {
   return { name:v.name, description:v.description, ...(v.category ? { category:v.category } : {}), image_url:v.image, google_product_category:v.google, price_cents:v.price, supplier:'CJ Dropshipping', cj_product_id:v.pid, cj_variant_id:v.vid, cj_verified_at:new Date().toISOString(), cj_cost_cents:v.cost, cj_shipping_cents:v.shipping, cj_stock:v.stock, cj_origin:v.origin, cj_destination:v.destination, cj_logistic:v.logistic, cj_stock_checked_at:new Date().toISOString(), delivery_days:v.days, extra_image_urls:v.extra, text_pending:v.ruleChecked, quality_reason:null, quality_checked_at:new Date().toISOString() };
 }
-async function nicheTerms(shopId: string, s: Settings, extra: string[] = []) {
+async function nicheTerms(shopId: string, s: Settings) {
   const { supabaseAdmin: sb } = await import('@/integrations/supabase/client.server');
   const { data } = await sb.from('shops').select('menu,niche').eq('id',shopId).single();
   const menu = Array.isArray(data?.menu) ? data.menu.filter((m): m is string => typeof m === 'string').flatMap(m => m.split('>')) : [];
-  return [...s.keywords, ...menu, ...(data?.niche ? [data.niche] : []), ...extra];
+  return [...s.keywords, ...menu, ...(data?.niche ? [data.niche] : [])];
 }
 /** Full supplier and quality check. Nothing is stored unless it passes; rejections are only logged. */
-async function evaluateCandidate(s: Settings, call: (path: string, body?: unknown) => Promise<unknown>, candidate: Candidate, extraTerms: string[] = []): Promise<{ ok: false; reason: string } | { ok: true; product: Evaluated }> {
+async function evaluateCandidate(s: Settings, call: (path: string, body?: unknown) => Promise<unknown>, candidate: Candidate): Promise<{ ok: false; reason: string } | { ok: true; product: Evaluated }> {
   const { supabaseAdmin: sb } = await import('@/integrations/supabase/client.server');
   if (forbiddenClaims(candidate.nameEn)) return { ok:false, reason:'Verboden product of merkaanspraak' };
   const detail = detailSchema.parse(await call('product/query?pid=' + encodeURIComponent(candidate.id)));
   if (forbiddenClaims(JSON.stringify(detail))) return { ok:false, reason:'Verboden product of merkaanspraak' };
   const categoryText = `${candidate.nameEn} ${detail.productNameEn ?? ''} ${String((detail as Record<string,unknown>)['categoryName'] ?? '')}`;
   if (restrictedCategory(categoryText)) return { ok:false, reason:RESTRICTED };
+  // Enforce shop relevance for both AI and rule checks, before expensive supplier calls.
+  // A placeholder's own name must not authorize an unrelated replacement.
+  if (!nicheFit(categoryText, await nicheTerms(s.shop_id, s))) return { ok:false, reason:'Past niet bij de niche van de winkel' };
   const variant = detail.variants.find(v => v.variantSellPrice > 0); if (!variant) return { ok:false, reason:'Geen prijs' };
   const stock = stocksSchema.parse(await call('product/stock/queryByVid?vid=' + encodeURIComponent(variant.vid)));
   const eligible = stock.filter(w => w.totalInventoryNum >= s.min_stock);
@@ -82,7 +85,6 @@ async function evaluateCandidate(s: Settings, call: (path: string, body?: unknow
     if (!aiUnavailable(e)) throw e;
     // AI unavailable (402, 429, timeout): rule-based check instead of stopping.
     ruleChecked = true;
-    if (!nicheFit(`${candidate.nameEn} ${detail.productNameEn ?? ''} ${categoryText}`, await nicheTerms(s.shop_id, s, extraTerms))) return { ok:false, reason:'Past niet bij de niche van de winkel (regelcontrole)' };
   }
   title = cleanTitle(title);
   if (ruleChecked) description = composeDescription(templateTexts({ title, supplierText: plain, days, physical: true }));
@@ -104,10 +106,10 @@ async function matchPlaceholder(s: Settings, token: string) {
   const { data: used } = await sb.from('products').select('cj_product_id').eq('shop_id',s.shop_id).in('cj_product_id',listings.map(l => l.id).length ? listings.map(l => l.id) : ['-']);
   const taken = new Set((used ?? []).map(u => u.cj_product_id));
   for (const candidate of listings.filter(l => !taken.has(l.id)).slice(0,3)) {
-    const verdict = await evaluateCandidate(s, call, candidate, [p.name, p.category ?? '']);
+    const verdict = await evaluateCandidate(s, call, candidate);
     await sb.from('cj_imports').insert({ shop_id:s.shop_id, pid:candidate.id, status:verdict.ok ? 'published' : 'rejected', reason:verdict.ok ? (verdict.product.ruleChecked ? RULE_CHECK_NOTE : 'Gekoppeld aan bestaand product') : verdict.reason, ...(verdict.ok ? { vid:verdict.product.vid, product_id:p.id } : {}) });
     if (!verdict.ok) continue;
-    const fields = productFields({ ...verdict.product, category:null });
+    const fields = productFields({ ...verdict.product, category:verdict.product.category || 'Overig' });
     const linked = await sb.from('products').update(fields).eq('id',p.id); if (linked.error) return;
     await sb.from('products').update({ active:true }).eq('id',p.id);
     return;
