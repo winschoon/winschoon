@@ -21,7 +21,7 @@ export const saveLibraryReading=createServerFn({method:'POST'}).middleware([requ
  const {data:admin}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});if(!admin) throw new Error('Geen toegang');const {supabaseAdmin}=await import('@/integrations/supabase/client.server');const {error}=await supabaseAdmin.from('library_products').update({read_url_nl:data.nl||null,read_url_en:data.en||null,read_url_ps:data.ps||null}).eq('id',data.id);if(error) throw new Error('Opslaan mislukt');return {ok:true};
 });
 export const getRelated=createServerFn({method:'GET'}).inputValidator(d=>z.object({shopId:z.string().uuid(),category:z.string().nullable()}).parse(d)).handler(async({data})=>{
- const sb=publicClient();const cols='id, shop_id, name, slug, description, price_cents, image_url, category, is_digital, is_affiliate, affiliate_url, cj_origin, shop:shops!inner(slug,name,primary_color)';
+ const sb=publicClient();const cols='id, shop_id, name, slug, description, price_cents, image_url, category, is_digital, is_affiliate, affiliate_url, cj_origin, delivery_days, shop:shops!inner(slug,name,primary_color)';
  const base=()=>sb.from('products').select(cols).eq('active',true).neq('shop_id',data.shopId);
  // Recommendations must match the product category; never fill empty slots with unrelated products.
  if(!data.category?.trim())return [];

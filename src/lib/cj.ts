@@ -21,12 +21,23 @@ export function amsterdamDay(date = new Date()) { return new Intl.DateTimeFormat
 export const EU_COUNTRIES = new Set(['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE']);
 export function forbiddenClaims(text: string) { return /\b(nike|adidas|disney|pokemon|pokémon|lego|gucci|rolex|apple|samsung|replica|counterfeit|cures?|cancer|weapon|firearm|pesticide|tobacco|vape)\b/i.test(text); }
 export const CJ_MAX_WORKING_DAYS = 15;
-export function deliveryLabel(origin: string | null, language: 'nl' | 'en' | 'ps' | 'fa' = 'nl') {
+export function deliveryLabel(origin: string | null, language: 'nl' | 'en' | 'ps' | 'fa' = 'nl', days?: number | null) {
+  if (days !== undefined) {
+    if (typeof days === 'number' && Number.isInteger(days) && days > 0 && days <= 365) {
+      return { nl: `Verwachte levertijd: circa ${days} werkdagen`, en: `Estimated delivery: approximately ${days} working days`, ps: `د رسولو اټکلی وخت: شاوخوا ${days} کاري ورځې`, fa: `زمان تخمینی تحویل: حدود ${days} روز کاری` }[language];
+    }
+    return { nl: 'Levertijd wordt bevestigd', en: 'Delivery time to be confirmed', ps: 'د رسولو وخت به تایید شي', fa: 'زمان تحویل تأیید خواهد شد' }[language];
+  }
   const eu = origin && EU_COUNTRIES.has(origin);
   const labels = eu
     ? { nl: 'Levertijd 3-7 werkdagen', en: 'Delivery in 3-7 working days', ps: 'د ۳-۷ کاری ورځو تحویلي', fa: 'تحویل در ۳-۷ روز کاری' }
     : { nl: 'Levertijd 7-15 werkdagen', en: 'Delivery in 7-15 working days', ps: 'د ۷-۱۵ کاری ورځو تحویلي', fa: 'تحویل در ۷-۱۵ روز کاری' };
   return labels[language];
+}
+/** Remove legacy delivery estimates only when a current per-product estimate is available. */
+export function deliveryDescription(description: string | null, days: number | null | undefined) {
+  if (!description || typeof days !== 'number' || !Number.isInteger(days) || days < 1 || days > 365) return description;
+  return description.replace(/(?:Opgegeven levertijd|Verwachte levertijd|Levertijd volgens leverancier|Expected delivery(?: time)?|Stated delivery(?: time)?|Delivery time according to (?:the )?supplier)\s*:[^\n.!?]*(?:[.!?]|$)/gi, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 /** Calendar days quoted by CJ converted to working days (5 per 7). */
 export function workingDays(calendarDays: number) { return Math.ceil(calendarDays * 5 / 7); }

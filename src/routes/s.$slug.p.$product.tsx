@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { deliveryLabel } from "@/lib/cj";
+import { deliveryDescription, deliveryLabel } from "@/lib/cj";
 import { useOnline } from '@/components/site/AppInstall';
 import { useProductTranslations } from '@/lib/use-product-translations';
 
@@ -62,8 +62,9 @@ export const Route = createFileRoute("/s/$slug/p/$product")({
 function ProductPage() {
   const { slug } = Route.useParams();
   const { product: sourceProduct } = Route.useLoaderData();
-  const translate = useProductTranslations([sourceProduct]);
-  const product = translate(sourceProduct);
+  const displayProduct = sourceProduct.cj_origin && !sourceProduct.is_digital ? { ...sourceProduct, description: deliveryDescription(sourceProduct.description, sourceProduct.delivery_days) } : sourceProduct;
+  const translate = useProductTranslations([displayProduct]);
+  const product = translate(displayProduct);
   const { data } = useSuspenseQuery(shopQuery(slug));
   const { shop } = data;
   const online = useOnline();
@@ -93,7 +94,7 @@ function ProductPage() {
         {product.category && <p className="mt-4 text-sm font-semibold uppercase tracking-wide" style={{ color: shop.primary_color }}>{product.category}</p>}
         <h1 className="mt-1 text-3xl font-bold sm:text-4xl">{product.name}</h1>
         <p className="mt-3 text-2xl font-semibold">{formatPrice(product.price_cents)}</p>
-        {!product.is_digital && product.cj_origin && <p className="mt-2 text-sm text-muted-foreground">{deliveryLabel(product.cj_origin,lang)}</p>}
+        {!product.is_digital && product.cj_origin && <p className="mt-2 text-sm text-muted-foreground">{deliveryLabel(product.cj_origin,lang,product.delivery_days)}</p>}
         {product.is_digital && (
           <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-sm"><FileDown className="h-4 w-4" aria-hidden="true" />{t.digital}</p>
         )}
