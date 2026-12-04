@@ -45,16 +45,32 @@ export const getHome = createServerFn({ method: "GET" }).handler(async () => {
   return { shops: (data ?? []).map((r) => toShop(r as Record<string, unknown>)), domainShop:domain?.slug??null };
 });
 
+
+/** Read every active catalogue page; Supabase limits each response to 1,000 rows. */
+async function listShopProducts(sb: ReturnType<typeof publicClient>, shopId: string): Promise<PublicProduct[]> {
+  const products: PublicProduct[] = [];
+  for (let start = 0; ; start += 1000) {
+    const { data, error } = await sb.from("products").select(PRODUCT_COLS)
+      .eq("shop_id", shopId).eq("active", true)
+      .order("created_at").order("id").range(start, start + 999);
+    if (error) throw new Error("Kon producten niet laden");
+    const batch = (data ?? []) as PublicProduct[];
+    products.push(...batch);
+    if (batch.length < 1000) return products;
+  }
+}
+
 export const getShop = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ slug: z.string().min(1).max(60) }).parse(d))
   .handler(async ({ data }) => {
     const sb = publicClient();
     const { data: shop } = await sb.from("shops").select(SHOP_COLS).eq("slug", data.slug).maybeSingle();
     if (!shop) throw notFound();
-    const [{ data: products }, { data: pages }] = await Promise.all([
-      sb.from("products").select(PRODUCT_COLS).eq("shop_id", shop.id).order("created_at").limit(200),
+    const [products, { data: pages, error: pagesError }] = await Promise.all([
+      listShopProducts(sb, shop.id),
       sb.from("pages").select("slug, title").eq("shop_id", shop.id).order("created_at"),
     ]);
+    if (pagesError) throw new Error("Kon winkelpagina’s niet laden");
     return {
       shop: toShop(shop as Record<string, unknown>),
       products: (products ?? []) as PublicProduct[],
