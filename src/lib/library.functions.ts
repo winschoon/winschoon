@@ -23,9 +23,10 @@ export const saveLibraryReading=createServerFn({method:'POST'}).middleware([requ
 export const getRelated=createServerFn({method:'GET'}).inputValidator(d=>z.object({shopId:z.string().uuid(),category:z.string().nullable()}).parse(d)).handler(async({data})=>{
  const sb=publicClient();const cols='id, shop_id, name, slug, description, price_cents, image_url, category, is_digital, is_affiliate, affiliate_url, cj_origin, shop:shops!inner(slug,name,primary_color)';
  const base=()=>sb.from('products').select(cols).eq('active',true).neq('shop_id',data.shopId);
- const {data:match}=data.category ? await base().eq('category',data.category).limit(8) : {data:[]};
- const {data:fallback}=await base().limit(24);
- const seen=new Set<string>();return [...(match??[]),...(fallback??[])].filter(p=>{if(seen.has(p.id)) return false;seen.add(p.id);return true;}).slice(0,8);
+ // Recommendations must match the product category; never fill empty slots with unrelated products.
+ if(!data.category?.trim())return [];
+ const {data:match}=await base().eq('category',data.category).limit(8);
+ return match??[];
 });
 export const findLibraryReadings=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
  const [{data:admin},{data:{user}}]=await Promise.all([context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'}),context.supabase.auth.getUser()]);
