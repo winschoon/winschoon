@@ -25,9 +25,45 @@ export async function syncLibraryAudio(){
  }));
  return {checked,recordings,errors};
 }
+
+type FirstReading = {
+ language: ReadLang; page_url: string; audio_url: string | null;
+ segments: ReturnType<typeof parseOriginalReading>['segments'];
+ timeline: ReturnType<typeof parseOriginalReading>['timeline']; checked_at: string;
+};
+const firstReadings=new Map<string,{expires:number;result:Promise<FirstReading[]>}>();
+// Newly discovered books may be requested before the managed audio refresh runs.
+// Read only the published source; never replace an existing verified cache entry.
+async function firstReading(language:ReadLang,url:string):Promise<FirstReading[]>{
+ if(!isReadUrl(url))return [];
+ const key=language+':'+url;const previous=firstReadings.get(key);
+ if(previous&&previous.expires>Date.now())return previous.result;
+ if(firstReadings.size>=96)firstReadings.delete(firstReadings.keys().next().value!);
+ const result=(async()=>{
+  try{
+   const response=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(6000)});
+   if(!response.ok)return [];
+   const html=await response.text();if(html.length>2000000)return [];
+   const parsed=parseOriginalReading(html,url);
+   // Multi-part books are assembled by the managed refresh, never shown partially.
+   if(!parsed.segments.length||parsed.parts.some(part=>part!==url))return [];
+   return [{language,page_url:url,audio_url:parsed.audio_url,segments:parsed.segments,timeline:parsed.timeline,checked_at:new Date().toISOString()}];
+  }catch{return [];}
+ })();
+ firstReadings.set(key,{expires:Date.now()+300000,result});return result;
+}
+
 export async function readCachedLibraryAudio(productId:string){
  const {publicClient}=await import('./public.server');
  const {data,error}=await publicClient().from('library_recordings').select('language,page_url,audio_url,segments,timeline,checked_at').eq('product_id',productId);
  if(error)throw new Error('Luisterversies laden mislukt');
- return (data??[]).sort((a,b)=>readingPart(a.page_url)-readingPart(b.page_url));
+ if(data?.length)return data.sort((a,b)=>readingPart(a.page_url)-readingPart(b.page_url));
+ // Public RLS must also permit the book itself before any source is fetched.
+ const {data:book,error:bookError}=await publicClient().from('library_products').select('read_url_nl,read_url_en,read_url_ps').eq('id',productId).maybeSingle();
+ if(bookError)throw new Error('Leesbronnen laden mislukt');
+ if(!book)return [];
+ const fresh=await Promise.all((['nl','en','ps'] as ReadLang[]).map(language=>{
+  const url=book[`read_url_${language}`];return url?firstReading(language,url):Promise.resolve([]);
+ }));
+ return fresh.flat();
 }
