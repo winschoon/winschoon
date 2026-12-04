@@ -48,6 +48,21 @@ async function nicheTerms(shopId: string, s: Settings) {
   const menu = Array.isArray(data?.menu) ? data.menu.filter((m): m is string => typeof m === 'string').flatMap(m => m.split('>')) : [];
   return [...s.keywords, ...menu, ...(data?.niche ? [data.niche] : [])];
 }
+
+/** Bounded supplier requests: Zorgkast may try two alternatives when the first variant is sold out. */
+async function stockedVariant(
+ variants: Array<{vid:string;variantSellPrice:number;variantImage?:string|null}>,
+ s:Settings,call:(path:string,body?:unknown)=>Promise<unknown>,limit:number,
+){
+ for(const variant of variants.filter(v=>v.variantSellPrice>0).slice(0,limit)){
+  const stock=stocksSchema.parse(await call('product/stock/queryByVid?vid='+encodeURIComponent(variant.vid)));
+  const eligible=stock.filter(w=>w.totalInventoryNum>=s.min_stock);
+  const warehouse=(s.prefer_eu?eligible.find(w=>EU_COUNTRIES.has(w.countryCode)):undefined)??eligible[0];
+  if(warehouse)return {variant,warehouse};
+ }
+ return null;
+}
+
 /** Full supplier and quality check. Nothing is stored unless it passes; rejections are only logged. */
 async function evaluateCandidate(s: Settings, call: (path: string, body?: unknown) => Promise<unknown>, candidate: Candidate): Promise<{ ok: false; reason: string } | { ok: true; product: Evaluated }> {
   const { supabaseAdmin: sb } = await import('@/integrations/supabase/client.server');
@@ -59,11 +74,11 @@ async function evaluateCandidate(s: Settings, call: (path: string, body?: unknow
   // Enforce shop relevance for both AI and rule checks, before expensive supplier calls.
   // A placeholder's own name must not authorize an unrelated replacement.
   if (!nicheFit(categoryText, await nicheTerms(s.shop_id, s))) return { ok:false, reason:'Past niet bij de niche van de winkel' };
-  const variant = detail.variants.find(v => v.variantSellPrice > 0); if (!variant) return { ok:false, reason:'Geen prijs' };
-  const stock = stocksSchema.parse(await call('product/stock/queryByVid?vid=' + encodeURIComponent(variant.vid)));
-  const eligible = stock.filter(w => w.totalInventoryNum >= s.min_stock);
-  const warehouse = (s.prefer_eu ? eligible.find(w => EU_COUNTRIES.has(w.countryCode)) : undefined) ?? eligible[0];
-  if (!warehouse) return { ok:false, reason:'Onvoldoende voorraad' };
+  if (!detail.variants.some(v => v.variantSellPrice > 0)) return { ok:false, reason:'Geen prijs' };
+  const { data: shop } = await sb.from('shops').select('language,slug').eq('id',s.shop_id).single(); if (!shop) throw new Error('Shop not found');
+  const stocked=await stockedVariant(detail.variants,s,call,shop.slug==='zorgkast'?3:1);
+  if (!stocked) return { ok:false, reason:'Onvoldoende voorraad' };
+  const {variant,warehouse}=stocked;
   const freight = freightSchema.parse(await call('logistic/freightCalculate',{ startCountryCode:warehouse.countryCode,endCountryCode:s.destination_country,products:[{ vid:variant.vid,quantity:1 }] }));
   const quote = freight.filter(q => { const d = daysOf(q.logisticAging); return d !== null && workingDays(d) <= s.max_delivery_days; }).sort((a,b) => a.logisticPrice-b.logisticPrice)[0];
   if (!quote) return { ok:false, reason:`Levertijd langer dan ${s.max_delivery_days} werkdagen` };
@@ -73,7 +88,6 @@ async function evaluateCandidate(s: Settings, call: (path: string, body?: unknow
   if (price < CJ_MIN_PHYSICAL_PRICE_CENTS) return { ok:false, reason:'Verkoopprijs onder €15 inclusief verzending' };
   const images = [...new Set([variant.variantImage,detail.productImage,...(detail.productImageSet ?? []),candidate.bigImage].filter((v):v is string => typeof v === 'string' && imageAllowed(v)))].slice(0,5);
   if (!images.length) return { ok:false, reason:'Geen productfoto' };
-  const { data: shop } = await sb.from('shops').select('language').eq('id',s.shop_id).single(); if (!shop) throw new Error('Shop not found');
   const plain = (detail.description ?? '').replace(/<[^>]*>/g,' ').replace(/[ \t]+/g,' ').trim().slice(0,2000);
   let title = shortTitle(detail.productNameEn || candidate.nameEn), description = plain, category: string | null = null, google: string | null = null, imageIndex = 0, ruleChecked = false;
   try {
