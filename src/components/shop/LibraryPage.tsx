@@ -4,7 +4,7 @@ import { ZorgkastLibraryPage } from './ZorgkastLibraryPage';
 import {Link} from '@tanstack/react-router';
 import {Headphones} from 'lucide-react';
 import {Button} from '@/components/ui/button';
-import {libraryPrice,readUrlFor,libraryImages,isReadUrl,type LibraryProduct,type ReadLang} from '@/lib/library';
+import {libraryPrice,libraryReadingSource,readUrlFor,libraryImages,isReadUrl,type LibraryProduct,type ReadLang} from '@/lib/library';
 import {formatPrice} from '@/lib/format';
 import {useLang} from '@/lib/i18n';
 import {RelatedProducts} from './RelatedProducts';
@@ -13,7 +13,11 @@ import {ReadAlongPlayer} from './ReadAlongPlayer';
 import {LibraryDownloadButton} from './LibraryDownloadButton';
 function Price({p}:{p:LibraryProduct}){return <div className="flex flex-wrap items-center gap-3"><strong className="text-2xl">{formatPrice(libraryPrice(p.original_price))}</strong></div>;}
 export function LibraryPage({product:p,slug,shopId,reading=false,mode='read'}:{product:LibraryProduct;slug:string;shopId:string;reading?:boolean;mode?:'read'|'listen'}){
- const {lang,setLang}=useLang();const readLang:ReadLang=lang==='fa'?'nl':lang;const readUrl=readUrlFor(p,readLang);const images=libraryImages(p.images);const own=p[`read_url_${readLang}`];const effectiveLanguage:ReadLang|null=own&&isReadUrl(own)?readLang:readUrl?'nl':null;
+ const {lang,setLang}=useLang();const readLang:ReadLang=lang==='fa'?'nl':lang;const source = slug === 'zorgkast' ? null : libraryReadingSource(p, readLang);
+ const readUrl = slug === 'zorgkast' ? readUrlFor(p, readLang) : source?.url;
+ const images = libraryImages(p.images);
+ const own = p[`read_url_${readLang}`];
+ const effectiveLanguage = source?.language ?? (own && isReadUrl(own) ? readLang : readUrl ? 'nl' : null);
  const languages: [ReadLang,string][]=[['nl','Nederlands'],['en','English'],['ps','پښتو']];
  if(slug==='zorgkast'&&reading&&zorgkastReadingFamilies(p.title).length)return <ZorgkastReader product={p}/>;
  if(slug==='zorgkast'&&!reading)return <ZorgkastLibraryPage product={p}/>;
