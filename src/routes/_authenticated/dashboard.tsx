@@ -1,7 +1,7 @@
 import { pageMeta } from "@/lib/metadata";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Plus, ExternalLink } from "lucide-react";
+import { Plus, ExternalLink, BarChart3, Megaphone, ShoppingBag } from "lucide-react";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { ShopLogo } from "@/components/shop/ShopLogo";
 import { SignOut } from "@/components/dashboard/SignOut";
@@ -18,7 +18,13 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 });
 
 function Dashboard() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const labels = {
+    nl: { results: 'Resultaten', marketing: 'Marketing', supplier: 'CJ-import' },
+    en: { results: 'Results', marketing: 'Marketing', supplier: 'CJ import' },
+    ps: { results: 'پایلې', marketing: 'بازارموندنه', supplier: 'د CJ واردات' },
+    fa: { results: 'نتایج', marketing: 'بازاریابی', supplier: 'واردات CJ' },
+  }[lang];
   const { data } = useSuspenseQuery(myShopsQuery);
   const user = useSessionUser();
   return (
@@ -44,6 +50,12 @@ function Dashboard() {
               <div className="mt-4 flex items-center justify-between">
                 <Link to="/beheer/$shopId" params={{ shopId: s.id }} search={{ tab: "products" }} className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-ink-foreground">Beheren</Link>
                 <Link to="/s/$slug" params={{ slug: s.slug }} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline"><ExternalLink className="h-4 w-4" />{s.published ? "Bekijk" : "Concept"}</Link>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-3">
+                <Link to="/beheer/$shopId" params={{ shopId: s.id }} search={{ tab: "orders" }} className="inline-flex items-center gap-1 rounded-md px-2 py-2 text-sm hover:bg-muted"><ShoppingBag className="size-4" aria-hidden="true" />{t.orders}</Link>
+                <Link to="/beheer/$shopId" params={{ shopId: s.id }} search={{ tab: "results" }} className="inline-flex items-center gap-1 rounded-md px-2 py-2 text-sm hover:bg-muted"><BarChart3 className="size-4" aria-hidden="true" />{labels.results}</Link>
+                {s.role !== 'viewer' && <Link to="/beheer/$shopId" params={{ shopId: s.id }} search={{ tab: "marketing" }} className="inline-flex items-center gap-1 rounded-md px-2 py-2 text-sm hover:bg-muted"><Megaphone className="size-4" aria-hidden="true" />{labels.marketing}</Link>}
+                {s.role === 'owner' && <Link to="/beheer/$shopId" params={{ shopId: s.id }} search={{ tab: "cj" }} className="rounded-md px-2 py-2 text-sm hover:bg-muted">{labels.supplier}</Link>}
               </div>
             </div>
           ))}
