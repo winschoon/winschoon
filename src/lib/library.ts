@@ -13,6 +13,16 @@ export function libraryPdfProduct<T extends { slug: string; is_digital: boolean 
 }
 export function isReadUrl(url:string){try{const u=new URL(url);return u.protocol==='https:'&&u.hostname==='www.winschoon.com'&&!u.port&&!u.username&&!u.password&&/^\/pages\/gratis-lezen-[a-z0-9-]+-(nl|en|ps)(-deel-\d+)?$/.test(u.pathname)&&!u.search&&!u.hash;}catch{return false;}}
 export function readUrlFor(p:{read_url_nl:string|null;read_url_en:string|null;read_url_ps:string|null},lang:ReadLang){const own=p[`read_url_${lang}`];if(own&&isReadUrl(own)) return own;const nl=p.read_url_nl;return nl&&isReadUrl(nl)?nl:null;}
+
+export function libraryReadingSource(product: Pick<LibraryProduct, 'read_url_nl' | 'read_url_en' | 'read_url_ps'>, language: ReadLang) {
+  const languages: ReadLang[] = [language, 'nl', 'en', 'ps'];
+  for (const candidate of languages) {
+    const url = product[`read_url_${candidate}`];
+    if (url && isReadUrl(url)) return { language: candidate, url };
+  }
+  return null;
+}
+
 export function libraryImages(images:unknown):string[]{return Array.isArray(images)?images.filter((x):x is string=>typeof x==='string'):[];}
 
 function readingKey(value:string){return value.replace(/&#(\d+);/g,(_,n:string)=>String.fromCodePoint(Number(n))).replace(/&#x([a-f0-9]+);/gi,(_,n:string)=>String.fromCodePoint(parseInt(n,16))).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
