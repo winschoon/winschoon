@@ -1,0 +1,3 @@
+import {publicClient} from './public.server';
+export const PUBLIC_SHOP_COLUMNS='id, slug, name, slogan, niche, about, language, theme, primary_color, accent_color, logo_svg, logo_url, logo_variants, menu, features, contact_email, is_demo, requested_domain, verified_domain, google_verification, title_template, banner_url, managed_by';
+export async function publishedShops(){const sb=publicClient();const shops=[];for(let start=0;;start+=500){const{data,error}=await sb.from('shops').select(PUBLIC_SHOP_COLUMNS).eq('published',true).order('is_demo',{ascending:false}).order('created_at').order('id').range(start,start+499);if(error)throw new Error('Winkellijst niet beschikbaar');shops.push(...(data??[]));if((data?.length??0)<500)return shops;}}

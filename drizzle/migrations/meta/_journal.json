@@ -323,6 +323,13 @@
       "when": 1796080778120,
       "tag": "0045_dari_translations_and_25_shop_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1796455137792,
+      "tag": "0046_private_shop_pdfs_and_paid_download_tokens",
+      "breakpoints": true
     }
   ]
 }
