@@ -57,6 +57,8 @@ function ShopLayout() {
   const label = (text: string) => slug === 'zorgkast' ? zorgkastText(text, lang) : text;
   const { data } = useSuspenseQuery(shopQuery(slug));
   const { shop, pages } = data;
+  const categories = data.products.map(p => p.category);
+  const showDigitalInFooter = slug === 'weekvonkje' && categories.includes('Digitaal');
   return (
     <ShopEditorProvider shop={shop}><div
       className={`shop-theme-${shop.theme} shop-signature min-h-screen bg-background text-foreground`}
@@ -74,7 +76,7 @@ function ShopLayout() {
         </div>
         <div className="mx-auto max-w-6xl px-4 pb-3 sm:hidden"><SearchBar shop={slug} size="sm" /></div>
         <Editable target={{ kind: "menu" }} label="Menu aanpassen" className="mx-auto max-w-6xl">{(
-          <ShopMenu entries={shop.menu} slug={slug} categories={data.products.map((p) => p.category)} />
+          <ShopMenu entries={shop.menu} slug={slug} categories={showDigitalInFooter ? categories.filter(category => category !== 'Digitaal') : categories} />
         )}</Editable>
       </header>
       <ShopAppInstall shop={shop} />
@@ -84,6 +86,7 @@ function ShopLayout() {
       <footer className="mt-16 border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground">
           <div className="flex flex-wrap gap-4">
+            {showDigitalInFooter && <Link to="/s/$slug" params={{ slug }} search={{ cat: 'Digitaal' }} className="hover:underline">Digitale producten</Link>}
             {pages.map((p) => (
               <Link key={p.slug} to="/s/$slug/pagina/$page" params={{ slug, page: p.slug }} className="hover:underline">{label(p.title)}</Link>
             ))}
