@@ -25,7 +25,20 @@ export const getCjAdmin=createServerFn({method:'GET'}).middleware([requireSupaba
   const {data:decisions,error:decisionError}=await sb.from('cj_imports').select('shop_id,status,reason,product_id').eq('import_day',summaryDay).in('shop_id',(shops??[]).map(s=>s.id)).limit(5000);if(decisionError)throw new Error('Importresultaten niet beschikbaar');
   const summary=(shops??[]).map(shop=>{const items=(decisions??[]).filter(r=>r.shop_id===shop.id);const skippedRows=items.filter(r=>r.reason===BELOW_MEDIAN);const rejectedRows=items.filter(r=>r.status==='rejected'&&r.reason!==BELOW_MEDIAN);const counts=new Map<string,number>();for(const r of [...rejectedRows,...items.filter(r=>r.status==='draft'&&r.reason)])for(const part of (r.reason??'').split('; '))counts.set(part,(counts.get(part)??0)+1);
     return {...shop,imported:items.filter(r=>r.product_id).length,published:items.filter(r=>r.status==='published').length,rejected:rejectedRows.length,skipped:skippedRows.length,reasons:[...counts].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([r,n])=>`${r} (${n}×)`),pending:today.some(r=>r.shop_id===shop.id&&['retry','running'].includes(r.status))};});
-  return {runs:runs??[],summary,summaryDay,rate:rate??null,retryAt:retry?.retry_at??null,paused:runtime?.paused_reason??null,connected:!!account?.expires_at,keySet:!!process.env['CJ_API_KEY']};
+  const {data:ownedShops,error:ownedError}=await context.supabase.from('shops').select('id,name,slug').eq('owner_id',context.userId).order('name');
+  if(ownedError)throw new Error('Winkels voor bestellingen niet beschikbaar');
+  const ownedShopIds=(ownedShops??[]).map(s=>s.id);
+  const {data:fulfillments,error:fulfillmentError}=ownedShopIds.length?await context.supabase.from('cj_fulfillments').select('order_id,shop_id,status,cj_order_id,tracking_number,reason,updated_at').in('shop_id',ownedShopIds).in('status',['queued','created','blocked','submitting']).order('updated_at',{ascending:false}).limit(100):{data:[],error:null};
+  if(fulfillmentError)throw new Error('CJ-bestellingen niet beschikbaar');
+  const orderIds=(fulfillments??[]).map(f=>f.order_id);
+  const {data:orders,error:ordersError}=orderIds.length?await context.supabase.from('orders').select('id,shop_id,customer_name,total_cents,items,created_at,status,payment_verified_at').in('id',orderIds):{data:[],error:null};
+  if(ordersError)throw new Error('Klantbestellingen niet beschikbaar');
+  const fulfillmentQueue=(fulfillments??[]).map(f=>{
+    const order=(orders??[]).find(o=>o.id===f.order_id);
+    const shop=(ownedShops??[]).find(s=>s.id===f.shop_id);
+    return {orderId:f.order_id,storeName:shop?.name??'—',storeSlug:shop?.slug??'',cjStatus:f.status,cjOrderId:f.cj_order_id,trackingNumber:f.tracking_number,reason:f.reason,updatedAt:f.updated_at,orderDate:order?.created_at??null,customerName:order?.customer_name??'',customerTotalCents:order?.total_cents??0,items:order?.items??[],paymentVerified:!!order?.payment_verified_at};
+  }).filter(o=>o.paymentVerified);
+  return {runs:runs??[],summary,summaryDay,rate:rate??null,retryAt:retry?.retry_at??null,paused:runtime?.paused_reason??null,connected:!!account?.expires_at,keySet:!!process.env['CJ_API_KEY'],fulfillmentQueue};
 });
 export const runAllCjNow=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
   const {data:admin}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});if(!admin)throw new Error('Geen toegang');
