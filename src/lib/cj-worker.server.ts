@@ -51,7 +51,7 @@ async function nicheTerms(shopId: string, s: Settings) {
 
 /** Bounded supplier requests: Zorgkast may try two alternatives when the first variant is sold out. */
 async function stockedVariant(
- variants: Array<{vid:string;variantSellPrice:number;variantImage?:string|null}>,
+ variants: Array<{vid:string;variantSellPrice:number;variantImage?:string|null|undefined}>,
  s:Settings,call:(path:string,body?:unknown)=>Promise<unknown>,limit:number,
 ){
  for(const variant of variants.filter(v=>v.variantSellPrice>0).slice(0,limit)){

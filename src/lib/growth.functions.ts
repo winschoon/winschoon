@@ -28,7 +28,7 @@ export const setShopApp = createServerFn({ method: 'POST' }).middleware([require
   if (!app) throw new Error('Onbekende app');
   if (app.needs_setup && data.enabled) throw new Error('Deze app heeft eerst een koppeling nodig.');
   if (data.key === 'analytics' && data.settings) { const ga = data.settings['ga_id']; if (typeof ga === 'string' && ga && !isGaId(ga)) throw new Error('Gebruik een meet-ID zoals G-ABC123XYZ'); }
-  const { error } = await sb.from('shop_apps').upsert({ shop_id: data.shopId, app_key: data.key, enabled: data.enabled, ...(data.settings ? { settings: data.settings as Json } : {}), updated_at: new Date().toISOString() });
+  const { error } = await sb.from('shop_apps').upsert({ shop_id: data.shopId, app_key: data.key, enabled: data.enabled, ...(data.settings ? { settings: data.settings as NonNullable<Json> } : {}), updated_at: new Date().toISOString() });
   if (error) throw new Error('Opslaan mislukt');
   return { ok: true };
 });
