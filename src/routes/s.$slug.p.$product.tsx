@@ -8,7 +8,7 @@ import { getOrderDownloads } from "@/lib/payments.functions";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ExternalLink, FileDown } from "lucide-react";
+import { ExternalLink, FileDown, Truck, ShieldCheck, Download } from "lucide-react";
 import { ProductVisual } from "@/components/shop/ProductVisual";
 import { shopQuery } from "@/lib/queries";
 import { relatedQuery } from "@/lib/library-queries";
@@ -94,6 +94,12 @@ function ProductPage() {
         {product.category && <p className="mt-4 text-sm font-semibold uppercase tracking-wide" style={{ color: shop.primary_color }}>{product.category}</p>}
         <h1 className="mt-1 text-3xl font-bold sm:text-4xl">{product.name}</h1>
         <p className="mt-3 text-2xl font-semibold">{formatPrice(product.price_cents)}</p>
+        {!product.is_affiliate && <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground" aria-label={lang==='nl'?'Voordelen':'Benefits'}>
+          {product.is_digital
+            ? <li className="inline-flex items-center gap-1.5"><Download className="h-4 w-4" aria-hidden="true" />{lang==='nl'?'Direct downloaden na betaling':'Instant download after payment'}</li>
+            : <li className="inline-flex items-center gap-1.5"><Truck className="h-4 w-4" aria-hidden="true" />{lang==='nl'?'Gratis verzending':'Free shipping'}</li>}
+          <li className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4" aria-hidden="true" />{lang==='nl'?'Veilig betalen via Stripe':'Secure payment via Stripe'}</li>
+        </ul>}
         {!product.is_digital && product.cj_origin && <p className="mt-2 text-sm text-muted-foreground">{deliveryLabel(product.cj_origin,lang,product.delivery_days)}</p>}
         {product.is_digital && (
           <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-sm"><FileDown className="h-4 w-4" aria-hidden="true" />{t.digital}</p>
