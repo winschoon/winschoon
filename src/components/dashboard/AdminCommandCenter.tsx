@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { commandCenterShopStats } from '@/lib/command-center.functions';
+import { commandCenterShopStats, commandCenterAutomation } from '@/lib/command-center.functions';
 import { Activity, ShoppingBag, Megaphone, BookOpen, Tags, Store, ListChecks, Gauge, Star } from 'lucide-react';
 
 type ShopLink = { id: string; name: string; slug: string };
@@ -59,6 +59,7 @@ export function AdminCommandCenter({ shops, productCount, orderCount, openSuppor
       </div>
 
       <ShopBars />
+      <AutomationStatus />
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <div id="advertentiemaker" className="app-item">
@@ -98,6 +99,31 @@ function ShopBars() {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+function AutomationStatus() {
+  const load = useServerFn(commandCenterAutomation);
+  const { data } = useQuery({ queryKey: ['command-center-automation'], queryFn: () => load() });
+  if (!data?.length) return null;
+  const now = Date.now();
+  const fmt = new Intl.DateTimeFormat('nl-NL', { timeZone: 'Europe/Amsterdam', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return (
+    <div className="app-item mt-4">
+      <p className="font-semibold">Automatisering</p>
+      <p className="text-sm text-muted-foreground">Wanneer elk onderdeel voor het laatst iets deed. Rood = langer stil dan normaal.</p>
+      <ul className="mt-3 space-y-2 text-sm">
+        {data.map((r) => {
+          const ok = !!r.at && now - Date.parse(r.at) <= r.maxHours * 3600000;
+          return (
+            <li key={r.label} className="flex flex-wrap justify-between gap-2">
+              <span>{r.label}</span>
+              <span className={ok ? 'font-semibold text-emerald-700' : 'font-semibold text-red-700'}>{r.at ? `${ok ? 'Aan' : 'Stil sinds'} · ${fmt.format(new Date(r.at))}` : 'Nog nooit'}</span>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
