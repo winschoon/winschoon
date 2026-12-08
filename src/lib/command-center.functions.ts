@@ -42,7 +42,7 @@ export const commandCenterAutomation = createServerFn({ method: "GET" })
       { label: "Nieuw product toegevoegd (CJ / n8n)", at: product.data?.created_at ?? null, maxHours: 26 },
       { label: "CJ-verwerking", at: cj.data?.created_at ?? null, maxHours: 26 },
       { label: "Dagelijkse winkelcontrole", at: quality.data?.finished_at ?? null, maxHours: 36 },
-      { label: "Social media-post geplaatst", at: social.data?.published_at ?? null, maxHours: 26 },
+      { label: "Post via Marketingcentrum (n8n-posts tellen hier niet mee)", at: social.data?.published_at ?? null, maxHours: 24 * 30 },
       { label: "Laatste bezoeker in een winkel", at: visit.data?.created_at ?? null, maxHours: 26 },
     ];
   });
