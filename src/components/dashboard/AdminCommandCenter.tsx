@@ -1,4 +1,7 @@
 import { Link } from '@tanstack/react-router';
+import { useQuery } from '@tanstack/react-query';
+import { useServerFn } from '@tanstack/react-start';
+import { commandCenterShopStats } from '@/lib/command-center.functions';
 import { Activity, ShoppingBag, Megaphone, BookOpen, Tags, Store, ListChecks, Gauge, Star } from 'lucide-react';
 
 type ShopLink = { id: string; name: string; slug: string };
@@ -9,7 +12,6 @@ const verse = 'إِن تُقْرِضُوا اللَّهَ قَرْضًا حَس�
 
 const actions = [
   'CJ Wallet opwaarderen en "Auto Pay Order" aanzetten, zodat bestellingen direct worden betaald en verstuurd',
-  'Bibliotheek-pdf’s uit de Google Shopping-feed halen',
   'Per winkel een korte gids en FAQ voor Google en AI-assistenten',
 ];
 
@@ -56,6 +58,8 @@ export function AdminCommandCenter({ shops, productCount, orderCount, openSuppor
         })}
       </div>
 
+      <ShopBars />
+
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <div id="advertentiemaker" className="app-item">
           <p className="flex items-center gap-2 font-semibold"><Megaphone className="h-4 w-4" />Advertentiemaker</p>
@@ -72,5 +76,28 @@ export function AdminCommandCenter({ shops, productCount, orderCount, openSuppor
         </div>
       </div>
     </section>
+  );
+}
+
+function ShopBars() {
+  const load = useServerFn(commandCenterShopStats);
+  const { data } = useQuery({ queryKey: ['command-center-shops'], queryFn: () => load() });
+  if (!data?.length) return null;
+  const sorted = [...data].sort((a, b) => b.physical - a.physical);
+  const max = Math.max(1, ...sorted.map((s) => s.physical));
+  return (
+    <div className="app-item mt-6">
+      <p className="font-semibold">Winkels</p>
+      <p className="text-sm text-muted-foreground">Actieve fysieke producten per winkel (balk) en digitale producten (pdf)</p>
+      <div className="mt-3 space-y-2">
+        {sorted.map((s) => (
+          <div key={s.id} className="grid grid-cols-[7.5rem_1fr_6.5rem] items-center gap-3 text-sm">
+            <span className="truncate font-medium">{s.name}</span>
+            <div className="h-3 rounded bg-secondary"><div className="h-3 rounded bg-primary" style={{ width: `${Math.round((s.physical / max) * 100)}%` }} /></div>
+            <span className="text-right text-muted-foreground">{s.physical} · {s.digital} pdf</span>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
