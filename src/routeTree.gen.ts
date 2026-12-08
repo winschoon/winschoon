@@ -30,6 +30,7 @@ import { Route as HulpSjablonenRouteImport } from './routes/hulp_.sjablonen'
 import { Route as KCodeRouteImport } from './routes/k.$code'
 import { Route as MediaSplatRouteImport } from './routes/media.$'
 import { Route as SSlugRouteImport } from './routes/s.$slug'
+import { Route as AuthenticatedAdminAdvertentiemakerRouteImport } from './routes/_authenticated/admin_.advertentiemaker'
 import { Route as AuthenticatedAdminLiveRouteImport } from './routes/_authenticated/admin_.live'
 import { Route as AuthenticatedBeheerShopIdRouteImport } from './routes/_authenticated/beheer.$shopId'
 import { Route as AuthenticatedMarktBeheerRouteImport } from './routes/_authenticated/markt_.beheer'
@@ -163,6 +164,12 @@ const SSlugRoute = SSlugRouteImport.update({
   path: '/s/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminAdvertentiemakerRoute =
+  AuthenticatedAdminAdvertentiemakerRouteImport.update({
+    id: '/admin_/advertentiemaker',
+    path: '/admin/advertentiemaker',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminLiveRoute = AuthenticatedAdminLiveRouteImport.update({
   id: '/admin_/live',
   path: '/admin/live',
@@ -335,6 +342,7 @@ export interface FileRoutesByFullPath {
   '/k/$code': typeof KCodeRoute
   '/media/$': typeof MediaSplatRoute
   '/s/$slug': typeof SSlugRouteWithChildren
+  '/admin/advertentiemaker': typeof AuthenticatedAdminAdvertentiemakerRoute
   '/admin/live': typeof AuthenticatedAdminLiveRoute
   '/beheer/$shopId': typeof AuthenticatedBeheerShopIdRoute
   '/markt/beheer': typeof AuthenticatedMarktBeheerRoute
@@ -384,6 +392,7 @@ export interface FileRoutesByTo {
   '/hulp/sjablonen': typeof HulpSjablonenRoute
   '/k/$code': typeof KCodeRoute
   '/media/$': typeof MediaSplatRoute
+  '/admin/advertentiemaker': typeof AuthenticatedAdminAdvertentiemakerRoute
   '/admin/live': typeof AuthenticatedAdminLiveRoute
   '/beheer/$shopId': typeof AuthenticatedBeheerShopIdRoute
   '/markt/beheer': typeof AuthenticatedMarktBeheerRoute
@@ -435,6 +444,7 @@ export interface FileRoutesById {
   '/k/$code': typeof KCodeRoute
   '/media/$': typeof MediaSplatRoute
   '/s/$slug': typeof SSlugRouteWithChildren
+  '/_authenticated/admin_/advertentiemaker': typeof AuthenticatedAdminAdvertentiemakerRoute
   '/_authenticated/admin_/live': typeof AuthenticatedAdminLiveRoute
   '/_authenticated/beheer/$shopId': typeof AuthenticatedBeheerShopIdRoute
   '/_authenticated/markt_/beheer': typeof AuthenticatedMarktBeheerRoute
@@ -487,6 +497,7 @@ export interface FileRouteTypes {
     | '/k/$code'
     | '/media/$'
     | '/s/$slug'
+    | '/admin/advertentiemaker'
     | '/admin/live'
     | '/beheer/$shopId'
     | '/markt/beheer'
@@ -536,6 +547,7 @@ export interface FileRouteTypes {
     | '/hulp/sjablonen'
     | '/k/$code'
     | '/media/$'
+    | '/admin/advertentiemaker'
     | '/admin/live'
     | '/beheer/$shopId'
     | '/markt/beheer'
@@ -586,6 +598,7 @@ export interface FileRouteTypes {
     | '/k/$code'
     | '/media/$'
     | '/s/$slug'
+    | '/_authenticated/admin_/advertentiemaker'
     | '/_authenticated/admin_/live'
     | '/_authenticated/beheer/$shopId'
     | '/_authenticated/markt_/beheer'
@@ -804,6 +817,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin_/advertentiemaker': {
+      id: '/_authenticated/admin_/advertentiemaker'
+      path: '/admin/advertentiemaker'
+      fullPath: '/admin/advertentiemaker'
+      preLoaderRoute: typeof AuthenticatedAdminAdvertentiemakerRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin_/live': {
       id: '/_authenticated/admin_/live'
       path: '/admin/live'
@@ -1007,6 +1027,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedNieuwRoute: typeof AuthenticatedNieuwRoute
+  AuthenticatedAdminAdvertentiemakerRoute: typeof AuthenticatedAdminAdvertentiemakerRoute
   AuthenticatedAdminLiveRoute: typeof AuthenticatedAdminLiveRoute
   AuthenticatedBeheerShopIdRoute: typeof AuthenticatedBeheerShopIdRoute
   AuthenticatedMarktBeheerRoute: typeof AuthenticatedMarktBeheerRoute
@@ -1016,6 +1037,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedNieuwRoute: AuthenticatedNieuwRoute,
+  AuthenticatedAdminAdvertentiemakerRoute:
+    AuthenticatedAdminAdvertentiemakerRoute,
   AuthenticatedAdminLiveRoute: AuthenticatedAdminLiveRoute,
   AuthenticatedBeheerShopIdRoute: AuthenticatedBeheerShopIdRoute,
   AuthenticatedMarktBeheerRoute: AuthenticatedMarktBeheerRoute,
