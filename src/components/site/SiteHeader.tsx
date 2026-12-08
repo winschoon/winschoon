@@ -16,6 +16,12 @@ export function SiteHeader() {
         <nav className="flex min-w-0 items-center gap-2 text-sm">
           <Link to="/markt" className="rounded-full px-2 py-1.5 hover:bg-secondary">Markt</Link>
           <Link to="/hulp" className="hidden rounded-full px-3 py-1.5 hover:bg-secondary sm:inline">{t.help}</Link>
+          {user?.email?.toLowerCase() === "shop@winschoon.com" && (
+            <>
+              <Link to="/admin" className="hidden rounded-full px-3 py-1.5 hover:bg-secondary md:inline">Commandocentrum</Link>
+              <Link to="/admin/advertentiemaker" className="hidden rounded-full px-3 py-1.5 hover:bg-secondary md:inline">Advertentiemaker</Link>
+            </>
+          )}
           <LangSwitcher />
           {user ? (
             <Link to="/dashboard" className="rounded-full bg-ink px-4 py-1.5 font-medium text-ink-foreground">{t.dashboard}</Link>
