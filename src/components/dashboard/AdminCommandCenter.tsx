@@ -3,10 +3,8 @@ import { Activity, ShoppingBag, Megaphone, BookOpen, Tags, Store, ListChecks, Ga
 
 type ShopLink = { id: string; name: string; slug: string };
 
-const duas = [
-  'بِسْمِ اللهِ تَوَكَّلْتُ عَلَى اللهِ',
-  'اَللّٰهُمَّ إِنِّيْ أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا',
-];
+const topDua = 'بِسْمِ اللهِ تَوَكَّلْتُ عَلَى اللهِ';
+const dua = 'اَللّٰهُمَّ إِنِّيْ أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا';
 const verse = 'إِن تُقْرِضُوا اللَّهَ قَرْضًا حَسَنًا يُضَاعِفْهُ لَكُمْ وَيَغْفِرْ لَكُمْ ۚ وَاللَّهُ شَكُورٌ حَلِيمٌ ۝ عَالِمُ الْغَيْبِ وَالشَّهَادَةِ الْعَزِيزُ الْحَكِيمُ';
 
 const actions = [
@@ -30,12 +28,11 @@ export function AdminCommandCenter({ shops, productCount, orderCount, openSuppor
   return (
     <section className="mb-8">
       <div className="rounded-2xl bg-[#163F32] px-6 py-6 text-center text-[#F6F1E4]" style={{ fontFamily: 'Vazirmatn, serif' }}>
-        <p lang="ar" dir="rtl" className="text-3xl leading-relaxed sm:text-4xl">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
+        <p lang="ar" dir="rtl" className="text-3xl leading-relaxed sm:text-4xl">{topDua}</p>
         <div className="mx-auto my-3 h-px w-28 bg-[#B8873B]" />
-        <div className="flex flex-wrap justify-center gap-x-10 gap-y-2">
-          {duas.map((d) => <p key={d} lang="ar" dir="rtl" className="text-xl leading-relaxed">{d}</p>)}
-        </div>
-        <p lang="ar" dir="rtl" className="mt-3 border-t border-white/15 pt-3 text-lg leading-relaxed">{verse}</p>
+        <p lang="ar" dir="rtl" className="text-xl leading-relaxed sm:text-2xl">{dua}</p>
+        <div className="mx-auto my-3 h-px w-16 bg-[#B8873B]/60" />
+        <p lang="ar" dir="rtl" className="mx-auto max-w-3xl text-lg leading-loose">{verse}</p>
       </div>
 
       <h2 className="mt-8 text-2xl font-bold">Commandocentrum</h2>
