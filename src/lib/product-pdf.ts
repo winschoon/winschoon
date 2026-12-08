@@ -21,6 +21,12 @@ export function isPrivateProductPdf(path: string, shopId: string) {
   return path.startsWith(`${shopId}/`) && /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.pdf$/.test(path);
 }
 
+/** A stored product PDF in another shop's folder (e.g. shared library copies). Callers must check that the folder's shop has the same owner. */
+export function sharedProductPdfFolder(path: string): string | null {
+  const m = /^([0-9a-f-]{36})\/[0-9a-f-]{36}\.pdf$/.exec(path);
+  return m ? m[1] ?? null : null;
+}
+
 export function decodeProductPdf(input: z.infer<typeof productPdfInput>) {
   const parsed = productPdfInput.parse(input);
   const padding = parsed.base64.endsWith('==') ? 2 : parsed.base64.endsWith('=') ? 1 : 0;

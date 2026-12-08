@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { isPrivateProductPdf } from './product-pdf';
+import { isPrivateProductPdf, sharedProductPdfFolder } from './product-pdf';
 
 // Creates an embedded Stripe Checkout session for an existing open order; amount comes from the
 // server-computed order total, never from the browser.
@@ -53,12 +53,28 @@ export const getOrderDownloads = createServerFn({ method: "POST" })
     const { data: products } = await supabaseAdmin.from("products").select("id, name, download_url").eq("shop_id", order.shop_id).eq("is_digital", true).in("id", ids);
     const { data: files } = await supabaseAdmin.from("product_files").select("product_id, url").eq("shop_id", order.shop_id).in("product_id", ids);
     const downloads: { name: string; url: string }[] = [];
+    // Shared library PDFs live in one shop's folder; they may be delivered by any shop of the same owner.
+    const { data: orderShop } = await supabaseAdmin.from("shops").select("owner_id").eq("id", order.shop_id).maybeSingle();
+    const ownerCache = new Map<string, boolean>();
+    const sameOwnerFolder = async (folder: string) => {
+      if (!orderShop?.owner_id) return false;
+      if (!ownerCache.has(folder)) { const { data: s } = await supabaseAdmin.from("shops").select("owner_id").eq("id", folder).maybeSingle(); ownerCache.set(folder, s?.owner_id === orderShop.owner_id); }
+      return ownerCache.get(folder) === true;
+    };
+    const sign = async (path: string, name: string) => {
+      const { data: signed, error } = await supabaseAdmin.storage.from('shop-media').createSignedUrl(path, 300, { download: `${name.replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 100) || 'download'}.pdf` });
+      return !error && signed?.signedUrl ? signed.signedUrl : null;
+    };
     for (const p of products ?? []) {
-      const file = files?.find(f => f.product_id === p.id)?.url ?? p.download_url ?? '';
-      if (isPrivateProductPdf(file, order.shop_id)) {
-        const { data: signed, error } = await supabaseAdmin.storage.from('shop-media').createSignedUrl(file, 300, { download: `${p.name.replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 100) || 'download'}.pdf` });
-        if (!error && signed?.signedUrl) downloads.push({ name: p.name, url: signed.signedUrl });
-      } else if (file.startsWith('https://')) downloads.push({ name: p.name, url: file });
+      const candidates = [...(files ?? []).filter(f => f.product_id === p.id).map(f => f.url), p.download_url ?? ''].filter(Boolean);
+      let url: string | null = null;
+      for (const file of candidates) {
+        if (isPrivateProductPdf(file, order.shop_id)) url = await sign(file, p.name);
+        else { const folder = sharedProductPdfFolder(file); if (folder && await sameOwnerFolder(folder)) url = await sign(file, p.name); }
+        if (url) break;
+      }
+      if (!url) url = candidates.find(f => f.startsWith('https://')) ?? null;
+      if (url) downloads.push({ name: p.name, url });
     }
     return { downloads };
   });
