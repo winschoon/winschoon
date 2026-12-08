@@ -16,11 +16,11 @@ const actions = [
 ];
 
 /** Platform-wide command centre at the top of /admin. Links only; every tool keeps its own server-side checks. */
-export function AdminCommandCenter({ shops }: { shops: ShopLink[] }) {
+export function AdminCommandCenter({ shops, productCount, orderCount, openSupport }: { shops: ShopLink[]; productCount?: number | null; orderCount?: number | null; openSupport?: number }) {
   const tools = [
     { icon: Activity, title: 'Live bezoekers', desc: 'Wie is er nu in welke winkel', to: '/admin/live' as const },
     { icon: ShoppingBag, title: 'Bestellingen & CJ', desc: 'Alle bestellingen en de CJ-status', href: '#cj-orders' },
-    { icon: Megaphone, title: 'Advertentiemaker', desc: 'Maak een advertentie per winkel', href: '#advertentiemaker' },
+    { icon: Megaphone, title: 'Advertentiemaker', desc: 'Maak een advertentie per winkel', to: '/admin/advertentiemaker' as const },
     { icon: Gauge, title: 'Kwaliteit & Google', desc: 'Gezondheid en vindbaarheid per winkel', href: '#kwaliteit' },
     { icon: Star, title: 'Reviewverzoek', desc: 'Vraag klanten na een bestelling om een review', href: '#reviewverzoek' },
     { icon: Tags, title: 'Prijzen', desc: 'Prijzen per winkel controleren', href: '#prijzen' },
@@ -39,6 +39,17 @@ export function AdminCommandCenter({ shops }: { shops: ShopLink[] }) {
       </div>
 
       <h2 className="mt-8 text-2xl font-bold">Commandocentrum</h2>
+      <nav aria-label="Commandocentrum" className="mt-3 flex flex-wrap gap-2 text-sm">
+        <a href="#kwaliteit" className="rounded-full border border-border px-3 py-1 hover:bg-secondary">Google &amp; kwaliteit</a>
+        <Link to="/admin/live" className="rounded-full border border-border px-3 py-1 hover:bg-secondary">Live bezoekers</Link>
+        <Link to="/admin/advertentiemaker" className="rounded-full border border-border px-3 py-1 hover:bg-secondary">Advertentiemaker</Link>
+        <a href="#reviewverzoek" className="rounded-full border border-border px-3 py-1 hover:bg-secondary">Reviews</a>
+        <a href="#cj-orders" className="rounded-full border border-border px-3 py-1 hover:bg-secondary">Bestellingen</a>
+        <a href="#prijzen" className="rounded-full border border-border px-3 py-1 hover:bg-secondary">Prijzen</a>
+      </nav>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {[[shops.length, 'Eigen winkels'], [productCount ?? 0, 'Producten (alle winkels)'], [orderCount ?? 0, 'Bestellingen totaal'], [openSupport ?? 0, 'Open hulpvragen']].map(([n, l]) => <div key={String(l)} className="app-item"><p className="text-3xl font-bold">{Number(n).toLocaleString('nl-NL')}</p><p className="text-sm text-muted-foreground">{l}</p></div>)}
+      </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {tools.map((t) => {
           const body = <><t.icon className="h-5 w-5 text-primary" /><p className="mt-2 font-semibold">{t.title}</p><p className="text-sm text-muted-foreground">{t.desc}</p></>;
@@ -53,7 +64,7 @@ export function AdminCommandCenter({ shops }: { shops: ShopLink[] }) {
           <p className="flex items-center gap-2 font-semibold"><Megaphone className="h-4 w-4" />Advertentiemaker</p>
           <p className="mt-1 text-sm text-muted-foreground">Kies een winkel: foto, video en tekst voor een advertentie.</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {shops.map((s) => <Link key={s.id} to="/beheer/$shopId" params={{ shopId: s.id }} search={{ tab: 'marketing' }} className="rounded-full border border-border px-3 py-1 text-sm hover:bg-secondary">{s.name}</Link>)}
+            {shops.map((s) => <Link key={s.id} to="/admin/advertentiemaker" search={{ shopId: s.id }} className="rounded-full border border-border px-3 py-1 text-sm hover:bg-secondary">{s.name}</Link>)}
           </div>
         </div>
         <div className="app-item">
