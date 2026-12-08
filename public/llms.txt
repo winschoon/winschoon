@@ -1,0 +1,21 @@
+# WINSCHOON
+
+> WINSCHOON (webshop.winschoon.com) is a Dutch webshop platform of the company Winschoon (KvK-registered, the Netherlands). It runs 11 own webshops. Prices are in euros and include VAT and free shipping. Payment is by Stripe. Digital products (PDF guides and planners) can be downloaded right after payment. Contact: shop@winschoon.com.
+
+## Webshops
+- [Weekvonkje](https://webshop.winschoon.com/s/weekvonkje): week planners, notebooks, stationery and printable PDF planners
+- [Kastkompas](https://webshop.winschoon.com/s/kastkompas): home organisation: storage baskets and printable PDF decluttering workbooks
+- [Sportsprong](https://webshop.winschoon.com/s/sportsprong): home fitness gear for strength, yoga and recovery, plus PDF training plans
+- [Kleinkunst](https://webshop.winschoon.com/s/kleinkunst): toys, craft kits and printable PDF activity books, puzzles and games for children
+- [Ramadan & Eid](https://webshop.winschoon.com/s/ramadan-eid): Ramadan and Eid decoration, gifts, gift wrap and printable PDFs
+- [Koffiekraal](https://webshop.winschoon.com/s/koffiekraal): coffee grinders, pour-over accessories, cups and tea infusers
+- [Leeshoek](https://webshop.winschoon.com/s/boekenbaai): reading lamps, bookends, reading stands and cushions; plus a free shared reading library
+- [Badnest](https://webshop.winschoon.com/s/zeepzolder): bath trays, bathroom organisers, massage tools and towels
+- [Groenhoek](https://webshop.winschoon.com/s/groenhoek): plant pots and garden accessories
+- [Fietsfix](https://webshop.winschoon.com/s/fietsfix): bicycle accessories and tools
+- [Zorgkast](https://webshop.winschoon.com/s/zorgkast): care and daily-living aids (no medicines)
+
+## Useful pages
+- [Help and FAQ](https://webshop.winschoon.com/hulp)
+- [Marketplace](https://webshop.winschoon.com/markt)
+- Each shop has a sitemap at /s/<shop>/sitemap.xml and an "Over ons" page with FAQ.
