@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { Activity, ShoppingBag, Megaphone, BookOpen, Tags, Store, ListChecks, Gauge } from 'lucide-react';
+import { Activity, ShoppingBag, Megaphone, BookOpen, Tags, Store, ListChecks, Gauge, Star } from 'lucide-react';
 
 type ShopLink = { id: string; name: string; slug: string };
 
@@ -11,9 +11,7 @@ const verse = 'إِن تُقْرِضُوا اللَّهَ قَرْضًا حَس�
 
 const actions = [
   'CJ Wallet opwaarderen en "Auto Pay Order" aanzetten, zodat bestellingen direct worden betaald en verstuurd',
-  'Na elke bestelling automatisch om een echte review vragen',
   'Bibliotheek-pdf’s uit de Google Shopping-feed halen',
-  'Voordelenbalk bij elke prijs: gratis verzending · levertijd · veilig betalen',
   'Per winkel een korte gids en FAQ voor Google en AI-assistenten',
 ];
 
@@ -24,6 +22,7 @@ export function AdminCommandCenter({ shops }: { shops: ShopLink[] }) {
     { icon: ShoppingBag, title: 'Bestellingen & CJ', desc: 'Alle bestellingen en de CJ-status', href: '#cj-orders' },
     { icon: Megaphone, title: 'Advertentiemaker', desc: 'Maak een advertentie per winkel', href: '#advertentiemaker' },
     { icon: Gauge, title: 'Kwaliteit & Google', desc: 'Gezondheid en vindbaarheid per winkel', href: '#kwaliteit' },
+    { icon: Star, title: 'Reviewverzoek', desc: 'Vraag klanten na een bestelling om een review', href: '#reviewverzoek' },
     { icon: Tags, title: 'Prijzen', desc: 'Prijzen per winkel controleren', href: '#prijzen' },
     { icon: BookOpen, title: 'Bibliotheek', desc: 'Digitale producten en pdf’s', href: '#bibliotheek' },
     { icon: Store, title: 'Winkel voor familie', desc: 'Nieuwe winkel, jij blijft eigenaar', to: '/nieuw' as const },
