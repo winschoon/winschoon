@@ -161,9 +161,13 @@ export const sendSupport = createServerFn({ method: "POST" })
       name: z.string().trim().min(1).max(120),
       email: z.string().trim().email().max(200),
       message: z.string().trim().min(1).max(5000),
+      website: z.string().max(200).optional(),
     }).parse(d),
   )
   .handler(async ({ data }) => {
-    const { error } = await publicClient().from("support_messages").insert(data);
+    // Honeypot: real visitors never fill the hidden "website" field; bots do.
+    if (data.website) return { ok: true };
+    const { website: _hp, ...row } = data;
+    const { error } = await publicClient().from("support_messages").insert(row);
     return { ok: !error };
   });
