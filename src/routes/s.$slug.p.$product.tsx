@@ -8,7 +8,7 @@ import { getOrderDownloads } from "@/lib/payments.functions";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ExternalLink, FileDown, Truck, ShieldCheck, Download } from "lucide-react";
+import { ExternalLink, FileDown, Truck, ShieldCheck, Download, MessageCircle } from "lucide-react";
 import { ProductVisual } from "@/components/shop/ProductVisual";
 import { shopQuery } from "@/lib/queries";
 import { relatedQuery } from "@/lib/library-queries";
@@ -100,6 +100,7 @@ function ProductPage() {
             : <li className="inline-flex items-center gap-1.5"><Truck className="h-4 w-4" aria-hidden="true" />{lang==='nl'?'Gratis verzending':'Free shipping'}</li>}
           <li className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4" aria-hidden="true" />{lang==='nl'?'Veilig betalen via Stripe':'Secure payment via Stripe'}</li>
         </ul>}
+        {slug !== 'zorgkast' && slug !== 'pootzijde' && <a href={`https://wa.me/31687261150?text=${encodeURIComponent(`${lang==='nl'?'Hallo Winschoon, ik heb een vraag over':'Hello Winschoon, I have a question about'}: ${product.name} (${shop.name}) https://webshop.winschoon.com/s/${slug}/p/${product.slug}`)}`} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#25D366] px-4 py-1.5 text-sm font-medium text-[#128C7E] hover:bg-[#25D366]/10"><MessageCircle className="h-4 w-4" aria-hidden="true" />{lang==='nl'?'Vraag of bestel via WhatsApp':'Ask or order via WhatsApp'}</a>}
         {!product.is_digital && product.cj_origin && <p className="mt-2 text-sm text-muted-foreground">{deliveryLabel(product.cj_origin,lang,product.delivery_days)}</p>}
         {product.is_digital && (
           <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-sm"><FileDown className="h-4 w-4" aria-hidden="true" />{t.digital}</p>
