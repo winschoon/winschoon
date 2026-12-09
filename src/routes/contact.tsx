@@ -32,6 +32,7 @@ export const Route = createFileRoute("/contact")({
         name: "Winschoon",
         url: "https://webshop.winschoon.com/",
         email: "shop@winschoon.com",
+        identifier: { "@type": "PropertyValue", propertyID: "KvK", value: "97879665" },
         contactPoint: [{ "@type": "ContactPoint", contactType: "customer service", email: "shop@winschoon.com", telephone: "+31-6-87261150", areaServed: "NL", availableLanguage: ["nl", "en"] }],
       }),
     }],
@@ -53,6 +54,7 @@ function ContactPage() {
           <a className={card} href="tel:+31687261150"><Phone aria-hidden /><span><strong>Bellen</strong><br /><span className="text-sm">06 87261150</span></span></a>
         </div>
         <p className="mt-4 text-sm text-muted-foreground">Zet je bestelnummer in je bericht, dan kunnen we sneller helpen.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Winschoon · ingeschreven bij de KvK onder nummer 97879665.</p>
         <h2 className="mt-10 text-2xl font-bold">Veelgestelde vragen</h2>
         <Accordion type="single" collapsible className="mt-4">
           {FAQ.map(([q, a]) => (
