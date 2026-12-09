@@ -73,9 +73,25 @@ export const getShop = createServerFn({ method: "GET" })
     if (pagesError) throw new Error("Kon winkelpagina’s niet laden");
     return {
       shop: toShop(shop as Record<string, unknown>),
-      products: (products ?? []) as PublicProduct[],
+      // Lists only need a short description; the product page loads the full text via getShopProduct.
+      products: ((products ?? []) as PublicProduct[]).map((p) => ({ ...p, description: shortText(p.description) })),
       pages: pages ?? [],
     };
+  });
+
+function shortText(t: string | null): string | null {
+  if (!t) return t;
+  const one = t.replace(/\s+/g, " ").trim();
+  return one.length > 180 ? `${one.slice(0, 177).trimEnd()}…` : one;
+}
+
+export const getShopProduct = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ shopId: z.string().uuid(), slug: z.string().min(1).max(200) }).parse(d))
+  .handler(async ({ data }) => {
+    const { data: product } = await publicClient().from("products").select(PRODUCT_COLS)
+      .eq("shop_id", data.shopId).eq("slug", data.slug).eq("active", true).maybeSingle();
+    if (!product) throw notFound();
+    return product as PublicProduct;
   });
 
 export const getPage = createServerFn({ method: "GET" })
