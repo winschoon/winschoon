@@ -10,7 +10,7 @@ import { useSuspenseQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ExternalLink, FileDown, Truck, ShieldCheck, Download, MessageCircle } from "lucide-react";
 import { ProductVisual } from "@/components/shop/ProductVisual";
-import { shopQuery } from "@/lib/queries";
+import { shopQuery, shopProductQuery } from "@/lib/queries";
 import { relatedQuery } from "@/lib/library-queries";
 import { RelatedProducts } from "@/components/shop/RelatedProducts";
 import { ProductReviews, ReferralShare, usePublicApps } from "@/components/shop/ShopGrowth";
@@ -29,8 +29,10 @@ import { useProductTranslations } from '@/lib/use-product-translations';
 export const Route = createFileRoute("/s/$slug/p/$product")({
   loader: async ({ context, params }) => {
     const data = await context.queryClient.ensureQueryData(shopQuery(params.slug));
-    const product = data.products.find((p) => p.slug === params.product);
-    if (!product) throw notFound();
+    const listed = data.products.find((p) => p.slug === params.product);
+    if (!listed) throw notFound();
+    // Full description comes from its own request; fall back to the list item when offline.
+    const product = await context.queryClient.ensureQueryData(shopProductQuery(data.shop.id, params.product)).catch(() => listed);
     await context.queryClient.ensureQueryData(relatedQuery(data.shop.id, product.category));
     return { product, shopName: data.shop.name, shop: data.shop };
   },
