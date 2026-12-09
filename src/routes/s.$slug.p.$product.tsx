@@ -10,7 +10,7 @@ import { useSuspenseQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ExternalLink, FileDown, Truck, ShieldCheck, Download, MessageCircle } from "lucide-react";
 import { ProductVisual } from "@/components/shop/ProductVisual";
-import { shopQuery, shopProductQuery } from "@/lib/queries";
+import { shopShellQuery, shopProductQuery } from "@/lib/queries";
 import { relatedQuery } from "@/lib/library-queries";
 import { RelatedProducts } from "@/components/shop/RelatedProducts";
 import { ProductReviews, ReferralShare, usePublicApps } from "@/components/shop/ShopGrowth";
@@ -28,11 +28,9 @@ import { useProductTranslations } from '@/lib/use-product-translations';
 
 export const Route = createFileRoute("/s/$slug/p/$product")({
   loader: async ({ context, params }) => {
-    const data = await context.queryClient.ensureQueryData(shopQuery(params.slug));
-    const listed = data.products.find((p) => p.slug === params.product);
-    if (!listed) throw notFound();
-    // Full description comes from its own request; fall back to the list item when offline.
-    const product = await context.queryClient.ensureQueryData(shopProductQuery(data.shop.id, params.product)).catch(() => listed);
+    const data = await context.queryClient.ensureQueryData(shopShellQuery(params.slug));
+    // Only this product is loaded, not the whole shop list (keeps the page light).
+    const product = await context.queryClient.ensureQueryData(shopProductQuery(data.shop.id, params.product));
     await context.queryClient.ensureQueryData(relatedQuery(data.shop.id, product.category));
     return { product, shopName: data.shop.name, shop: data.shop };
   },
@@ -67,7 +65,7 @@ function ProductPage() {
   const displayProduct = sourceProduct.cj_origin && !sourceProduct.is_digital ? { ...sourceProduct, description: deliveryDescription(sourceProduct.description, sourceProduct.delivery_days) } : sourceProduct;
   const translate = useProductTranslations([displayProduct]);
   const product = translate(displayProduct);
-  const { data } = useSuspenseQuery(shopQuery(slug));
+  const { data } = useSuspenseQuery(shopShellQuery(slug));
   const { shop } = data;
   const online = useOnline();
   const { t, lang } = useLang();

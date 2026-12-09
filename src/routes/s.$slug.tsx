@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { SearchBar } from "@/components/site/SearchBar";
 import { LangSwitcher } from "@/components/site/LangSwitcher";
 import { ShopLogo } from "@/components/shop/ShopLogo";
-import { shopQuery } from "@/lib/queries";
+import { shopShellQuery } from "@/lib/queries";
 import { ShopTracker } from "@/components/shop/ShopTracker";
 import { ShopAnalytics } from "@/components/shop/ShopAnalytics";
 import { useLang } from "@/lib/i18n";
@@ -15,7 +15,7 @@ import { ShopMenu } from '@/components/shop/ShopMenu';
 import { zorgkastText } from '@/lib/zorgkast';
 
 export const Route = createFileRoute("/s/$slug")({
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(shopQuery(params.slug)),
+  loader: ({ context, params }) => context.queryClient.ensureQueryData(shopShellQuery(params.slug)),
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Winkel - WINSCHOON" }, { name: "robots", content: "noindex" }] };
     const s = loaderData.shop;
@@ -55,9 +55,9 @@ function ShopLayout() {
   const { lang } = useLang();
   const { slug } = Route.useParams();
   const label = (text: string) => slug === 'zorgkast' ? zorgkastText(text, lang) : text;
-  const { data } = useSuspenseQuery(shopQuery(slug));
+  const { data } = useSuspenseQuery(shopShellQuery(slug));
   const { shop, pages } = data;
-  const categories = data.products.map(p => p.category);
+  const categories = data.categories;
   const showDigitalInFooter = slug === 'weekvonkje' && categories.includes('Digitaal');
   return (
     <ShopEditorProvider shop={shop}><div
