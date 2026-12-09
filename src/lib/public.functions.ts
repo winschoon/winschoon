@@ -85,6 +85,32 @@ function shortText(t: string | null): string | null {
   return one.length > 180 ? `${one.slice(0, 177).trimEnd()}…` : one;
 }
 
+// Light version of getShop for the shop layout and product pages: no product list,
+// only the distinct categories the menu needs.
+export const getShopShell = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ slug: z.string().min(1).max(60) }).parse(d))
+  .handler(async ({ data }) => {
+    const sb = publicClient();
+    const { data: shop } = await sb.from("shops").select(SHOP_COLS).eq("slug", data.slug).maybeSingle();
+    if (!shop) throw notFound();
+    const categories = new Set<string>();
+    const shopId = (shop as { id: string }).id;
+    const [catsResult, { data: pages, error: pagesError }] = await Promise.all([
+      (async () => {
+        for (let start = 0; ; start += 1000) {
+          const { data: rows, error } = await sb.from("products").select("category").eq("shop_id", shopId).eq("active", true).range(start, start + 999);
+          if (error) throw new Error("Kon categorieën niet laden");
+          for (const r of rows ?? []) if (r.category) categories.add(r.category);
+          if ((rows?.length ?? 0) < 1000) return;
+        }
+      })(),
+      sb.from("pages").select("slug, title").eq("shop_id", shopId).order("created_at"),
+    ]);
+    void catsResult;
+    if (pagesError) throw new Error("Kon winkelpagina’s niet laden");
+    return { shop: toShop(shop as Record<string, unknown>), categories: [...categories], pages: pages ?? [] };
+  });
+
 export const getShopProduct = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ shopId: z.string().uuid(), slug: z.string().min(1).max(200) }).parse(d))
   .handler(async ({ data }) => {

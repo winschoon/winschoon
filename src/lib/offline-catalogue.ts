@@ -1,6 +1,6 @@
 import { appWorkerAllowed } from './app-worker';
 const PUBLIC_CACHE = 'winschoon-public-catalogue-v1';
-type Kind = 'shop' | 'library' | 'library-product' | 'related' | 'page';
+type Kind = 'shop' | 'shop-shell' | 'shop-product' | 'library' | 'library-product' | 'related' | 'page';
 
 export async function offlineCatalogue<T>(kind: Kind, key: string, read: () => Promise<T>): Promise<T> {
   if (typeof window === 'undefined' || !appWorkerAllowed() || !('caches' in window)) return read();
