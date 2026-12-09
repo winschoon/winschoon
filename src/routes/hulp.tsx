@@ -73,13 +73,14 @@ function HelpPage() {
               onSubmit={(e) => {
                 e.preventDefault();
                 const f = new FormData(e.currentTarget);
-                mut.mutate({ data: { name: String(f.get("name") ?? ""), email: String(f.get("email") ?? ""), message: String(f.get("message") ?? "") } });
+                mut.mutate({ data: { name: String(f.get("name") ?? ""), email: String(f.get("email") ?? ""), message: String(f.get("message") ?? ""), website: String(f.get("website") ?? "") } });
               }}
             >
               <div className="grid gap-3 sm:grid-cols-2">
                 <div><Label htmlFor="h-name">{t.name}</Label><Input id="h-name" name="name" required maxLength={120} /></div>
                 <div><Label htmlFor="h-email">{t.email}</Label><Input id="h-email" name="email" type="email" required /></div>
               </div>
+              <div aria-hidden="true" style={{ position: "absolute", left: "-9999px" }}><label htmlFor="h-web">Website</label><input id="h-web" name="website" tabIndex={-1} autoComplete="off" /></div>
               <div><Label htmlFor="h-msg">{t.message}</Label><Textarea id="h-msg" name="message" rows={5} required maxLength={5000} /></div>
               <Button type="submit" disabled={mut.isPending}>{t.send}</Button>
               {mut.data?.ok === false && <p className="text-sm text-destructive">Versturen mislukt.</p>}

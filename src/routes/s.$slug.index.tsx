@@ -11,7 +11,7 @@ export const Route = createFileRoute("/s/$slug/")({
   notFoundComponent: () => <p className="p-10 text-center">Winkel niet gevonden.</p>,
   head: ({loaderData}) => {
     if (!loaderData) return {meta:[{title:"Shop unavailable"},{name:"robots",content:"noindex"}]};
-    const identity=shopHead(loaderData.shop,loaderData.shop.name);
+    const sl=loaderData.shop.slogan?.split('·')[0]?.trim(); const identity=shopHead(loaderData.shop, sl && sl.length<=45 ? sl : loaderData.shop.name);
     const image=loaderData.shop.banner_url;
     return {...identity,meta:[...identity.meta,...(image?.startsWith('https://')?[{property:'og:image',content:image},{name:'twitter:image',content:image}]:[])]};
   },
