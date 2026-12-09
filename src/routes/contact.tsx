@@ -16,6 +16,7 @@ const FAQ = [
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://webshop.winschoon.com/contact" }],
     meta: [
       { title: "Contact en klantenservice - WINSCHOON" },
       { name: "description", content: "Vragen over je bestelling bij een Winschoon-winkel? Mail shop@winschoon.com, app via WhatsApp of bel 06 87261150. Levertijd, retour en downloads." },
