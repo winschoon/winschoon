@@ -16,7 +16,7 @@ import { RelatedProducts } from "@/components/shop/RelatedProducts";
 import { ProductReviews, ReferralShare, usePublicApps } from "@/components/shop/ShopGrowth";
 import { checkDiscount } from "@/lib/growth.functions";
 import { placeOrder } from "@/lib/public.functions";
-import { formatPrice, SPONSORED_LABEL, SPONSORED_REL } from "@/lib/format";
+import { formatPrice, SPONSORED_LABEL, SPONSORED_REL, isOwnShopLink, OWN_SHOP_LABEL } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -117,9 +117,9 @@ function ProductPage() {
         {slug==='zorgkast'&&product.is_digital&&<p className="mt-3 text-sm text-muted-foreground">{digitalCopy[lang].notice}</p>}
         {product.is_affiliate && product.affiliate_url ? (
           <div className="mt-8 space-y-2">
-            <span className="inline-block rounded bg-sponsored px-2 py-1 text-xs font-semibold text-sponsored-foreground">{SPONSORED_LABEL}</span>
-            <a href={product.affiliate_url} target="_blank" rel={`${SPONSORED_REL} nofollow`} className="flex w-full items-center justify-center gap-2 rounded-[var(--radius)] px-5 py-3 font-semibold text-primary-foreground" style={{ backgroundColor: shop.primary_color }}>
-              {t.viewAtPartner} <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            {!isOwnShopLink(product.affiliate_url) && <span className="inline-block rounded bg-sponsored px-2 py-1 text-xs font-semibold text-sponsored-foreground">{SPONSORED_LABEL}</span>}
+            <a href={product.affiliate_url} target="_blank" rel={isOwnShopLink(product.affiliate_url) ? 'noopener' : `${SPONSORED_REL} nofollow`} className="flex w-full items-center justify-center gap-2 rounded-[var(--radius)] px-5 py-3 font-semibold text-primary-foreground" style={{ backgroundColor: shop.primary_color }}>
+              {isOwnShopLink(product.affiliate_url) ? (lang === 'nl' ? OWN_SHOP_LABEL : 'Order at winschoon.com') : t.viewAtPartner} <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
         ) : done ? (
