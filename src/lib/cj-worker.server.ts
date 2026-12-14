@@ -111,7 +111,7 @@ async function evaluateCandidate(s: Settings, call: (path: string, body?: unknow
 /** One placeholder (no CJ link) per run: search CJ by title, link the first match that passes. After 3 tries it stays concept. */
 async function matchPlaceholder(s: Settings, token: string) {
   const { supabaseAdmin: sb } = await import('@/integrations/supabase/client.server');
-  const { data: p } = await sb.from('products').select('id,name,category,cj_match_attempts,active').eq('shop_id',s.shop_id).eq('is_digital',false).is('cj_product_id',null).lt('cj_match_attempts',3).order('created_at').limit(1).maybeSingle();
+  const { data: p } = await sb.from('products').select('id,name,category,cj_match_attempts,active').eq('shop_id',s.shop_id).eq('is_digital',false).eq('is_affiliate',false).is('cj_product_id',null).lt('cj_match_attempts',3).order('created_at').limit(1).maybeSingle();
   if (!p) return;
   const attempt = p.cj_match_attempts; const bump = await sb.from('products').update({ cj_match_attempts:attempt+1 }).eq('id',p.id); if (bump.error) return;
   const keyWord = placeholderQuery(p.name, attempt); if (!keyWord) return;
