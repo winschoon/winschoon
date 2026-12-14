@@ -12,6 +12,7 @@ export function SiteFooter() {
           <p className="mt-2 text-muted-foreground">{t.footerNote}</p>
         </div>
         <div className="flex flex-col gap-1">
+          <Link to="/cadeauzoeker" search={{ voor: "iedereen", interesse: "verrassing", budget: "tot25", soort: "alles" }} className="hover:underline">Gratis cadeauzoeker</Link>
           <Link to="/markt" className="hover:underline">Webshops te koop</Link>
           <Link to="/contact" className="hover:underline">Klantenservice</Link>
           <Link to="/hulp" className="hover:underline">{t.help}</Link>

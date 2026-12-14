@@ -16,6 +16,7 @@
 - [Zorgkast](https://webshop.winschoon.com/s/zorgkast): care and daily-living aids (no medicines)
 
 ## Useful pages
+- [Free gift finder](https://webshop.winschoon.com/cadeauzoeker): pick recipient, interest and budget (e.g. ?voor=mama&interesse=koffie&budget=tot25) to get matching gifts from all shops
 - [Help and FAQ](https://webshop.winschoon.com/hulp)
 - [Marketplace](https://webshop.winschoon.com/markt)
 - Each shop has a sitemap at /s/<shop>/sitemap.xml and an "Over ons" page with FAQ.
