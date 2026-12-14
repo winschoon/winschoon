@@ -25,3 +25,6 @@ export function svgDataUri(svg: string): string {
 
 export const SPONSORED_LABEL = "Advertentie - via partnerlink";
 export const SPONSORED_REL = "sponsored noopener";
+/** Partnerlink naar onze eigen Shopify-winkel (bv. Printful-producten): geen advertentie. */
+export const isOwnShopLink = (url?: string | null) => !!url && /^https:\/\/(www\.)?winschoon\.com\//i.test(url);
+export const OWN_SHOP_LABEL = "Bestel via winschoon.com";
