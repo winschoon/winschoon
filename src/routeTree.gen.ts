@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AppIconDotpngRouteImport } from './routes/app-icon[.]png'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CadeauzoekerRouteImport } from './routes/cadeauzoeker'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as HulpRouteImport } from './routes/hulp'
 import { Route as KoopWebshopRouteImport } from './routes/koop-webshop'
@@ -78,6 +79,11 @@ const AppIconDotpngRoute = AppIconDotpngRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CadeauzoekerRoute = CadeauzoekerRouteImport.update({
+  id: '/cadeauzoeker',
+  path: '/cadeauzoeker',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -331,6 +337,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app-icon.png': typeof AppIconDotpngRoute
   '/auth': typeof AuthRoute
+  '/cadeauzoeker': typeof CadeauzoekerRoute
   '/contact': typeof ContactRoute
   '/hulp': typeof HulpRoute
   '/koop-webshop': typeof KoopWebshopRoute
@@ -383,6 +390,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/app-icon.png': typeof AppIconDotpngRoute
   '/auth': typeof AuthRoute
+  '/cadeauzoeker': typeof CadeauzoekerRoute
   '/contact': typeof ContactRoute
   '/hulp': typeof HulpRoute
   '/koop-webshop': typeof KoopWebshopRoute
@@ -435,6 +443,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/app-icon.png': typeof AppIconDotpngRoute
   '/auth': typeof AuthRoute
+  '/cadeauzoeker': typeof CadeauzoekerRoute
   '/contact': typeof ContactRoute
   '/hulp': typeof HulpRoute
   '/koop-webshop': typeof KoopWebshopRoute
@@ -489,6 +498,7 @@ export interface FileRouteTypes {
     | '/'
     | '/app-icon.png'
     | '/auth'
+    | '/cadeauzoeker'
     | '/contact'
     | '/hulp'
     | '/koop-webshop'
@@ -541,6 +551,7 @@ export interface FileRouteTypes {
     | '/'
     | '/app-icon.png'
     | '/auth'
+    | '/cadeauzoeker'
     | '/contact'
     | '/hulp'
     | '/koop-webshop'
@@ -592,6 +603,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/app-icon.png'
     | '/auth'
+    | '/cadeauzoeker'
     | '/contact'
     | '/hulp'
     | '/koop-webshop'
@@ -646,6 +658,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AppIconDotpngRoute: typeof AppIconDotpngRoute
   AuthRoute: typeof AuthRoute
+  CadeauzoekerRoute: typeof CadeauzoekerRoute
   ContactRoute: typeof ContactRoute
   HulpRoute: typeof HulpRoute
   KoopWebshopRoute: typeof KoopWebshopRoute
@@ -709,6 +722,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cadeauzoeker': {
+      id: '/cadeauzoeker'
+      path: '/cadeauzoeker'
+      fullPath: '/cadeauzoeker'
+      preLoaderRoute: typeof CadeauzoekerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -1106,6 +1126,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AppIconDotpngRoute: AppIconDotpngRoute,
   AuthRoute: AuthRoute,
+  CadeauzoekerRoute: CadeauzoekerRoute,
   ContactRoute: ContactRoute,
   HulpRoute: HulpRoute,
   KoopWebshopRoute: KoopWebshopRoute,
