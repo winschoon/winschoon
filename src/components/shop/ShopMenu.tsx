@@ -6,6 +6,22 @@ import { visibleShopMenu } from '@/lib/shop-menu';
 import { useLang } from '@/lib/i18n';
 import { zorgkastText } from '@/lib/zorgkast';
 
+const OUR_SHOPS: [string, string, string][] = [
+  ['Warmnest · printbare planners', 'https://warmnest.shop-5d6.workers.dev/', ''],
+  ['Winschoon', 'https://winschoon.com/', ''],
+  ['Schoonwin', 'https://schoonwin.nl/', ''],
+  ['Weekvonkje', '/s/weekvonkje', 'weekvonkje'],
+  ['Kastkompas', '/s/kastkompas', 'kastkompas'],
+  ['Koffiekraal', '/s/koffiekraal', 'koffiekraal'],
+  ['Groenhoek', '/s/groenhoek', 'groenhoek'],
+  ['Badnest', '/s/zeepzolder', 'zeepzolder'],
+  ['Leeshoek', '/s/boekenbaai', 'boekenbaai'],
+  ['Sportsprong', '/s/sportsprong', 'sportsprong'],
+  ['Fietsfix', '/s/fietsfix', 'fietsfix'],
+  ['Kleinkunst', '/s/kleinkunst', 'kleinkunst'],
+  ['Ramadan & Eid', '/s/ramadan-eid', 'ramadan-eid'],
+];
+
 export function ShopMenu({ entries, slug, categories }: { entries: string[]; slug: string; categories: (string | null)[] }) {
   const { lang } = useLang();
   const zorgkast = slug === 'zorgkast';
@@ -21,6 +37,12 @@ export function ShopMenu({ entries, slug, categories }: { entries: string[]; slu
       </DropdownMenu>}
     </div>)}
     <a href={`/s/${slug}#bibliotheek`} className="shrink-0 rounded-full px-3 py-1 hover:bg-secondary">{label('Bibliotheek')}</a>
+    {!zorgkast && <DropdownMenu>
+      <DropdownMenuTrigger asChild><button type="button" className="flex shrink-0 items-center gap-1 rounded-full px-3 py-1 hover:bg-secondary">Onze winkels<ChevronDown className="h-4 w-4" /></button></DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="bg-background text-foreground">
+        {OUR_SHOPS.filter(([, , s]) => s !== slug).map(([name, href]) => <DropdownMenuItem key={href} asChild className="rounded-full px-3 py-1 focus:bg-secondary"><a href={href}>{name}</a></DropdownMenuItem>)}
+      </DropdownMenuContent>
+    </DropdownMenu>}
     {zorgkast && <><Link to="/s/$slug/pagina/$page" params={{slug,page:'over-ons'}} className="shrink-0 rounded-full px-3 py-1 hover:bg-secondary">{label('Over ons')}</Link><Link to="/s/$slug/pagina/$page" params={{slug,page:'hulp'}} className="shrink-0 rounded-full px-3 py-1 hover:bg-secondary">{label('Hulp & contact')}</Link></>}
   </nav>;
 }
