@@ -22,6 +22,11 @@ export function matchesShopCategory(entries: string[], selected: string, categor
   return shopMenu(entries).find(item => item.name === selected)?.subs.includes(category ?? '') ?? false;
 }
 
+/** Never render another shop's catalogue, even if a cached response is stale or malformed. */
+export function productsForShop<T extends { shop_id: string }>(products: T[], shopId: string): T[] {
+  return products.filter(product => product.shop_id === shopId);
+}
+
 /** Storefront menu: hides empty items, flattens single-sub mains and appends unlisted categories with 3+ products. */
 export function visibleShopMenu(entries: string[], categories: (string | null)[]): ShopMenuItem[] {
   const counts = new Map<string, number>();

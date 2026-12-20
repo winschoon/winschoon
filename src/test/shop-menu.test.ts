@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchesShopCategory, shopMenu } from '../lib/shop-menu';
+import { matchesShopCategory, productsForShop, shopMenu } from '../lib/shop-menu';
 
 describe('optional shop submenus', () => {
   const menu = ['E-books', 'Printables > Puzzels', 'Printables > Kleurplaten'];
@@ -17,6 +17,17 @@ describe('optional shop submenus', () => {
     expect(matchesShopCategory(menu, 'E-books', 'Puzzels')).toBe(false);
   });
 });
+describe('shop product isolation', () => {
+  it('keeps only products belonging to the loaded shop', () => {
+    const products = [
+      { id: 'toy', shop_id: 'kleinkunst' },
+      { id: 'planner', shop_id: 'weekvonkje' },
+      { id: 'pet', shop_id: 'pootzijde' },
+    ];
+    expect(productsForShop(products, 'weekvonkje')).toEqual([{ id: 'planner', shop_id: 'weekvonkje' }]);
+  });
+});
+
 import { visibleShopMenu } from '../lib/shop-menu';
 describe('automatic storefront menu', () => {
   it('hides empty items, flattens single subs and appends busy unlisted categories', () => {
