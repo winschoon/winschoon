@@ -1,4 +1,9 @@
 export const SITE_URL = 'https://webshop.winschoon.com';
+/** Resolves a stored image path against the site and returns it only when it stays on this site. */
+export function sameSiteUrl(value: string | null | undefined): URL | null {
+  if (!value) return null;
+  try { const url = new URL(value, SITE_URL); return url.origin === new URL(SITE_URL).origin ? url : null; } catch { return null; }
+}
 export const PLATFORM_ORIGIN = SITE_URL;
 export type ShopIdentity = { slug: string; name: string; slogan: string | null; about: string | null; logo_url: string | null; contact_email: string | null; verified_domain: string | null; google_verification: string | null; title_template: string };
 export function shopBase(s: Pick<ShopIdentity,'slug'|'verified_domain'>) { return `${s.verified_domain ? `https://${s.verified_domain}` : PLATFORM_ORIGIN}/s/${s.slug}`; }

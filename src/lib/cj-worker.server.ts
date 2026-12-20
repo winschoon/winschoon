@@ -213,7 +213,9 @@ export async function runCjImport(shopId?: string) {
     const { data: runtime } = await sb.from('cj_runtime').select('paused_reason,paused_until').eq('key','worker').single();
     if(runtime?.paused_reason){
       if(!runtime.paused_until || Date.parse(runtime.paused_until)>Date.now())return {paused:runtime.paused_reason};
-      await sb.from('cj_runtime').update({paused_reason:null,paused_until:null}).eq('key','worker');await sb.from('cj_settings').update({paused_reason:null}).eq('paused_reason',runtime.paused_reason);
+      // An owner-triggered run may lift the expired pause for its own shop only; the scheduled run lifts the shared pause.
+      if(shopId)await sb.from('cj_settings').update({paused_reason:null}).eq('shop_id',shopId).eq('paused_reason',runtime.paused_reason);
+      else{await sb.from('cj_runtime').update({paused_reason:null,paused_until:null}).eq('key','worker');await sb.from('cj_settings').update({paused_reason:null}).eq('paused_reason',runtime.paused_reason);}
     }
     await sb.from('cj_runs').update({status:'retry',reason:'Onderbroken import hervat vanaf opgeslagen CJ-stap'}).eq('kind','import').eq('status','running').lt('created_at',new Date(Date.now()-900000).toISOString());
     const {data:waiting}=shopId?{data:null}:await sb.from('cj_runs').select('shop_id').eq('kind','import').eq('status','retry').or(`next_attempt_at.is.null,next_attempt_at.lte.${new Date().toISOString()}`).order('created_at').limit(1).maybeSingle();
