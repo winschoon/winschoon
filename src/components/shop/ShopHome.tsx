@@ -26,7 +26,7 @@ export function ShopHome({slug,cat}:{slug:string;cat?:string}) {
     <div className="shop-hero-copy relative mx-auto w-full max-w-6xl px-5 sm:px-8"><Editable target={{kind:'text'}} label="Teksten aanpassen"><p className="shop-eyebrow text-sm font-semibold">{label(shop.niche)}</p><h1 className="mt-3 max-w-3xl text-4xl font-bold leading-tight sm:text-6xl">{shop.name}</h1>{(shop.slogan||shop.about)&&<p className="mt-5 max-w-xl text-lg leading-relaxed">{label(shop.slogan||shop.about)}</p>}</Editable></div>
   </section></Editable>
   <section className="shop-assortment mx-auto max-w-6xl px-4 py-10"><h2 className="text-2xl font-bold">{cat?label(cat):t.products}</h2>{list.length===0?<p className="mt-6 text-muted-foreground">{ownProducts.length===0?t.noShopProducts:t.noResults}</p>:<ShopProductGrid key={`${slug}:${cat??''}`} products={list} slug={slug} color={shop.primary_color}/>}</section>
-  <NewsletterBlock shopId={shop.id} slug={slug}/><LibrarySection products={library} slug={slug}/></main>;
+  <NewsletterBlock shopId={shop.id} slug={slug}/>{ownProducts.length>0&&<LibrarySection products={library} slug={slug}/>}</main>;
 }
 
 function ShopProductGrid({products,slug,color}:{products:PublicProduct[];slug:string;color:string}) {
